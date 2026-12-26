@@ -130,6 +130,13 @@ export const EditorPage: React.FC = () => {
 
   const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
 
+  // Ustaad: the AI panel's "All lessons" button asks for the lesson picker.
+  useEffect(() => {
+    const open = () => setShowNewProjectDialog(true);
+    window.addEventListener('ustaad:open-picker', open);
+    return () => window.removeEventListener('ustaad:open-picker', open);
+  }, []);
+
   // Pristine-visit starter dialog: a bare /editor landing still holds the
   // hardcoded Uno + LED starter (see useSimulatorStore INITIAL_BOARD /
   // builtin components). Clear it and offer the template picker over an
@@ -168,7 +175,8 @@ export const EditorPage: React.FC = () => {
     starterDialogShownThisLoad = true;
     if (pristine) clearWorkspaceForStarter();
     let cancelled = false;
-    void whenNewsClear(2500).then(() => {
+    // Ustaad: the news announcer is removed, so do not wait for it.
+    void whenNewsClear(0).then(() => {
       if (!cancelled) setShowNewProjectDialog(true);
     });
     return () => {

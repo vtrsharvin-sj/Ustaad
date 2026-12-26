@@ -1,102 +1,25 @@
 /**
- * NewProjectDialog — starter-template picker.
+ * NewProjectDialog — Ustaad lesson picker (replaces Velxio's starter picker).
  *
- * Shown (a) on a pristine `/editor` visit (over an emptied canvas), and
- * (b) from the "New workspace" button / File menu entry. Offers a blank
- * workspace plus a ready-to-run Blink starter per board family — Arduino,
- * ESP32 (one card per chip generation, XIAO variant preferred), M5Stack
- * (overlay-registered all-in-ones, listed ahead of STM32), STM32, Raspberry
- * Pi — each card carrying the same circuit thumbnail the examples gallery
- * uses (/examples-thumbs/<id>.webp, CircuitPreview fallback).
+ * Shown on a pristine `/editor` visit and from the "New workspace" button.
+ * Lists the 50 Ustaad lessons by level. Selecting one loads its board, parts,
+ * wires and sketch through Velxio's loadExample(), then fires the
+ * `ustaad:lesson-loaded` window event that the Ustaad AI panel listens for.
  *
- * Selecting a board loads its gallery Blink example when one exists (full
- * wiring: 220Ω resistor + LED); boards without one get a fresh board whose
- * default sketch blinks the on-board LED. Pro-gated boards (STM32 + QEMU
- * Raspberry Pi) carry the same PRO pill as the component picker and go
- * through the same board-gate seam ('add' action) before anything is created.
+ * clearWorkspaceForStarter() is Velxio's original helper and is kept as-is
+ * because other modules import it.
  */
-import React, { useEffect, useMemo, useSyncExternalStore } from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
-import { useTranslation } from 'react-i18next';
-import type { BoardKind } from '../../types/board';
-import { BOARD_KIND_LABELS, isStm32BoardKind } from '../../types/board';
-import { blockedByBoardGate, isProBoardKind } from '../../lib/proBoardGate';
-import {
-  listProBoards,
-  subscribeProBoards,
-  getProBoardsVersion,
-  type ProBoardDef,
-} from '../../lib/proBoardRegistry';
-import { useSimulatorStore, DEFAULT_BOARD_POSITION } from '../../store/useSimulatorStore';
+import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { useProjectStore } from '../../store/useProjectStore';
 import { useEditorStore } from '../../store/useEditorStore';
 import { useOscilloscopeStore } from '../../store/useOscilloscopeStore';
-import { showEditorAddress } from '../../utils/editorAddress';
 import { loadExample } from '../../utils/loadExample';
 import type { ExampleProject } from '../../data/examples';
-import { ExampleThumbnail } from '../examples/ExampleThumbnail';
-import { trackSelectBoard } from '../../utils/analytics';
 import './NewProjectDialog.css';
-
-interface NewProjectDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
-
-/** Card blurbs (same voice as the component picker's board descriptions). */
-const BOARD_BLURBS: Record<string, string> = {
-  'arduino-uno': '8-bit AVR, 32KB flash, 14 digital I/O',
-  'arduino-mega': '8-bit AVR, 256KB flash, 54 digital I/O',
-  'arduino-nano': '8-bit AVR, 32KB flash, breadboard-size Uno',
-  'arduino-nano-esp32': 'ESP32-S3 in the Nano footprint, WiFi+BT (QEMU)',
-  esp32: 'Xtensa LX6 dual-core, WiFi+BT, 34 GPIO (QEMU)',
-  'esp32-cam': 'ESP32 + OV2640 camera, streams to LCD (QEMU)',
-  'xiao-esp32-s3': 'Seeed XIAO tiny form, 8MB flash+PSRAM (QEMU)',
-  'xiao-esp32-c3': 'Seeed XIAO ESP32-C3 mini board (QEMU)',
-  'stm32-bluepill': 'STM32F103C8 Cortex-M3, 64KB flash, 37 GPIO',
-  'stm32-blackpill': 'STM32F411CE Cortex-M4, 512KB flash, 36 GPIO',
-  'stm32-bluepill-f103cb': 'STM32F103CB Cortex-M3, 128KB flash, 37 GPIO',
-  'stm32-blackpill-f401': 'STM32F401CE Cortex-M4, 512KB flash, 36 GPIO',
-  'stm32-f4-discovery': 'STM32F407VG Cortex-M4, 1MB flash, 4 onboard LEDs',
-  'stm32-olimex-h405': 'Olimex STM32-H405, F405RG Cortex-M4, 1MB flash',
-  'stm32-netduino-plus2': 'Netduino Plus 2, STM32F405 Cortex-M4, 1MB flash',
-  'stm32-netduino2': 'Netduino 2, STM32F205 Cortex-M3, 1MB flash',
-  'raspberry-pi-pico': 'RP2040 dual-core Cortex-M0+',
-  'raspberry-pi-3': 'ARM64 Cortex-A53 quad-core, Linux/Python (QEMU)',
-  'raspberry-pi-4': 'ARM64 Cortex-A72 quad-core, Linux/Python (QEMU)',
-  'raspberry-pi-5': 'ARM64 Cortex-A76 quad-core + RP1 I/O, Linux/Python (QEMU)',
-};
-
-const STM32_BOARDS: BoardKind[] = [
-  'stm32-bluepill',
-  'stm32-blackpill',
-  'stm32-bluepill-f103cb',
-  'stm32-blackpill-f401',
-  'stm32-f4-discovery',
-  'stm32-olimex-h405',
-  'stm32-netduino-plus2',
-  'stm32-netduino2',
-];
-
-/**
- * Starter-card thumbnail: reuse the gallery's convention-based thumbs
- * (/examples-thumbs/<id>.webp, CircuitPreview SVG fallback). Kinds with a
- * Blink example use that example's thumb; the rest use a captured
- * `starter-<kind>` shot living in the same folder.
- */
-function thumbStubFor(kind: string, label: string): ExampleProject {
-  return {
-    id: PREFERRED_BLINK_EXAMPLE[kind] ?? `starter-${kind}`,
-    title: label,
-    description: '',
-    category: 'basics',
-    difficulty: 'beginner',
-    boardType: kind,
-    code: '',
-    components: [],
-    wires: [],
-  };
-}
+import { EXTRA_LESSONS } from '../ustaad/lessonsExtra';
+import { getProgress, totalPoints, isLevelUnlocked, setUnlockAll, LEVEL_UNLOCK, PROGRESS_EVENT, type Progress } from '../ustaad/progress';
 
 /**
  * Empty the whole workspace: boards, components, wires, current project and
@@ -124,342 +47,490 @@ export function clearWorkspaceForStarter(): void {
 }
 
 // =============================================================================
-// USTAAD — 50-lesson sequential learning platform
-// Each lesson has numbered steps the learner walks through one by one.
-// The lesson picker replaces Velxio's board picker entirely.
-// clearWorkspaceForStarter() above preserved for EditorPage compatibility.
+// USTAAD — 50-lesson electronics learning platform
+// Built on top of Velxio's open-source simulator.
+// Sarvam AI products: sarvam-105b-conversations, bulbul:v4-flash,
+//   saaras:v4, mayura:v1, sarvam-prism
 // =============================================================================
-
-// ── Lesson data model ─────────────────────────────────────────────────────
 
 export interface LessonStep {
   type: 'explain' | 'wire' | 'code' | 'run' | 'quiz';
-  heading: string;    // step title shown in the AI panel
-  content: string;    // text the AI reads aloud and shows
+  heading: string;
+  content: string;
+  keywords?: string[]; // expected keywords for quiz scoring
 }
 
 export interface UstaadLesson {
-  id: string;
-  num: number;
-  title: string;
-  tagline: string;    // one-line description shown in the picker
-  level: 1 | 2 | 3 | 4 | 5;
+  id: string; num: number; level: 1|2|3|4|5;
+  board: 'arduino-uno'|'raspberry-pi-pico'|'esp32'|'arduino-nano'|'arduino-mega';
+  title: string; tagline: string;
   steps: LessonStep[];
-  code: string;       // starter sketch loaded into Monaco
-  components: Array<{ type: string; id: string; x: number; y: number; properties: Record<string, unknown> }>;
+  code: string;
+  components: Array<{ type: string; id: string; x: number; y: number; properties: Record<string,unknown> }>;
   wires: Array<{ id: string; start: { componentId: string; pinName: string }; end: { componentId: string; pinName: string }; color: string; waypoints: { x: number; y: number }[] }>;
 }
 
-// ── Parts ─────────────────────────────────────────────────────────────────
-const UNO  = { type:'wokwi-arduino-uno', id:'arduino-uno', x:0,   y:0,   properties:{} };
-const R220 = { type:'wokwi-resistor',    id:'r1',          x:320, y:100, properties:{value:'220'} };
-const LED  = { type:'wokwi-led',         id:'led1',        x:430, y:80,  properties:{color:'red'} };
-const BTN  = { type:'wokwi-pushbutton',  id:'btn1',        x:290, y:70,  properties:{} };
-const BUZ  = { type:'wokwi-buzzer',      id:'buz1',        x:300, y:80,  properties:{} };
+// Dispatch a custom event when a lesson is selected so UstaadPanel can react instantly
+export function dispatchLessonEvent(lesson: UstaadLesson): void {
+  // Saved first so a panel that mounts after the event (it was hidden) still opens this lesson.
+  sessionStorage.setItem('ustaad-current-lesson', JSON.stringify({ id: lesson.id, step: 0 }));
+  window.dispatchEvent(new CustomEvent('ustaad:lesson-loaded', { detail: lesson }));
+}
 
-// ── 50 lessons ────────────────────────────────────────────────────────────
-export const LESSONS: UstaadLesson[] = [
+// Parts helpers
+const UNO  = { type:'wokwi-arduino-uno',  id:'arduino-uno',  x:0,   y:0,   properties:{} };
+const NANO = { type:'wokwi-arduino-nano',  id:'arduino-nano', x:0,   y:0,   properties:{} };
+const R220 = { type:'wokwi-resistor',      id:'r1',           x:320, y:100, properties:{value:'220'} };
+const LED  = { type:'wokwi-led',           id:'led1',         x:430, y:80,  properties:{color:'red'} };
+const BTN  = { type:'wokwi-pushbutton',    id:'btn1',         x:290, y:70,  properties:{} };
+const BUZ  = { type:'wokwi-buzzer',        id:'buz1',         x:300, y:80,  properties:{} };
 
-// ═══════ LEVEL 1: First Circuit ═══════════════════════════════════════════
+// Solved LED circuit wires
+const W_LED = [
+  {id:'w1',start:{componentId:'arduino-uno',pinName:'13'},end:{componentId:'r1',   pinName:'1'},color:'green',waypoints:[]},
+  {id:'w2',start:{componentId:'r1',          pinName:'2'},end:{componentId:'led1', pinName:'A'},color:'green',waypoints:[]},
+  {id:'w3',start:{componentId:'led1',         pinName:'C'},end:{componentId:'arduino-uno',pinName:'GND.1'},color:'black',waypoints:[]},
+];
 
-{
-  id:'l1', num:1, level:1,
-  title:'What is an LED?',
-  tagline:'Learn what an LED is, how it works, and place one on the canvas.',
-  steps:[
-    { type:'explain', heading:'What is an LED?',
-      content:'An LED stands for Light Emitting Diode. It is a small electronic component that glows when electricity flows through it.\n\nAn LED has two legs:\n• The ANODE (A) — longer leg, positive (+). Connect this toward power.\n• The CATHODE (C) — shorter leg, negative (−). Connect this toward GND.\n\nCurrent must flow from A to C. If you reverse it, the LED will NOT light up.' },
-    { type:'explain', heading:'Why do you need a resistor?',
-      content:'Without a resistor, too much current flows through the LED and it burns out instantly — sometimes in less than a second!\n\nA 220-ohm resistor limits the current to a safe amount (about 14 milliamps at 5V). The resistor can go on either side of the LED — before the anode or after the cathode — both work.' },
-    { type:'wire', heading:'Place the parts on the canvas',
-      content:'Look at the Velxio canvas on the left. You can see three parts already placed:\n• Arduino Uno — the brain\n• 220Ω Resistor — protects the LED\n• Red LED — will light up when wired correctly\n\nNotice the LED pins A (anode) and C (cathode). Your job next is to wire them.' },
-    { type:'quiz', heading:'Quick check',
-      content:'Before we wire: which leg of the LED is the anode?\nA) The shorter leg\nB) The longer leg\n\nType your answer below.' },
-  ],
-  code:'// Lesson 1 — no code yet, just explore the parts\nvoid setup() {}\nvoid loop() {}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+const NTC_SNIPPET = '#define NTC_PIN A1\nconst float VCC = 5.0, SERIES_R = 10000.0, NOM_R = 10000.0;\nconst float B_COEFF = 3950.0, NOM_TEMP_K = 298.15;\n\nfloat readTempC() {\n  float v = analogRead(NTC_PIN) * (VCC / 1023.0);\n  float r = SERIES_R * v / (VCC - v);           // thermistor resistance\n  float st = log(r / NOM_R) / B_COEFF + 1.0 / NOM_TEMP_K;\n  return (1.0 / st) - 273.15;                    // Kelvin to Celsius\n}\n';
+const NTC_PART = (x:number,y:number) => ({type:'wokwi-ntc-temperature-sensor',id:'ntc1',x,y,properties:{temperature:'25'}});
+const NTC_WIRES = [
+  {id:'wn1',start:{componentId:'arduino-nano',pinName:'5V'},end:{componentId:'ntc1',pinName:'VCC'},color:'red',waypoints:[]},
+  {id:'wn2',start:{componentId:'arduino-nano',pinName:'GND.2'},end:{componentId:'ntc1',pinName:'GND'},color:'black',waypoints:[]},
+  {id:'wn3',start:{componentId:'arduino-nano',pinName:'A1'},end:{componentId:'ntc1',pinName:'OUT'},color:'purple',waypoints:[]},
+];
+const BASE_LESSONS: UstaadLesson[] = [
 
-{
-  id:'l2', num:2, level:1,
-  title:'Wire an LED to 5V',
-  tagline:'Connect the full circuit: 5V → resistor → LED → GND. Watch it light up.',
-  steps:[
-    { type:'explain', heading:'The circuit path',
-      content:'Every circuit needs a complete loop for electricity to flow. For our LED:\n\n5V (power) → 220Ω Resistor → LED Anode (A) → LED Cathode (C) → GND\n\nIn Velxio, pins are labelled. Click a pin to start a wire, then click the destination pin to finish it.' },
-    { type:'wire', heading:'Wire the circuit now',
-      content:'Wire these connections in order:\n1. Arduino 5V → Resistor leg 1 (r1:1)\n2. Resistor leg 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nThen press ▶ Run at the top. The LED should light up!' },
-    { type:'run', heading:'Press Run and observe',
-      content:'Press the ▶ Run button in the Velxio toolbar.\n\nIf the LED lights up — perfect! You built your first circuit.\n\nIf the LED does NOT light up:\n• Check you wired A not C toward power\n• Check all three wires are connected\n• Click a wire to delete it and try again' },
-    { type:'quiz', heading:'What did you observe?',
-      content:'Answer: What would happen if you removed the resistor and connected the LED directly between 5V and GND?' },
-  ],
-  code:'// No code — the LED lights from 5V power alone\nvoid setup() {}\nvoid loop() {}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+// ═══ LEVEL 1: First Circuit (Arduino Uno) ════════════════════════════════
+{id:'l1',num:1,level:1,board:'arduino-uno',
+ title:'What is an LED?',tagline:'Learn what an LED is, its polarity, and why a resistor is essential.',
+ steps:[
+  {type:'explain',heading:'What is an LED?',
+   content:'An LED (Light Emitting Diode) emits light when electricity flows through it.\n\nIt has two legs:\n• ANODE (A) — longer leg, positive (+). Current enters here.\n• CATHODE (C) — shorter leg, negative (−). Current exits here.\n\nCurrent must flow from A to C. If reversed, the LED will NOT light up.\n\nIn Velxio, the LED part shows pins labelled A and C.'},
+  {type:'explain',heading:'Why a 220Ω resistor?',
+   content:'Without a resistor, the LED gets too much current and burns out in milliseconds!\n\nOhm\'s Law: V = I × R\nFor a 5V circuit with 2V LED drop:\nResistor voltage = 5V − 2V = 3V\nFor safe 14mA current: R = 3V ÷ 0.014A ≈ 220Ω\n\nA 220Ω resistor limits current to a safe level. The resistor can go on either side of the LED — before the anode OR after the cathode.'},
+  {type:'wire',heading:'Look at the canvas',
+   content:'Look at the Velxio canvas on the left. You can see three parts:\n• Arduino Uno — the microcontroller brain\n• 220Ω Resistor — protects the LED\n• Red LED — will light up when correctly wired\n\nTry clicking on the LED in the canvas to inspect its pins A and C.\n\nIn the next lesson you will wire them all together.'},
+  {type:'quiz',heading:'Which leg is the anode?',
+   content:'Question: An LED has two legs. The longer leg is the _____ and it should connect toward _____.\n\nA) cathode, GND\nB) anode, power\nC) anode, GND\n\nType your answer (A, B, or C).',
+   keywords:['b','anode','power','positive','longer']},
+ ],
+ code:'// Lesson 1 — Explore the LED\n// No code yet — focus on the hardware\nvoid setup() {}\nvoid loop() {}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l3', num:3, level:1,
-  title:'What is Arduino? setup() and loop()',
-  tagline:'Learn the two functions every Arduino sketch must have.',
-  steps:[
-    { type:'explain', heading:'What is Arduino?',
-      content:'Arduino is a small computer on a circuit board. It runs programs written in C++. You write code in the editor on the left, then press ▶ Run to compile and simulate it.\n\nThe Arduino Uno has:\n• 14 digital pins (0–13) — can be HIGH (5V) or LOW (0V)\n• Analog pins A0–A5 — read voltages\n• 5V and GND power pins' },
-    { type:'explain', heading:'setup() and loop()',
-      content:'Every Arduino sketch has EXACTLY two functions:\n\nvoid setup() {\n  // Runs ONCE when the board powers on\n  // Use it to configure pins\n}\n\nvoid loop() {\n  // Runs FOREVER, over and over\n  // Put your main logic here\n}' },
-    { type:'code', heading:'Try it — open the Serial Monitor',
-      content:'Look at the code on the left. It has Serial.begin(9600) in setup() and Serial.println("hello") in loop().\n\nPress ▶ Run, then open the Serial Monitor (bottom of the screen). You should see "hello" printing every 500ms.' },
-    { type:'quiz', heading:'Quick check',
-      content:'What is the difference between setup() and loop()? Type your answer.' },
-  ],
-  code:'void setup() {\n  Serial.begin(9600);\n  Serial.println("setup done");\n}\nvoid loop() {\n  Serial.println("hello");\n  delay(500);\n}',
-  components:[UNO],
-  wires:[],
-},
+{id:'l2',num:2,level:1,board:'arduino-uno',
+ title:'Wire LED to 5V',tagline:'Connect 5V → resistor → LED → GND and watch it light up.',
+ steps:[
+  {type:'explain',heading:'The circuit path',
+   content:'For the LED to light from 5V power (no code needed):\n\n5V → 220Ω Resistor → LED Anode (A) → LED Cathode (C) → GND\n\nIn Velxio, to draw a wire:\n1. Click a source pin\n2. Click a destination pin\n3. The wire appears!\n\nTo delete a wire: click on it.'},
+  {type:'wire',heading:'Wire the circuit',
+   content:'Draw these 3 wires:\n1. Arduino 5V pin → Resistor pin 1 (r1:1)\n2. Resistor pin 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND pin\n\nThen press the ▶ Run button in the toolbar. The LED should light up continuously!'},
+  {type:'run',heading:'Press Run',
+   content:'Press ▶ Run in the Velxio toolbar (top of the editor).\n\nIf the LED lights up — perfect! 🎉\n\nIf not, check:\n• Did you wire A (not C) toward the resistor?\n• Are all 3 wires connected?\n• Is the resistor between 5V and the LED anode?\n\nClick a wire to delete it and try again.'},
+  {type:'quiz',heading:'What happens without a resistor?',
+   content:'Question: What would happen if you connected the LED directly between 5V and GND without a resistor?\n\nType your answer below.',
+   keywords:['burn','destroy','too much','damage','overcurrent','broken','blow']},
+ ],
+ code:'// No code — LED lights from 5V power alone\nvoid setup() {}\nvoid loop() {}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l4', num:4, level:1,
-  title:'Blink an LED with Arduino',
-  tagline:'Write your first sketch: make the LED blink using digitalWrite and delay.',
-  steps:[
-    { type:'explain', heading:'Three new functions',
-      content:'To blink an LED from code, you need three functions:\n\n• pinMode(pin, OUTPUT) — tells Arduino that pin 13 will SEND a signal\n• digitalWrite(pin, HIGH) — sets pin 13 to 5V (LED on)\n• digitalWrite(pin, LOW) — sets pin 13 to 0V (LED off)\n• delay(milliseconds) — pauses the program (1000ms = 1 second)' },
-    { type:'wire', heading:'Wire pin 13 to the LED',
-      content:'First, wire the circuit:\n1. Arduino pin 13 → Resistor leg 1 (r1:1)\n2. Resistor leg 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nPin 13 is on the right side of the Arduino board.' },
-    { type:'code', heading:'Read and run the code',
-      content:'Look at the code — it blinks the LED every 500ms.\n\nPress ▶ Run. You should see the LED blinking.\n\nNow change both delay(500) values to delay(250). Press Run again. The LED blinks TWICE as fast!' },
-    { type:'run', heading:'Experiment',
-      content:'Try these changes and press Run each time:\n• delay(100) — fast flicker\n• delay(2000) — slow pulse\n• delay(50) — very fast\n\nNotice: the number is milliseconds. 1000 = 1 second.' },
-    { type:'quiz', heading:'What happens when you make delay smaller?',
-      content:'Answer: What happens to the blinking speed if you make the delay value smaller?' },
-  ],
-  code:'// Blink LED on pin 13\n// Task: change both delay values from 500 to 250\nconst int LED_PIN = 13;\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);  // LED on\n  delay(500);                   // change this\n  digitalWrite(LED_PIN, LOW);   // LED off\n  delay(500);                   // and this\n}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+{id:'l3',num:3,level:1,board:'arduino-uno',
+ title:'Arduino: setup() and loop()',tagline:'Every sketch needs these two functions. Learn what each one does.',
+ steps:[
+  {type:'explain',heading:'What is Arduino?',
+   content:'Arduino is a small computer on a circuit board. You write programs in C++ and upload them to control pins.\n\nThe Arduino Uno has:\n• 14 digital pins (0–13) — HIGH = 5V, LOW = 0V\n• 6 analog pins (A0–A5) — read voltages 0–5V\n• A built-in LED on pin 13\n• USB connection for programming'},
+  {type:'explain',heading:'setup() and loop()',
+   content:'Every Arduino sketch has EXACTLY two functions:\n\nvoid setup() {\n  // Runs ONCE when power turns on\n  // Configure pins here\n}\n\nvoid loop() {\n  // Runs FOREVER, over and over\n  // Main program logic here\n}\n\nsetup() finishes first, then loop() starts and never stops.'},
+  {type:'code',heading:'Open the Serial Monitor',
+   content:'Look at the code in the editor. It prints "hello" every 500ms using Serial.\n\nPress ▶ Run, then scroll down to find the Serial Monitor panel.\n\nYou should see "hello" printing every half second.\n\nSerial is essential for debugging — when something goes wrong, print values to understand what your code is doing.'},
+  {type:'quiz',heading:'What is the difference?',
+   content:'Question: What is the difference between setup() and loop()?\n\nType your answer below.',
+   keywords:['once','forever','one time','repeatedly','always','runs once','runs forever']},
+ ],
+ code:'void setup() {\n  Serial.begin(9600);       // start serial communication\n  Serial.println("setup done");\n}\nvoid loop() {\n  Serial.println("hello");   // prints every loop\n  delay(500);\n}',
+ components:[UNO],wires:[]},
 
-{
-  id:'l5', num:5, level:1,
-  title:'Variables and if/else',
-  tagline:'Store values in variables. Make decisions with if and else.',
-  steps:[
-    { type:'explain', heading:'Variables',
-      content:'A variable stores a value with a name.\n\nint count = 0;     // whole number\nfloat pi = 3.14;   // decimal number\nbool isOn = false; // true or false\n\nYou can change the value: count = count + 1; (or count++;)' },
-    { type:'explain', heading:'if / else',
-      content:'if lets the sketch choose what to do:\n\nif (count > 5) {\n  // runs when count is more than 5\n} else {\n  // runs when count is 5 or less\n}\n\nComparison operators: == (equal), != (not equal), > < >= <=' },
-    { type:'code', heading:'Run the code',
-      content:'The sketch counts loop iterations. When count > 5, the LED blinks fast. Otherwise it blinks slow.\n\nPress Run and watch the LED change speed after 5 blinks.' },
-    { type:'quiz', heading:'What does == mean?',
-      content:'Answer: What is the difference between = and == in C++?' },
-  ],
-  code:'int count = 0;\nconst int LED = 13;\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  count++;\n  Serial.println(count);\n  if (count > 5) {\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  } else {\n    digitalWrite(LED, HIGH); delay(500);\n    digitalWrite(LED, LOW);  delay(500);\n  }\n}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+{id:'l4',num:4,level:1,board:'arduino-uno',
+ title:'Blink an LED',tagline:'Write your first sketch: blink an LED using digitalWrite and delay.',
+ steps:[
+  {type:'explain',heading:'Three new functions',
+   content:'To blink an LED from code:\n\npinMode(pin, OUTPUT)\n  Tells Arduino pin 13 will SEND signals\n\ndigitalWrite(pin, HIGH)\n  Sets pin 13 to 5V — LED turns ON\n\ndigitalWrite(pin, LOW)\n  Sets pin 13 to 0V — LED turns OFF\n\ndelay(milliseconds)\n  Pauses the program\n  1000ms = 1 second, 500ms = half second'},
+  {type:'wire',heading:'Wire pin 13 to the LED',
+   content:'Wire the circuit:\n1. Arduino pin 13 → Resistor pin 1 (r1:1)\n2. Resistor pin 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nPin 13 is on the right side of the Arduino board, near the top.'},
+  {type:'code',heading:'Read the blink code',
+   content:'Look at the code. It blinks every 500ms (half second).\n\nPress ▶ Run. The LED blinks!\n\nNow change BOTH delay(500) values to delay(250).\nPress Run again.\n\nNotice: the LED blinks TWICE as fast.\n250ms on + 250ms off = 500ms total cycle.'},
+  {type:'run',heading:'Experiment with timing',
+   content:'Try these values and press Run each time:\n• delay(100) — fast flicker\n• delay(2000) — slow pulse (2 seconds)\n• delay(50) — very fast flicker\n\nThe number is milliseconds.\n1000ms = 1 second.'},
+  {type:'quiz',heading:'What does delay() do?',
+   content:'Question: What does delay(1000) do in an Arduino sketch?\n\nType your answer.',
+   keywords:['pause','wait','stop','1 second','1000','millisecond']},
+ ],
+ code:'// Blink LED on pin 13\n// Task: change both 500 values to 250\nconst int LED_PIN = 13;\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);  // LED on\n  delay(500);                   // ← change this\n  digitalWrite(LED_PIN, LOW);   // LED off\n  delay(500);                   // ← and this\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l6', num:6, level:1,
-  title:'for Loops',
-  tagline:'Repeat code a fixed number of times with a for loop.',
-  steps:[
-    { type:'explain', heading:'for loops',
-      content:'A for loop repeats a block of code a set number of times:\n\nfor (int i = 0; i < 5; i++) {\n  // runs 5 times: i = 0, 1, 2, 3, 4\n}\n\nThree parts:\n1. int i = 0 — start value\n2. i < 5 — keep going while this is true\n3. i++ — add 1 each time' },
-    { type:'code', heading:'Flash 5 times fast then pause',
-      content:'The code flashes the LED 5 times quickly, then pauses 1 second.\n\nPress Run. Watch the pattern.\n\nTry changing 5 to 3, or the delays to 50ms.' },
-    { type:'quiz', heading:'How many times does it run?',
-      content:'Answer: How many times does the loop body run if the condition is i < 10?' },
-  ],
-  code:'const int LED = 13;\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i < 5; i++) {\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  }\n  delay(1000); // pause before next burst\n}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+{id:'l5',num:5,level:1,board:'arduino-uno',
+ title:'Variables and Data Types',tagline:'Store values with names. Learn int, float, bool, and String.',
+ steps:[
+  {type:'explain',heading:'What is a variable?',
+   content:'A variable is a named storage location for a value.\n\nint count = 0;      // whole number\nfloat pi = 3.14;    // decimal number\nbool isOn = false;  // true or false\nString name = "LED"; // text\n\nChange a value:\ncount = count + 1;  // or count++\n\nUse it:\ndigitalWrite(LED_PIN, isOn ? HIGH : LOW);'},
+  {type:'code',heading:'Watch the counter',
+   content:'The code counts loop iterations. When count > 5:\n• LED blinks FAST (100ms)\n\nWhen count is ≤ 5:\n• LED blinks SLOW (500ms)\n\nAfter 10 loops it resets to 0.\n\nPress ▶ Run. Watch the LED change speed.'},
+  {type:'quiz',heading:'What type for a decimal?',
+   content:'Question: Which data type would you use to store the value 3.14?\n\nA) int\nB) bool\nC) float\n\nType your answer.',keywords:['float','c']},
+ ],
+ code:'int count = 0;\nconst int LED = 13;\nvoid setup() { pinMode(LED, OUTPUT); Serial.begin(9600); }\nvoid loop() {\n  count++;\n  Serial.print("count: "); Serial.println(count);\n  if (count > 5) {\n    // fast blink\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  } else {\n    // slow blink\n    digitalWrite(LED, HIGH); delay(500);\n    digitalWrite(LED, LOW);  delay(500);\n  }\n  if (count >= 10) count = 0; // reset\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l7', num:7, level:1,
-  title:'Functions — Write Your Own',
-  tagline:'Avoid repeating code by writing a reusable flash() function.',
-  steps:[
-    { type:'explain', heading:'What is a function?',
-      content:'A function is a named block of code you can call by name as many times as you want.\n\nvoid flash(int times) {\n  for (int i = 0; i < times; i++) {\n    digitalWrite(13, HIGH); delay(100);\n    digitalWrite(13, LOW);  delay(100);\n  }\n}\n\nCall it: flash(3);  // flashes 3 times\n         flash(7);  // flashes 7 times' },
-    { type:'code', heading:'Call flash() with different numbers',
-      content:'The code calls flash(2), then flash(5), then flash(1).\n\nPress Run. Watch the different patterns.\n\nTry adding flash(10); and see what happens.' },
-    { type:'quiz', heading:'Why use functions?',
-      content:'Answer: What is one advantage of putting code inside a function instead of copying it each time?' },
-  ],
-  code:'const int LED = 13;\nvoid flash(int n) {\n  for (int i = 0; i < n; i++) {\n    digitalWrite(LED, HIGH); delay(150);\n    digitalWrite(LED, LOW);  delay(150);\n  }\n}\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  flash(2); delay(500);\n  flash(5); delay(500);\n  flash(1); delay(500);\n}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+{id:'l6',num:6,level:1,board:'arduino-uno',
+ title:'for Loops',tagline:'Repeat code a fixed number of times.',
+ steps:[
+  {type:'explain',heading:'for loop syntax',
+   content:'for (int i = 0; i < 5; i++) {\n  // runs 5 times\n  // i goes: 0, 1, 2, 3, 4\n}\n\nThree parts separated by semicolons:\n1. int i = 0 — start value\n2. i < 5 — keep running while this is true\n3. i++ — increment i each time\n\nfor loops are perfect when you know how many times to repeat.'},
+  {type:'code',heading:'Flash 5 times fast',
+   content:'The code flashes the LED 5 times quickly, then pauses 1 second.\n\nPress Run. Watch the burst pattern.\n\nTry:\n• Change 5 to 3 — fewer flashes\n• Change delay(100) to delay(50) — faster\n• Change delay(1000) to delay(2000) — longer pause'},
+  {type:'quiz',heading:'How many iterations?',
+   content:'Question: If a for loop starts at i=0 and runs while i < 8, how many times does the loop body run?\n\nType your answer.',keywords:['8','eight']},
+ ],
+ code:'const int LED = 13;\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i < 5; i++) {\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  }\n  delay(1000); // pause after each burst\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l8', num:8, level:1,
-  title:'analogWrite — Fade the LED',
-  tagline:'Use PWM to fade the LED from off to full brightness.',
-  steps:[
-    { type:'explain', heading:'analogWrite and PWM',
-      content:'analogWrite() generates a PWM signal — it switches the pin on and off very fast to simulate different brightness levels.\n\n• Only works on PWM pins: 3, 5, 6, 9, 10, 11\n• Value range: 0 (off) to 255 (full brightness)\n\nanalogWrite(9, 0);    // off\nanalogWrite(9, 128);  // 50% brightness\nanalogWrite(9, 255);  // full brightness' },
-    { type:'wire', heading:'Move LED to pin 9',
-      content:'For this lesson, wire pin 9 (not 13) to the LED:\n1. Arduino pin 9 → Resistor leg 1\n2. Resistor leg 2 → LED Anode (A)\n3. LED Cathode (C) → Arduino GND\n\nPin 9 is a PWM pin (marked with ~ on the board).' },
-    { type:'code', heading:'Watch the fade',
-      content:'Press Run. The LED fades from off → full → off in a smooth loop.\n\nThe for loops go 0→255 and 255→0, calling analogWrite each step.' },
-    { type:'quiz', heading:'What is the max analogWrite value?',
-      content:'Answer: What is the maximum value you can pass to analogWrite()?' },
-  ],
-  code:'const int LED = 9; // must use a PWM pin\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i <= 255; i++) { analogWrite(LED, i); delay(8); }\n  for (int i = 255; i >= 0; i--) { analogWrite(LED, i); delay(8); }\n}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+{id:'l7',num:7,level:1,board:'arduino-uno',
+ title:'Functions',tagline:'Write reusable functions to avoid repeating code.',
+ steps:[
+  {type:'explain',heading:'What is a function?',
+   content:'A function is a named block of reusable code:\n\nvoid flash(int times, int ms) {\n  for (int i = 0; i < times; i++) {\n    digitalWrite(13, HIGH); delay(ms);\n    digitalWrite(13, LOW);  delay(ms);\n  }\n}\n\nCall it anywhere:\nflash(3, 100);  // 3 fast flashes\nflash(1, 500);  // 1 slow flash\n\nDRY principle: Don\'t Repeat Yourself.'},
+  {type:'code',heading:'Call flash() with different arguments',
+   content:'The code calls flash() with different arguments:\n• flash(2, 150) — 2 flashes at 150ms\n• flash(5, 80)  — 5 fast flashes\n• flash(1, 800) — 1 long flash\n\nPress Run. Watch the different patterns.\n\nTry adding flash(10, 50); — 10 very fast flashes.'},
+  {type:'quiz',heading:'Why use functions?',
+   content:'Question: What is the main advantage of putting code inside a function?\n\nType your answer.',keywords:['reuse','repeat','dry','once','cleaner','readable']},
+ ],
+ code:'const int LED = 13;\nvoid flash(int times, int ms) {\n  for (int i = 0; i < times; i++) {\n    digitalWrite(LED, HIGH); delay(ms);\n    digitalWrite(LED, LOW);  delay(ms);\n  }\n}\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  flash(2, 150);\n  delay(300);\n  flash(5, 80);\n  delay(300);\n  flash(1, 800);\n  delay(500);\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l9', num:9, level:1,
-  title:'Serial Monitor',
-  tagline:'Print messages to your computer while the sketch runs.',
-  steps:[
-    { type:'explain', heading:'Serial communication',
-      content:'Serial lets the Arduino send messages to your computer while the sketch runs.\n\nSetup:  Serial.begin(9600)  // in setup() — 9600 baud\nSend:   Serial.println(value)  // sends value + newline\n        Serial.print(value)    // sends value, no newline\n\nOpen the Serial Monitor in Velxio (bottom panel) to see the output.' },
-    { type:'code', heading:'Print LED state',
-      content:'The code prints "LED ON" and "LED OFF" while blinking.\n\nPress Run, then scroll down to open the Serial Monitor. You should see the messages printing.\n\nSerial is essential for debugging — when something goes wrong, print values to understand what your code is doing.' },
-    { type:'quiz', heading:'What baud rate?',
-      content:'Answer: What baud rate number goes in Serial.begin() to match the standard Serial Monitor setting?' },
-  ],
-  code:'const int LED = 13;\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  Serial.println("LED ON");\n  delay(500);\n  digitalWrite(LED, LOW);\n  Serial.println("LED OFF");\n  delay(500);\n}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+{id:'l8',num:8,level:1,board:'arduino-uno',
+ title:'analogWrite — Fade LED',tagline:'Use PWM to smoothly fade an LED from dim to bright.',
+ steps:[
+  {type:'explain',heading:'PWM and analogWrite',
+   content:'analogWrite() generates a PWM (Pulse Width Modulation) signal.\nIt switches the pin very fast to simulate different voltages.\n\nanalogWrite(pin, value)\n• value 0 = fully OFF\n• value 128 = 50% brightness\n• value 255 = fully ON\n\nPWM pins on Uno: 3, 5, 6, 9, 10, 11\n(marked with ~ symbol)'},
+  {type:'wire',heading:'Move LED to pin 9',
+   content:'Wire pin 9 (not 13) to the LED:\n1. Arduino pin 9 → Resistor (r1:1)\n2. Resistor (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nPin 9 is a PWM pin on the Uno.'},
+  {type:'code',heading:'Watch the smooth fade',
+   content:'Press ▶ Run.\n\nThe LED fades from OFF → full brightness → OFF in a smooth loop.\n\nThe for loops go 0→255 and 255→0, calling analogWrite each step.\n\nTry changing delay(8) to delay(2) for a faster fade.'},
+  {type:'quiz',heading:'Maximum analogWrite value?',
+   content:'Question: What is the maximum value you can pass to analogWrite()?\n\nType your answer.',keywords:['255']},
+ ],
+ code:'const int LED = 9; // must be a PWM pin!\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i <= 255; i++) { analogWrite(LED, i); delay(8); }\n  for (int i = 255; i >= 0; i--) { analogWrite(LED, i); delay(8); }\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l10', num:10, level:1,
-  title:'Level 1 Review — Build from Memory',
-  tagline:'Build the LED blink circuit from scratch. No hints.',
-  steps:[
-    { type:'explain', heading:'Time to test yourself',
-      content:'You have finished Level 1. Now build the full LED blink circuit from memory — no looking at previous lessons.\n\nYou need:\n• Arduino Uno\n• 220Ω resistor\n• Red LED\n\nTarget circuit: pin 13 → resistor → LED anode → LED cathode → GND\nTarget sketch: blink at 250ms (twice as fast as the default)' },
-    { type:'wire', heading:'Wire it from memory',
-      content:'Start with the empty canvas. Wire the full circuit:\n1. pin 13 → r1:1\n2. r1:2 → led1:A\n3. led1:C → GND\n\nThen write the full sketch in the code editor.' },
-    { type:'code', heading:'Write the sketch from memory',
-      content:'Write it yourself — no copy-paste:\n1. Set up pin 13 as OUTPUT in setup()\n2. In loop(): HIGH, delay(250), LOW, delay(250)\n\nPress Run. The LED should blink 2× per second.' },
-    { type:'quiz', heading:'Explain it',
-      content:'Answer in your own words: why does the LED need a resistor?' },
-  ],
-  code:'// Write the sketch from memory!\nvoid setup() {\n  // set pin 13 as output\n}\nvoid loop() {\n  // blink the LED\n}',
-  components:[UNO, R220, LED],
-  wires:[],
-},
+{id:'l9',num:9,level:1,board:'arduino-uno',
+ title:'Serial Monitor',tagline:'Print messages from Arduino to your computer.',
+ steps:[
+  {type:'explain',heading:'Serial communication',
+   content:'The Arduino can send text to your computer through the USB cable.\n\nIn setup():\nSerial.begin(9600);  // start at 9600 baud\n\nIn loop():\nSerial.println(value);  // print + new line\nSerial.print(value);    // print without new line\n\nOpen the Serial Monitor panel in Velxio (bottom of screen) to see output.'},
+  {type:'code',heading:'Print LED state',
+   content:'The code blinks the LED and prints "LED ON" / "LED OFF" with the timestamp.\n\nPress ▶ Run, then open the Serial Monitor (look for it at the bottom).\n\nYou should see messages like:\n  LED ON  - 500ms\n  LED OFF - 1000ms\n\nSerial is your best debugging tool!'},
+  {type:'quiz',heading:'What baud rate?',
+   content:'Question: What baud rate number is used in Serial.begin() in this sketch?\n\nType your answer.',keywords:['9600']},
+ ],
+ code:'const int LED = 13;\nint elapsed = 0;\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n  Serial.println("Ustaad Blink started");\n}\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  Serial.print("LED ON  - "); Serial.print(elapsed); Serial.println("ms");\n  delay(500); elapsed += 500;\n  digitalWrite(LED, LOW);\n  Serial.print("LED OFF - "); Serial.print(elapsed); Serial.println("ms");\n  delay(500); elapsed += 500;\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-// ═══════ LEVEL 2: Push Button ═════════════════════════════════════════════
+{id:'l10',num:10,level:1,board:'arduino-uno',
+ title:'Level 1 Review',tagline:'Build the LED blink circuit from memory. No hints.',
+ steps:[
+  {type:'explain',heading:'Test yourself',
+   content:'You have finished Level 1!\n\nIn this review lesson, build everything from memory:\n• Arduino Uno + 220Ω resistor + Red LED\n• Wire: pin 13 → resistor → LED A → LED C → GND\n• Sketch: blink at 250ms (twice per second)\n\nNo peeking at previous lessons. You can do this!'},
+  {type:'wire',heading:'Wire it from memory',
+   content:'Start from the empty canvas. Wire the full circuit:\n1. pin 13 → r1:1\n2. r1:2 → led1:A\n3. led1:C → GND\n\nThen write the full sketch in the editor below.'},
+  {type:'code',heading:'Write the sketch from scratch',
+   content:'Write the blink sketch yourself — do NOT copy:\n1. In setup(): set pin 13 as OUTPUT\n2. In loop(): HIGH, delay(250), LOW, delay(250)\n\nPress Run. The LED should blink 2× per second.'},
+  {type:'quiz',heading:'Explain it in your own words',
+   content:'Question: In 2–3 sentences, explain why the LED needs a resistor.\n\nType your answer.',
+   keywords:['current','limit','burn','protect','ohm','resistor','too much']},
+ ],
+ code:'// Write the sketch from memory!\nvoid setup() {\n  // configure pin 13\n}\nvoid loop() {\n  // blink!\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l11', num:11, level:2,
-  title:'What is a Push Button?',
-  tagline:'Learn how a button works and place one on the canvas.',
-  steps:[
-    { type:'explain', heading:'How a push button works',
-      content:'A push button connects two pins when pressed and disconnects them when released.\n\nIn Velxio, the button has 4 pins. Opposite pairs (1&2, 3&4) are always connected. Only the bridge between pairs opens/closes when you press.\n\nTypical wiring: one side to power or Arduino pin, other side to GND.' },
-    { type:'explain', heading:'INPUT_PULLUP — the easy way',
-      content:'The Arduino has a built-in pull-up resistor on every digital pin.\n\npinMode(2, INPUT_PULLUP);\n\nWith INPUT_PULLUP:\n• Button NOT pressed → pin reads HIGH\n• Button pressed (connected to GND) → pin reads LOW\n\nThis is inverted logic! Pressed = LOW, Released = HIGH.\nNo external resistor needed — just button to pin and GND.' },
-    { type:'wire', heading:'Wire the button',
-      content:'Wire this circuit:\n1. Button pin 1 → Arduino pin 2\n2. Button pin 2 → Arduino GND\n3. LED Anode (A) → 220Ω Resistor\n4. Resistor → Arduino pin 13\n5. LED Cathode (C) → Arduino GND\n\nThe button controls the LED through code.' },
-    { type:'quiz', heading:'Inverted logic check',
-      content:'Answer: With INPUT_PULLUP, what does digitalRead() return when the button IS pressed?' },
-  ],
-  code:'void setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  // LOW means pressed with INPUT_PULLUP\n  if (digitalRead(2) == LOW) {\n    digitalWrite(13, HIGH);\n  } else {\n    digitalWrite(13, LOW);\n  }\n}',
-  components:[UNO, BTN, R220, LED],
-  wires:[],
-},
+// ═══ LEVEL 2: Push Button (Arduino Uno) ══════════════════════════════════
+{id:'l11',num:11,level:2,board:'arduino-uno',
+ title:'Push Button Basics',tagline:'Connect a button and control an LED with hardware only.',
+ steps:[
+  {type:'explain',heading:'How a push button works',
+   content:'A push button connects two pins when pressed.\n• Pressed → pins connected → current flows\n• Released → pins disconnected → no current\n\nIn Velxio, the pushbutton has 4 pins.\nOpposite pairs (1&2, 3&4) are always connected.\nThe bridge between pairs opens/closes on press.'},
+  {type:'wire',heading:'Hardware-only circuit',
+   content:'Wire a button directly to control the LED (no code):\n1. Arduino 5V → Button pin 1\n2. Button pin 2 → Resistor r1:1\n3. Resistor r1:2 → LED Anode (A)\n4. LED Cathode (C) → Arduino GND\n\nPress the button in the simulator. LED lights while held!'},
+  {type:'run',heading:'Press the button',
+   content:'Press ▶ Run, then CLICK the button on the canvas.\n\nThe LED lights while the button is held.\nRelease → LED goes dark.\n\nThis is a hardware-only circuit — the Arduino is just providing 5V power. No code needed!'},
+  {type:'quiz',heading:'Why does LED turn off?',
+   content:'Question: Why does the LED turn off when you release the button?\n\nType your answer.',keywords:['circuit','open','break','disconnects','no current','path','broken']},
+ ],
+ code:'// No code needed for this lesson!\n// The LED is controlled by hardware only.\nvoid setup() {}\nvoid loop() {}',
+ components:[UNO,BTN,R220,LED],wires:[]},
 
-{
-  id:'l12', num:12, level:2,
-  title:'Toggle — Press Once On, Press Again Off',
-  tagline:'One press turns the LED on. The next press turns it off.',
-  steps:[
-    { type:'explain', heading:'Edge detection',
-      content:'digitalRead() tells you the current state. But for a toggle, you need to know the MOMENT it changes.\n\nEdge detection: compare current reading to last reading.\nIf current == LOW and last == HIGH → button was just pressed (falling edge).\n\nbool last = HIGH;\nvoid loop() {\n  bool current = digitalRead(2);\n  if (current == LOW && last == HIGH) {\n    // button was just pressed — do something ONCE\n  }\n  last = current;\n}' },
-    { type:'code', heading:'Test the toggle',
-      content:'Press Run. Click the button in the simulator.\n• First press → LED on\n• Second press → LED off\n• Third press → LED on again\n\nThe ! operator flips a boolean: true becomes false, false becomes true.' },
-    { type:'quiz', heading:'What does ! do?',
-      content:'Answer: What does ledOn = !ledOn; do if ledOn was true?' },
-  ],
-  code:'bool last = HIGH;\nbool ledOn = false;\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  bool cur = digitalRead(2);\n  if (cur == LOW && last == HIGH) { // just pressed\n    ledOn = !ledOn;\n    digitalWrite(13, ledOn);\n  }\n  last = cur;\n  delay(10);\n}',
-  components:[UNO, BTN, R220, LED],
-  wires:[],
-},
+{id:'l12',num:12,level:2,board:'arduino-uno',
+ title:'digitalRead + INPUT_PULLUP',tagline:'Read a button state in code using the internal pull-up resistor.',
+ steps:[
+  {type:'explain',heading:'INPUT_PULLUP',
+   content:'The Arduino has a built-in pull-up resistor on every digital pin.\n\npinMode(2, INPUT_PULLUP);\n\nWith INPUT_PULLUP wiring (button between pin and GND):\n• Button NOT pressed → reads HIGH\n• Button pressed (connects to GND) → reads LOW\n\nThis is INVERTED logic! Pressed = LOW.'},
+  {type:'wire',heading:'Wire button to pin 2',
+   content:'Wire the button with INPUT_PULLUP:\n1. Button pin 1 → Arduino pin 2\n2. Button pin 2 → Arduino GND\n\nAnd LED circuit:\n3. Arduino pin 13 → Resistor r1\n4. Resistor → LED Anode (A)\n5. LED Cathode (C) → Arduino GND\n\nNo external pull-up resistor needed!'},
+  {type:'code',heading:'Light LED while button pressed',
+   content:'The code reads button state and controls the LED.\n\nPress ▶ Run, then click the button in the simulator.\n\n• Press: LED lights\n• Release: LED goes off\n\nNotice: we check for LOW (not HIGH) because INPUT_PULLUP inverts.'},
+  {type:'quiz',heading:'Inverted logic?',
+   content:'Question: With INPUT_PULLUP, what does digitalRead(2) return when the button IS pressed?\n\nA) HIGH\nB) LOW\n\nType your answer.',keywords:['low','b']},
+ ],
+ code:'void setup() {\n  pinMode(2, INPUT_PULLUP); // button\n  pinMode(13, OUTPUT);      // LED\n}\nvoid loop() {\n  // LOW means pressed with INPUT_PULLUP\n  if (digitalRead(2) == LOW) {\n    digitalWrite(13, HIGH);\n  } else {\n    digitalWrite(13, LOW);\n  }\n}',
+ components:[UNO,BTN,R220,LED],wires:[]},
 
-// ═══════ LEVEL 3: Buzzer ══════════════════════════════════════════════════
+{id:'l13',num:13,level:2,board:'arduino-uno',
+ title:'Edge Detection',tagline:'Detect exactly when a button is pressed, not while held.',
+ steps:[
+  {type:'explain',heading:'Rising and falling edges',
+   content:'digitalRead() shows current state.\nBut sometimes you want the MOMENT it changes.\n\nFalling edge (pressed):\n  current = LOW\n  last    = HIGH\n  → button was JUST pressed\n\nRising edge (released):\n  current = HIGH\n  last    = LOW\n  → button was JUST released\n\nStore the last state: bool last = HIGH;'},
+  {type:'code',heading:'Count button presses',
+   content:'The code counts button presses using edge detection.\n\nPress ▶ Run. Click the button multiple times.\n\nOpen the Serial Monitor — you should see the count incrementing by exactly 1 each press.\n\nWithout edge detection, holding the button would count thousands of times!'},
+  {type:'quiz',heading:'What is an edge?',
+   content:'Question: What is a "falling edge" in terms of button reading?\n\nType your answer.',keywords:['high to low','change','transition','just pressed','was high now low']},
+ ],
+ code:'bool lastState = HIGH;\nint count = 0;\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  Serial.begin(9600);\n  Serial.println("Count button presses:");\n}\nvoid loop() {\n  bool current = digitalRead(2);\n  if (current == LOW && lastState == HIGH) {\n    // Falling edge — button just pressed\n    count++;\n    Serial.print("Press #"); Serial.println(count);\n  }\n  lastState = current;\n  delay(10); // small debounce\n}',
+ components:[UNO,BTN],wires:[]},
 
-{
-  id:'l21', num:21, level:3,
-  title:'What is a Buzzer? tone()',
-  tagline:'Make sound with a passive buzzer using the tone() function.',
-  steps:[
-    { type:'explain', heading:'Passive buzzer',
-      content:'A passive buzzer needs a square wave signal from the Arduino to make sound.\n\ntone(pin, frequency)   — plays a tone at the given frequency\nnoTone(pin)            — stops the tone\n\nFrequency = pitch. Higher number = higher pitch.\n440Hz = musical note A4 (the standard tuning pitch).' },
-    { type:'wire', heading:'Wire the buzzer',
-      content:'Wire the buzzer:\n1. Arduino pin 8 → Buzzer positive pin\n2. Buzzer negative pin → Arduino GND\n\nThe buzzer only needs 2 wires.' },
-    { type:'code', heading:'Hear the tone',
-      content:'Press Run. You should hear a 1kHz tone for 1 second, then silence for 0.5 seconds, repeating.\n\nTry changing 1000 to 440 (note A), 262 (note C), or 880 (high A).' },
-    { type:'quiz', heading:'What frequency is A4?',
-      content:'Answer: What frequency in Hz corresponds to the musical note A4?' },
-  ],
-  code:'void setup() { pinMode(8, OUTPUT); }\nvoid loop() {\n  tone(8, 1000);  // 1kHz tone\n  delay(1000);    // play for 1 second\n  noTone(8);      // silence\n  delay(500);     // pause 0.5 seconds\n}',
-  components:[UNO, BUZ],
-  wires:[],
-},
+{id:'l14',num:14,level:2,board:'arduino-uno',
+ title:'Toggle — Press Once On, Again Off',tagline:'Build a toggle switch: press to flip LED state.',
+ steps:[
+  {type:'explain',heading:'Boolean toggle',
+   content:'A toggle remembers state using a boolean variable:\n\nbool ledOn = false;\n\nOn each press:\nledOn = !ledOn; // ! flips: false→true, true→false\ndigitalWrite(13, ledOn); // HIGH if true, LOW if false\n\nCombined with edge detection, one press = one toggle.'},
+  {type:'code',heading:'Test the toggle',
+   content:'Press ▶ Run. Click the button in the simulator.\n\n• Click 1 → LED ON\n• Click 2 → LED OFF\n• Click 3 → LED ON\n• ...\n\nThe LED remembers its state between presses.'},
+  {type:'quiz',heading:'What does ! do?',
+   content:'Question: If ledOn = true, what is !ledOn?\n\nType your answer.',keywords:['false','not true','opposite','flip']},
+ ],
+ code:'bool last = HIGH;\nbool ledOn = false;\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  bool cur = digitalRead(2);\n  if (cur == LOW && last == HIGH) { // falling edge\n    ledOn = !ledOn;                 // flip state\n    digitalWrite(13, ledOn);\n  }\n  last = cur;\n  delay(10);\n}',
+ components:[UNO,BTN,R220,LED],wires:[]},
 
-{
-  id:'l22', num:22, level:3,
-  title:'Button Controls the Buzzer',
-  tagline:'Hold the button to play a tone. Release to stop.',
-  steps:[
-    { type:'explain', heading:'Combining input and output',
-      content:'Now you will combine everything:\n• Button (input) on pin 2 with INPUT_PULLUP\n• Buzzer (output) on pin 8\n• LED (output) on pin 13\n\nWhen button is pressed: buzzer plays + LED lights\nWhen button is released: buzzer stops + LED off' },
-    { type:'wire', heading:'Wire everything',
-      content:'Wire all three:\n1. Button: pin 1 → Arduino pin 2, pin 2 → GND\n2. Buzzer: + → Arduino pin 8, − → GND\n3. LED: pin 13 → 220Ω → LED A, LED C → GND' },
-    { type:'code', heading:'Hold the button',
-      content:'Press Run. Hold the button in the simulator.\nThe LED lights and the buzzer plays while held.\nRelease → both stop.\n\nThis is exactly how a doorbell works.' },
-    { type:'quiz', heading:'What type of output is a buzzer?',
-      content:'Answer: What is the difference between a passive buzzer and an active buzzer?' },
-  ],
-  code:'void setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(8, OUTPUT);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  bool pressed = (digitalRead(2) == LOW);\n  if (pressed) {\n    tone(8, 440);\n    digitalWrite(13, HIGH);\n  } else {\n    noTone(8);\n    digitalWrite(13, LOW);\n  }\n}',
-  components:[UNO, BTN, BUZ, R220, LED],
-  wires:[],
-},
+{id:'l15',num:15,level:2,board:'arduino-uno',
+ title:'millis() — Non-Blocking Timing',tagline:'Time events without blocking the whole program.',
+ steps:[
+  {type:'explain',heading:'The problem with delay()',
+   content:'delay() pauses the ENTIRE program.\nWhile waiting, nothing else can happen.\n\nmillis() returns how many milliseconds have passed since power-on.\n\nunsigned long prev = 0;\nvoid loop() {\n  if (millis() - prev >= 500) {\n    prev = millis();\n    // do something every 500ms\n  }\n  // other code runs here too!\n}'},
+  {type:'code',heading:'Blink without blocking',
+   content:'The code blinks the LED every 500ms using millis() — but notice: the Serial.println inside loop() runs at FULL SPEED (thousands of times per second), only the LED timing is controlled.\n\nPress Run. Watch both happen simultaneously.'},
+  {type:'quiz',heading:'Why use millis()?',
+   content:'Question: What is the main advantage of millis() over delay()?\n\nType your answer.',keywords:['non-blocking','doesnt block','other code','simultaneously','parallel','both']},
+ ],
+ code:'const int LED = 13;\nunsigned long lastBlink = 0;\nbool ledState = false;\nvoid setup() { pinMode(LED, OUTPUT); Serial.begin(9600); }\nvoid loop() {\n  // Check if 500ms has passed\n  if (millis() - lastBlink >= 500) {\n    lastBlink = millis();\n    ledState = !ledState;\n    digitalWrite(LED, ledState);\n    Serial.print("LED: "); Serial.println(ledState ? "ON" : "OFF");\n  }\n  // This runs at full speed — not blocked!\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-// ═══════ LEVEL 4: Doorbell Project ════════════════════════════════════════
+{id:'l16',num:16,level:2,board:'arduino-uno',
+ title:'Arrays — Multiple LEDs',tagline:'Control several LEDs with one array and a for loop.',
+ steps:[
+  {type:'explain',heading:'Arrays in Arduino',
+   content:'An array stores multiple values of the same type:\n\nint pins[] = {9, 10, 11}; // array of 3 ints\n\nAccess elements:\npins[0] is 9\npins[1] is 10\npins[2] is 11\n\nLoop through:\nfor (int i = 0; i < 3; i++) {\n  digitalWrite(pins[i], HIGH);\n}'},
+  {type:'code',heading:'LED chaser',
+   content:'Three LEDs on pins 9, 10, 11 chase each other.\n\nPress Run. Watch the pattern.\n\nTry: change the order in the pins[] array.\n• {9,11,10} — different order\n• Add a 4th LED and pin to the array'},
+  {type:'quiz',heading:'Array index',
+   content:'Question: In the array int leds[] = {9,10,11,12}, what is leds[2]?\n\nType your answer.',keywords:['11']},
+ ],
+ code:'int leds[] = {9, 10, 11};\nint numLeds = 3;\nvoid setup() {\n  for (int i = 0; i < numLeds; i++) {\n    pinMode(leds[i], OUTPUT);\n  }\n}\nvoid loop() {\n  for (int i = 0; i < numLeds; i++) {\n    digitalWrite(leds[i], HIGH); delay(200);\n    digitalWrite(leds[i], LOW);\n  }\n}',
+ components:[UNO,
+   {type:'wokwi-resistor',id:'r1',x:280,y:60,properties:{value:'220'}},
+   {type:'wokwi-resistor',id:'r2',x:280,y:130,properties:{value:'220'}},
+   {type:'wokwi-resistor',id:'r3',x:280,y:200,properties:{value:'220'}},
+   {type:'wokwi-led',id:'led1',x:380,y:40,properties:{color:'red'}},
+   {type:'wokwi-led',id:'led2',x:380,y:110,properties:{color:'green'}},
+   {type:'wokwi-led',id:'led3',x:380,y:180,properties:{color:'blue'}},
+ ],wires:[]},
 
-{
-  id:'l31', num:31, level:4,
-  title:'Plan the Doorbell',
-  tagline:'Plan before you build. List inputs, outputs, and states.',
-  steps:[
-    { type:'explain', heading:'How to plan a project',
-      content:'Every real project starts with a plan:\n1. What are the INPUTS? (button)\n2. What are the OUTPUTS? (LED, buzzer)\n3. What STATES can the system be in? (IDLE, RINGING)\n4. What TRANSITIONS happen? (press → RINGING, melody done → IDLE)\n\nOnly after planning should you write code.' },
-    { type:'explain', heading:'Doorbell specification',
-      content:'Our doorbell:\n\nInputs:\n• Button on pin 2 (INPUT_PULLUP)\n\nOutputs:\n• LED on pin 13 (with 220Ω resistor)\n• Buzzer on pin 8\n\nBehaviour:\n• Normal press: LED flashes once, plays D5 (587Hz) then A4 (440Hz)\n• States: IDLE → press → RINGING → melody ends → IDLE' },
-    { type:'quiz', heading:'Why plan first?',
-      content:'Answer: Why should you draw the state diagram before writing any code?' },
-  ],
-  code:'// Plan written as comments:\n// Inputs: button pin 2\n// Outputs: LED pin 13, buzzer pin 8\n// States: IDLE, RINGING\n// Transition: falling edge on pin 2 → RINGING\nvoid setup() {}\nvoid loop() {}',
-  components:[UNO, BTN, R220, LED, BUZ],
-  wires:[],
-},
+{id:'l17',num:17,level:2,board:'arduino-uno',
+ title:'while Loops',tagline:'Repeat code until a condition becomes false.',
+ steps:[
+  {type:'explain',heading:'while loop',
+   content:'while (condition) {\n  // runs as long as condition is true\n}\n\nExample:\nint x = 0;\nwhile (x < 5) {\n  x++; // eventually x = 5, loop ends\n}\n\nWarning: if the condition never becomes false, the loop runs forever and the program hangs!\n\nUse for loops when you know the count.\nUse while loops when you do not.'},
+  {type:'code',heading:'Flash exactly 10 times',
+   content:'The sketch flashes LED exactly 10 times in setup(), then stops.\n\nAfter the 10 flashes, loop() does nothing.\n\nPress Run. Count the flashes — should be exactly 10.'},
+  {type:'quiz',heading:'Infinite loop risk',
+   content:'Question: What would happen if you wrote while(true) with no break?\n\nType your answer.',keywords:['forever','infinite','never stop','hangs','stuck','runs forever']},
+ ],
+ code:'const int LED = 13;\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  int flashes = 0;\n  while (flashes < 10) {\n    digitalWrite(LED, HIGH); delay(200);\n    digitalWrite(LED, LOW);  delay(200);\n    flashes++;\n  }\n  Serial.begin(9600);\n  Serial.println("Done — flashed 10 times!");\n}\nvoid loop() {\n  // nothing — sketch finished\n}',
+ components:[UNO,R220,LED],wires:[]},
 
-{
-  id:'l32', num:32, level:4,
-  title:'Build the Doorbell',
-  tagline:'Wire the full doorbell and write the complete sketch.',
-  steps:[
-    { type:'wire', heading:'Wire the doorbell circuit',
-      content:'Wire all three components:\n1. Button: pin 1 → Arduino pin 2, pin 2 → GND\n2. LED: pin 13 → 220Ω resistor → LED A, LED C → GND\n3. Buzzer: + → Arduino pin 8, − → GND' },
-    { type:'code', heading:'The doorbell sketch',
-      content:'Read the sketch. It uses:\n• edge detection (button just pressed)\n• a chime() function for the melody\n• a ring() function that flashes LED + plays chime\n\nPress Run. Click the button. Hear the doorbell!' },
-    { type:'run', heading:'Test and customise',
-      content:'Press the button a few times.\n\nNow try changing the chime:\n• Change 587 to 523 (note C5)\n• Change 440 to 349 (note F4)\n• Change the delays for different timing\n\nMake it your own doorbell sound.' },
-    { type:'quiz', heading:'Describe it',
-      content:'Answer: Describe what happens from the moment the button is pressed to when the LED turns off.' },
-  ],
-  code:`bool last = HIGH;
+{id:'l18',num:18,level:2,board:'arduino-uno',
+ title:'State Machines',tagline:'Organise complex behaviour with named states.',
+ steps:[
+  {type:'explain',heading:'What is a state machine?',
+   content:'A state machine tracks which state the system is in and transitions between states.\n\nenum State { SLOW, FAST, OFF };\nState current = SLOW;\n\nswitch (current) {\n  case SLOW: // blink slowly; break;\n  case FAST: // blink fast;  break;\n  case OFF:  // LED off;      break;\n}\n\nButton press triggers a transition: SLOW → FAST → OFF → SLOW.'},
+  {type:'code',heading:'Button cycles through states',
+   content:'Each button press cycles through:\nSLOW → FAST → OFF → SLOW\n\nThe LED blinks differently in each state.\n\nPress Run. Click the button to cycle states.\nWatch the Serial Monitor for state names.'},
+  {type:'quiz',heading:'What is a state?',
+   content:'Question: What is a "state" in a state machine?\n\nType your answer.',keywords:['mode','condition','current','which','behavior','operating']},
+ ],
+ code:'enum State { SLOW, FAST, OFF };\nState current = SLOW;\nbool last = HIGH;\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  bool btn = digitalRead(2);\n  if (btn == LOW && last == HIGH) {\n    current = (State)((current + 1) % 3);\n    const char* names[] = {"SLOW","FAST","OFF"};\n    Serial.print("State: "); Serial.println(names[current]);\n  }\n  last = btn;\n  if (current == SLOW) { digitalWrite(13,HIGH); delay(500); digitalWrite(13,LOW); delay(500); }\n  else if (current == FAST) { digitalWrite(13,HIGH); delay(100); digitalWrite(13,LOW); delay(100); }\n  else { digitalWrite(13, LOW); delay(100); }\n}',
+ components:[UNO,BTN,R220,LED],wires:[]},
+
+{id:'l19',num:19,level:2,board:'arduino-uno',
+ title:'Potentiometer',tagline:'Read an analog sensor and use map() to scale the value.',
+ steps:[
+  {type:'explain',heading:'Analog input',
+   content:'analogRead(A0) reads voltage on pin A0.\nReturns 0 (0V) to 1023 (5V).\n\nmap() rescales a range:\nmap(value, 0, 1023, 0, 255)\nMaps 0–1023 to 0–255.\n\nA potentiometer is a variable resistor with 3 pins:\n• GND\n• Signal (middle pin)\n• 5V\n\nTurning the knob changes the voltage on the signal pin.'},
+  {type:'wire',heading:'Wire the potentiometer',
+   content:'Wire the potentiometer:\n1. Pot GND → Arduino GND\n2. Pot Signal (middle) → Arduino A0\n3. Pot 5V → Arduino 5V\n\nAnd the LED on pin 9 (PWM):\n4. pin 9 → resistor → LED A → LED C → GND\n\nTurn the knob to control brightness!'},
+  {type:'code',heading:'Knob controls brightness',
+   content:'Turn the knob in the simulator.\n\nThe LED gets brighter and dimmer.\n\nOpen Serial Monitor to see the raw analogRead value (0–1023).'},
+  {type:'quiz',heading:'Maximum analogRead value',
+   content:'Question: What value does analogRead() return when the input voltage is 5V?\n\nType your answer.',keywords:['1023']},
+ ],
+ code:'void setup() { Serial.begin(9600); }\nvoid loop() {\n  int raw = analogRead(A0);               // 0 to 1023\n  int bright = map(raw, 0, 1023, 0, 255); // 0 to 255\n  analogWrite(9, bright);\n  Serial.print("Raw: "); Serial.print(raw);\n  Serial.print("  Brightness: "); Serial.println(bright);\n  delay(100);\n}',
+ components:[UNO,
+   {type:'wokwi-potentiometer',id:'pot1',x:300,y:80,properties:{value:128}},
+   {type:'wokwi-resistor',id:'r1',x:390,y:80,properties:{value:'220'}},
+   {type:'wokwi-led',id:'led1',x:500,y:60,properties:{color:'red'}},
+ ],wires:[]},
+
+{id:'l20',num:20,level:2,board:'arduino-uno',
+ title:'Level 2 Review — Traffic Light',tagline:'Build a 3-LED traffic light with correct timing.',
+ steps:[
+  {type:'explain',heading:'Traffic light challenge',
+   content:'Build a traffic light with 3 LEDs:\n• Red LED on pin 11\n• Yellow LED on pin 10\n• Green LED on pin 9\n\nTiming:\n• Red: 3 seconds\n• Yellow: 1 second\n• Green: 2 seconds\n\nUse an array and a for loop to cycle through them.'},
+  {type:'wire',heading:'Wire 3 LEDs',
+   content:'Wire three separate LED circuits:\n• Pin 9 → 220Ω → Green LED\n• Pin 10 → 220Ω → Yellow LED\n• Pin 11 → 220Ω → Red LED\n\nAll LED cathodes (C) go to Arduino GND.'},
+  {type:'code',heading:'Write the traffic light sketch',
+   content:'Press Run. Watch the traffic light sequence.\n\nTry:\n• Change the timing array values\n• Add a pedestrian button that extends the red phase'},
+  {type:'quiz',heading:'What is the full cycle time?',
+   content:'Question: With the default timing (red=3s, yellow=1s, green=2s), how many seconds does one complete traffic light cycle take?\n\nType your answer.',keywords:['6','six','6 seconds']},
+ ],
+ code:'int pins[] = {11, 10, 9}; // red, yellow, green\nint times[] = {3000, 1000, 2000};\nvoid setup() {\n  for (int i=0; i<3; i++) pinMode(pins[i], OUTPUT);\n}\nvoid loop() {\n  for (int i=0; i<3; i++) {\n    digitalWrite(pins[i], HIGH);\n    delay(times[i]);\n    digitalWrite(pins[i], LOW);\n  }\n}',
+ components:[UNO,
+   {type:'wokwi-resistor',id:'r1',x:280,y:50,properties:{value:'220'}},
+   {type:'wokwi-resistor',id:'r2',x:280,y:120,properties:{value:'220'}},
+   {type:'wokwi-resistor',id:'r3',x:280,y:190,properties:{value:'220'}},
+   {type:'wokwi-led',id:'led1',x:380,y:30,properties:{color:'red'}},
+   {type:'wokwi-led',id:'led2',x:380,y:100,properties:{color:'yellow'}},
+   {type:'wokwi-led',id:'led3',x:380,y:170,properties:{color:'green'}},
+ ],wires:[]},
+
+// ═══ LEVEL 3: Buzzer & Sound (Arduino Uno) ════════════════════════════════
+{id:'l21',num:21,level:3,board:'arduino-uno',
+ title:'Passive Buzzer + tone()',tagline:'Make sound with a buzzer using frequency.',
+ steps:[
+  {type:'explain',heading:'How a passive buzzer works',
+   content:'A passive buzzer needs an oscillating signal to make sound.\n\ntone(pin, frequency)  — plays a tone\nnoTone(pin)           — stops the tone\n\nFrequency determines pitch:\n• 262 Hz = C4 (middle C)\n• 440 Hz = A4 (standard tuning)\n• 880 Hz = A5 (one octave higher)\n\nHigher frequency = higher pitch.'},
+  {type:'wire',heading:'Wire the buzzer',
+   content:'Wire the buzzer:\n1. Arduino pin 8 → Buzzer positive (+)\n2. Buzzer negative (−) → Arduino GND\n\nOnly 2 wires needed!'},
+  {type:'code',heading:'Hear the tones',
+   content:'Press Run.\n\nYou hear 1kHz for 1 second, then silence for 0.5 seconds.\n\nTry changing 1000 to:\n• 440 — musical note A\n• 262 — note C (middle C)\n• 880 — note A an octave higher'},
+  {type:'quiz',heading:'What is the frequency of A4?',
+   content:'Question: What frequency in Hz is the musical note A4?\n\nType your answer.',keywords:['440']},
+ ],
+ code:'void setup() { pinMode(8, OUTPUT); }\nvoid loop() {\n  tone(8, 1000);   // 1kHz tone\n  delay(1000);\n  noTone(8);       // silence\n  delay(500);\n}',
+ components:[UNO,BUZ],wires:[]},
+
+{id:'l22',num:22,level:3,board:'arduino-uno',
+ title:'Play a Melody',tagline:'Map musical notes to frequencies and play Twinkle Twinkle.',
+ steps:[
+  {type:'explain',heading:'Notes as frequencies',
+   content:'Musical notes are specific frequencies:\n\n#define C4 262\n#define D4 294\n#define E4 330\n#define F4 349\n#define G4 392\n#define A4 440\n#define B4 494\n\nStore melody and durations in arrays:\nint melody[] = {C4, C4, G4, G4};\nint durations[] = {400, 400, 400, 400};'},
+  {type:'code',heading:'Hear Twinkle Twinkle',
+   content:'Press Run.\n\nYou hear the first phrase of Twinkle Twinkle Little Star.\n\nTry: edit the melody[] and durations[] arrays to change the song!'},
+  {type:'quiz',heading:'What is a semitone?',
+   content:'Question: If C4 = 262Hz, approximately what is C#4 (one semitone higher)?\n\nType your answer (round to nearest whole number).',keywords:['277','278']},
+ ],
+ code:'#define C4 262\n#define D4 294\n#define E4 330\n#define F4 349\n#define G4 392\n#define A4 440\n\n// Twinkle Twinkle Little Star (first phrase)\nint melody[]    = {C4,C4,G4,G4,A4,A4,G4};\nint durations[] = {400,400,400,400,400,400,800};\nint notes = 7;\n\nvoid setup() { pinMode(8, OUTPUT); }\nvoid loop() {\n  for (int i=0; i<notes; i++) {\n    tone(8, melody[i]);\n    delay(durations[i]);\n    noTone(8);\n    delay(50); // gap between notes\n  }\n  delay(1000);\n}',
+ components:[UNO,BUZ],wires:[]},
+
+{id:'l23',num:23,level:3,board:'arduino-uno',
+ title:'Button + Buzzer',tagline:'Press the button to play a note. Release to stop.',
+ steps:[
+  {type:'explain',heading:'Combining input and output',
+   content:'Now combine everything you have learned:\n• Button on pin 2 (INPUT_PULLUP)\n• Buzzer on pin 8\n• LED on pin 13\n\nWhen button is pressed:\n  → LED lights\n  → Buzzer plays A4\n\nWhen released:\n  → LED off\n  → Buzzer stops\n\nThis is exactly how a simple doorbell works.'},
+  {type:'wire',heading:'Wire all three',
+   content:'Wire:\n1. Button → pin 2 and GND\n2. Buzzer → pin 8 and GND\n3. LED → 220Ω → pin 13 → GND'},
+  {type:'code',heading:'Hold the button',
+   content:'Press Run. Hold the button in the simulator.\n\nLED on + buzzer playing while held.\nRelease → both stop.'},
+  {type:'quiz',heading:'What note plays?',
+   content:'Question: What musical note corresponds to 440Hz?\n\nType your answer.',keywords:['a4','a','la']},
+ ],
+ code:'void setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(8, OUTPUT);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  if (digitalRead(2) == LOW) { // pressed\n    tone(8, 440);\n    digitalWrite(13, HIGH);\n  } else { // released\n    noTone(8);\n    digitalWrite(13, LOW);\n  }\n}',
+ components:[UNO,BTN,BUZ,R220,LED],wires:[]},
+
+// ═══ LEVEL 4: Sensor Projects (Arduino Nano) ═════════════════════════════
+{id:'l31',num:31,level:4,board:'arduino-nano',
+ title:'Arduino Nano Intro',tagline:'Meet the Arduino Nano — compact but powerful.',
+ steps:[
+  {type:'explain',heading:'Arduino Nano vs Uno',
+   content:'The Arduino Nano has the SAME chip (ATmega328P) as the Uno but in a smaller form factor.\n\nSame features:\n• 14 digital pins\n• 8 analog pins (A0–A7, 2 more than Uno!)\n• Same programming language\n• USB Micro-B connector\n\nIdeal for breadboard projects because it fits directly on a breadboard.'},
+  {type:'code',heading:'Blink works the same',
+   content:'The same blink code works on Nano.\n\nPress Run. The LED on pin 13 blinks.\n\nThe Nano even has a built-in LED on pin 13, just like the Uno.'},
+  {type:'quiz',heading:'What chip does Nano use?',
+   content:'Question: What microcontroller chip does both the Arduino Uno and Nano use?\n\nType your answer.',keywords:['atmega328','atmega328p','328']},
+ ],
+ code:'// Same code works on Arduino Nano!\nvoid setup() { pinMode(13, OUTPUT); }\nvoid loop() {\n  digitalWrite(13, HIGH); delay(500);\n  digitalWrite(13, LOW);  delay(500);\n}',
+ components:[NANO,R220,LED],wires:[]},
+
+{id:'l32',num:32,level:4,board:'arduino-nano',
+ title:'Temperature Sensor (NTC Thermistor)',tagline:'Read temperature with a resistor that changes with heat.',
+ steps:[
+  {type:'explain',heading:'What is a thermistor?',
+   content:'A thermistor is a resistor whose resistance changes with temperature. NTC means Negative Temperature Coefficient:\n• Hotter → LOWER resistance\n• Colder → HIGHER resistance\n\nA 10kΩ NTC measures exactly 10,000Ω at 25°C. Thermistors are inside phone batteries, fever thermometers and air conditioners.'},
+  {type:'explain',heading:'From voltage to °C',
+   content:'The sensor module puts the thermistor in a voltage divider and outputs a voltage on OUT.\n\nThe sketch does three steps:\n1. analogRead() → voltage\n2. voltage → resistance of the thermistor\n3. resistance → temperature with the Beta equation (B = 3950)\n\nYou do not need to memorise the formula. readTempC() does it for you.'},
+  {type:'wire',heading:'Trace the wires',
+   content:'NTC VCC → Nano 5V\nNTC GND → Nano GND\nNTC OUT → Nano A1'},
+  {type:'run',heading:'Read the temperature',
+   content:'Press ▶ Run and open the Serial Monitor. It prints about 25°C.\n\nClick the sensor and drag its temperature slider. The reading follows.'},
+  {type:'quiz',heading:'NTC behaviour',
+   content:'Question: When an NTC thermistor gets hotter, does its resistance go up or down?\n\nType your answer.',keywords:['down','lower','decrease','less','drop']},
+ ],
+ code:NTC_SNIPPET+'\nvoid setup() { Serial.begin(9600); }\n\nvoid loop() {\n  float t = readTempC();\n  Serial.print("Temperature: ");\n  Serial.print(t, 1);\n  Serial.println(" C");\n  delay(1000);\n}',
+ components:[NTC_PART(300,120)],wires:NTC_WIRES},
+
+{id:'l33',num:33,level:4,board:'arduino-nano',
+ title:'Temperature Alarm',tagline:'Trigger LED and buzzer when temperature crosses a threshold.',
+ steps:[
+  {type:'explain',heading:'Threshold-based alarm',
+   content:'Most real-world sensors trigger actions when values cross thresholds.\n\nif (tempC > 30.0) {\n  digitalWrite(LED, HIGH);   // ALARM!\n  tone(BUZ, 1000);\n} else {\n  digitalWrite(LED, LOW);    // normal\n  noTone(BUZ);\n}\n\nThis pattern is used in thermostats, ovens and medical devices.'},
+  {type:'wire',heading:'Trace the wires',
+   content:'NTC: VCC → 5V, GND → GND, OUT → A1\nLED: pin 13 → 220Ω → LED A, LED C → GND\nBuzzer: pin 1 → pin 8, pin 2 → GND'},
+  {type:'run',heading:'Test the alarm',
+   content:'Press ▶ Run.\n\nClick the NTC sensor and drag the temperature above 30°C. The LED lights and the buzzer sounds. Drop below 30°C and both turn off.'},
+  {type:'quiz',heading:'What is a threshold?',
+   content:'Question: What is a "threshold" in the context of a sensor alarm?\n\nType your answer.',keywords:['limit','level','value','trigger','point','above','below']},
+ ],
+ code:NTC_SNIPPET+'\nconst int LED = 13;\nconst int BUZ = 8;\nconst float THRESHOLD = 30.0;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  pinMode(BUZ, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float t = readTempC();\n  Serial.print(t, 1); Serial.println(" C");\n  if (t > THRESHOLD) {\n    digitalWrite(LED, HIGH);\n    tone(BUZ, 1000);\n  } else {\n    digitalWrite(LED, LOW);\n    noTone(BUZ);\n  }\n  delay(500);\n}',
+ components:[NTC_PART(300,220),R220,LED,{...BUZ,x:540,y:60}],
+ wires:[...NTC_WIRES,
+  {id:'wa1',start:{componentId:'arduino-nano',pinName:'13'},end:{componentId:'r1',pinName:'1'},color:'green',waypoints:[]},
+  {id:'wa2',start:{componentId:'r1',pinName:'2'},end:{componentId:'led1',pinName:'A'},color:'green',waypoints:[]},
+  {id:'wa3',start:{componentId:'led1',pinName:'C'},end:{componentId:'arduino-nano',pinName:'GND.1'},color:'black',waypoints:[]},
+  {id:'wa4',start:{componentId:'arduino-nano',pinName:'8'},end:{componentId:'buz1',pinName:'1'},color:'orange',waypoints:[]},
+  {id:'wa5',start:{componentId:'buz1',pinName:'2'},end:{componentId:'arduino-nano',pinName:'GND.1'},color:'black',waypoints:[]},
+ ]},
+// ═══ LEVEL 5: Final Projects (Mixed Boards) ═══════════════════════════════
+{id:'l41',num:41,level:5,board:'arduino-uno',
+ title:'Plan the Doorbell',tagline:'Plan before you build: inputs, outputs, states.',
+ steps:[
+  {type:'explain',heading:'Engineering design process',
+   content:'Real products are designed, not guessed.\n\n1. DEFINE: What should it do?\n2. INPUTS: What sensors/buttons?\n3. OUTPUTS: What LEDs/buzzers/displays?\n4. STATES: What modes can it be in?\n5. TRANSITIONS: What triggers state changes?\n\nFor our doorbell:\n• Input: button on pin 2\n• Output: LED on 13, buzzer on 8\n• States: IDLE, RINGING\n• Transition: button press → RINGING; melody end → IDLE'},
+  {type:'explain',heading:'The chime design',
+   content:'Classic 2-note doorbell: D5 then A4\n\nvoid chime() {\n  tone(8, 587); // D5\n  delay(150);\n  noTone(8);\n  delay(50);\n  tone(8, 440); // A4\n  delay(400);\n  noTone(8);\n}\n\nThe ring() function:\n  1. LED on\n  2. Play chime()\n  3. LED off'},
+  {type:'quiz',heading:'Why plan first?',
+   content:'Question: Why should you create a state diagram BEFORE writing code?\n\nType your answer.',keywords:['design','understand','plan','clear','structure','know what','prevent']},
+ ],
+ code:'// Doorbell plan:\n// Input: button pin 2 (INPUT_PULLUP)\n// Output: LED pin 13, buzzer pin 8\n// States: IDLE, RINGING\n// Transition: falling edge → RINGING; end of chime → IDLE\nvoid setup() {}\nvoid loop() {}',
+ components:[UNO,BTN,R220,LED,BUZ],wires:[]},
+
+{id:'l42',num:42,level:5,board:'arduino-uno',
+ title:'Build the Doorbell',tagline:'Wire and code the complete doorbell.',
+ steps:[
+  {type:'wire',heading:'Wire the doorbell',
+   content:'Wire all 3 components:\n1. Button: pin 1 → Arduino pin 2, pin 2 → GND\n2. LED: pin 13 → 220Ω → LED A, LED C → GND\n3. Buzzer: + → pin 8, − → GND'},
+  {type:'code',heading:'Complete doorbell sketch',
+   content:'Read the sketch. It uses edge detection, a chime() function, and a ring() function.\n\nPress Run. Click the button.\n\nHear the two-note chime! LED flashes.\n\nTry changing the notes in chime(): 587→523 (C5), 440→349 (F4)'},
+  {type:'run',heading:'Make it your own',
+   content:'Customise your doorbell:\n• Add more notes to chime()\n• Change timing in ring()\n• Add a second button for a different sound\n• Make the LED blink during the chime instead of solid on'},
+  {type:'quiz',heading:'Describe the flow',
+   content:'Question: Describe what happens from when the button is pressed to when the LED turns off.\n\nType your answer.',keywords:['edge','press','ring','chime','melody','LED','off']},
+ ],
+ code:`bool last = HIGH;
 void chime() {
   tone(8, 587); delay(150); noTone(8); delay(50);
   tone(8, 440); delay(400); noTone(8);
@@ -473,38 +544,37 @@ void setup() {
   pinMode(2, INPUT_PULLUP);
   pinMode(8, OUTPUT);
   pinMode(13, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Doorbell ready!");
 }
 void loop() {
   bool cur = digitalRead(2);
-  if (cur == LOW && last == HIGH) ring();
+  if (cur == LOW && last == HIGH) {
+    Serial.println("DING DONG!");
+    ring();
+  }
   last = cur;
 }`,
-  components:[UNO, BTN, R220, LED, BUZ],
-  wires:[],
-},
+ components:[UNO,BTN,R220,LED,BUZ],wires:[]},
 
-// ═══════ LEVEL 5: Real Arduino Guide ══════════════════════════════════════
-
-{
-  id:'l41', num:41, level:5,
-  title:'Upload to a Real Arduino',
-  tagline:'Flash your sketch to a physical Arduino Uno. Same code, real hardware.',
-  steps:[
-    { type:'explain', heading:'What you need',
-      content:'To run your sketch on real hardware you need:\n• Arduino Uno board\n• USB-B cable (the square connector)\n• Arduino IDE (free, download at arduino.cc)\n• A 220Ω resistor, an LED, and jumper wires\n• A breadboard (optional but helpful)' },
-    { type:'explain', heading:'How to upload',
-      content:'Steps:\n1. Connect Arduino to your computer with the USB cable\n2. Open Arduino IDE\n3. Paste your sketch code\n4. Go to Tools → Board → Arduino Uno\n5. Go to Tools → Port → select your COM port\n6. Click the Upload button (→)\n\nThe sketch compiles and uploads. The LED should blink.' },
-    { type:'explain', heading:'Breadboard wiring',
-      content:'On a breadboard:\n• Arduino pin 13 → 220Ω resistor (one leg in a row)\n• Other resistor leg → LED longer leg (anode)\n• LED shorter leg (cathode) → Arduino GND\n\nThe rows on the breadboard connect horizontally. Power rails (red +, blue −) run vertically.' },
-    { type:'quiz', heading:'What connector does Arduino Uno use?',
-      content:'Answer: What type of USB connector does the Arduino Uno use to connect to a computer?' },
-  ],
-  code:`// Works on a real Arduino Uno!
+{id:'l43',num:43,level:5,board:'arduino-uno',
+ title:'Upload to Real Arduino',tagline:'Flash your sketch to a physical Arduino Uno board.',
+ steps:[
+  {type:'explain',heading:'What you need',
+   content:'To run on real hardware:\n• Arduino Uno board\n• USB Type-B cable (square connector)\n• Arduino IDE (free, arduino.cc)\n• 220Ω resistor, LED, jumper wires\n• A breadboard (helpful)'},
+  {type:'explain',heading:'Upload steps',
+   content:'1. Connect Arduino to computer via USB\n2. Open Arduino IDE\n3. Paste your sketch\n4. Tools → Board → Arduino Uno\n5. Tools → Port → select your COM port\n6. Click Upload (→ arrow button)\n\nThe IDE compiles and uploads. You\'ll see the built-in TX/RX LEDs flash during upload.'},
+  {type:'explain',heading:'Breadboard wiring',
+   content:'On a real breadboard:\n• Rows connect horizontally\n• Power rails run vertically\n\nWiring for blink:\n• Arduino pin 13 → 220Ω resistor\n• Other resistor leg → LED longer leg (anode)\n• LED shorter leg (cathode) → GND rail\n• GND rail → Arduino GND'},
+  {type:'quiz',heading:'What USB connector?',
+   content:'Question: What type of USB connector does the Arduino Uno use?\n\nType your answer.',keywords:['type b','usb b','square','usb-b','b type']},
+ ],
+ code:`// Works on a REAL Arduino Uno!
 // 1. Wire: pin 13 → 220Ω → LED long leg → LED short leg → GND
-// 2. Open Arduino IDE, paste this code
+// 2. Open Arduino IDE
 // 3. Tools → Board → Arduino Uno
 // 4. Tools → Port → your COM port
-// 5. Click Upload
+// 5. Click the Upload button (→)
 
 void setup() {
   pinMode(13, OUTPUT);
@@ -515,161 +585,214 @@ void loop() {
   digitalWrite(13, LOW);
   delay(500);
 }`,
-  components:[UNO, R220, LED],
-  wires:[
-    {id:'w1',start:{componentId:'arduino-uno',pinName:'13'},end:{componentId:'r1',pinName:'1'},color:'green',waypoints:[]},
-    {id:'w2',start:{componentId:'r1',pinName:'2'},end:{componentId:'led1',pinName:'A'},color:'green',waypoints:[]},
-    {id:'w3',start:{componentId:'led1',pinName:'C'},end:{componentId:'arduino-uno',pinName:'GND.1'},color:'black',waypoints:[]},
-  ],
-},
+ components:[UNO,R220,LED],wires:W_LED},
 
-]; // end LESSONS
+]; // end BASE_LESSONS
 
-// ── Lesson picker component ────────────────────────────────────────────────
+// All 50 lessons, ordered by number. Lessons 24-30, 34-40 and 44-50 live in ustaad/lessonsExtra.ts.
+export const LESSONS: UstaadLesson[] = [...BASE_LESSONS, ...EXTRA_LESSONS].sort((a, b) => a.num - b.num);
 
-interface NewProjectDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
+// ── Starting a lesson ──────────────────────────────────────────────────────
+
+/** Loads a lesson's board, parts, wires and sketch into Velxio and tells the Ustaad panel. */
+export async function startLesson(lesson: UstaadLesson): Promise<void> {
+  clearWorkspaceForStarter();
+  await loadExample({
+    id: `ustaad-${lesson.id}`,
+    title: lesson.title,
+    description: lesson.tagline,
+    category: 'basics',
+    difficulty: 'beginner',
+    boardType: lesson.board as ExampleProject['boardType'],
+    code: lesson.code,
+    components: lesson.components as ExampleProject['components'],
+    wires: lesson.wires as ExampleProject['wires'],
+    // The DHT22 lesson needs this library; loadExample installs it if missing.
+    libraries: lesson.code.includes('<DHT.h>') ? ['DHT sensor library'] : lesson.code.includes('<Servo.h>') ? ['Servo'] : undefined,
+  });
+  dispatchLessonEvent(lesson);
 }
 
-const LEVEL_LABELS: Record<number, string> = {
-  1: 'Level 1 — First Circuit',
-  2: 'Level 2 — Push Button',
-  3: 'Level 3 — Buzzer',
-  4: 'Level 4 — Doorbell Project',
-  5: 'Level 5 — Real Arduino',
-};
-const LEVEL_COLORS: Record<number, string> = {
-  1:'#7c6af7', 2:'#06b6d4', 3:'#22c55e', 4:'#f97316', 5:'#ec4899',
+/** Ask the editor page to open the lesson picker (EditorPage listens for this). */
+export function openLessonPicker(): void {
+  window.dispatchEvent(new CustomEvent('ustaad:open-picker'));
+}
+
+// ── Types and helpers ──────────────────────────────────────────────────────
+
+interface NewProjectDialogProps { isOpen: boolean; onClose: () => void; }
+
+const LEVEL_INFO: Record<number,{label:string;color:string;desc:string}> = {
+  1:{label:'Level 1',color:'#7c6af7',desc:'First Circuit — LED, blink, variables, functions'},
+  2:{label:'Level 2',color:'#06b6d4',desc:'Push Button — input, state machines, millis()'},
+  3:{label:'Level 3',color:'#22c55e',desc:'Sound & Analog — buzzer, melodies, potentiometer, PWM, RGB LED, servo'},
+  4:{label:'Level 4',color:'#f97316',desc:'Sensors on Arduino Nano — light, temperature, distance, motion, humidity'},
+  5:{label:'Level 5',color:'#ec4899',desc:'Boards & Projects — Arduino Mega, ESP32, debugging, real hardware, capstone'},
 };
 
-function LessonCard({ lesson, onSelect, loading }: {
-  lesson: UstaadLesson;
-  onSelect: (l: UstaadLesson) => void;
-  loading: boolean;
-}) {
-  const [hover, setHover] = React.useState(false);
-  const color = LEVEL_COLORS[lesson.level];
+const BOARD_SHORT: Record<UstaadLesson['board'], string> = {
+  'arduino-uno':'Uno', 'arduino-nano':'Nano', 'arduino-mega':'Mega', 'esp32':'ESP32', 'raspberry-pi-pico':'Pico',
+};
+
+function useProgress(): Progress {
+  const [p, setP] = React.useState<Progress>(getProgress);
+  React.useEffect(() => {
+    const on = () => setP(getProgress());
+    window.addEventListener(PROGRESS_EVENT, on);
+    window.addEventListener('storage', on);
+    return () => { window.removeEventListener(PROGRESS_EVENT, on); window.removeEventListener('storage', on); };
+  }, []);
+  return p;
+}
+
+// ── Lesson card ────────────────────────────────────────────────────────────
+
+function LessonCard({lesson,onSelect,disabled,done,locked}:{lesson:UstaadLesson;onSelect:(l:UstaadLesson)=>void;disabled:boolean;done:boolean;locked:boolean}) {
+  const [hov,setHov]=React.useState(false);
+  const color = LEVEL_INFO[lesson.level].color;
+  const active = hov && !locked && !disabled;
   return (
-    <button
-      disabled={loading}
-      onClick={() => onSelect(lesson)}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{
-        display:'flex', flexDirection:'column', alignItems:'flex-start',
-        gap:6, padding:'16px 18px', borderRadius:12, textAlign:'left',
-        background: hover ? `color-mix(in srgb, ${color} 10%, var(--color-bg-inset))` : 'var(--color-bg-inset)',
-        border: `1px solid ${hover ? color : 'var(--color-border-default)'}`,
-        cursor: loading ? 'not-allowed' : 'pointer',
-        fontFamily:'inherit', transition:'all 0.15s',
-      }}>
-      <div style={{display:'flex',alignItems:'center',gap:8,width:'100%'}}>
-        <span style={{fontSize:11,fontWeight:700,color,letterSpacing:.5}}>
-          LESSON {lesson.num}
+    <button disabled={disabled||locked} onClick={()=>onSelect(lesson)}
+      onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
+      title={locked ? `Earn ${LEVEL_UNLOCK[lesson.level]} points to unlock ${LEVEL_INFO[lesson.level].label}` : lesson.tagline}
+      style={{display:'flex',flexDirection:'column',gap:6,padding:'14px 16px',textAlign:'left',position:'relative',
+        background:active?`color-mix(in srgb,${color} 10%,var(--color-bg-inset))`:'var(--color-bg-inset)',
+        border:`1px solid ${active?color:done?`${color}80`:'var(--color-border-default)'}`,
+        borderRadius:10,cursor:locked||disabled?'not-allowed':'pointer',fontFamily:'inherit',
+        opacity:locked?0.45:1,transition:'all 0.15s',transform:active?'translateY(-2px)':'none',
+        boxShadow:active?`0 4px 16px ${color}30`:'none'}}>
+      <div style={{display:'flex',alignItems:'center',gap:6}}>
+        <span style={{fontSize:10,fontWeight:800,color,background:`${color}18`,padding:'2px 7px',borderRadius:8,letterSpacing:.5}}>
+          L{lesson.num}
         </span>
-        <span style={{fontSize:10,color:'var(--wb-7)',marginLeft:'auto'}}>
-          {lesson.steps.length} steps
+        <span style={{fontSize:10,fontWeight:600,color:'var(--wb-8)',border:'1px solid var(--color-border-default)',padding:'1px 6px',borderRadius:8}}>
+          {BOARD_SHORT[lesson.board]}
+        </span>
+        <span style={{marginLeft:'auto',fontSize:11,fontWeight:700,color:done?'#22c55e':'var(--wb-7)'}}>
+          {locked ? '🔒' : done ? '✓ Done' : `${lesson.steps.length} steps`}
         </span>
       </div>
-      <span style={{fontSize:14,fontWeight:700,color:'var(--color-fg-default)',lineHeight:1.3}}>
-        {lesson.title}
-      </span>
-      <span style={{fontSize:12,color:'var(--wb-8)',lineHeight:1.4}}>
-        {lesson.tagline}
-      </span>
+      <span style={{fontSize:13,fontWeight:700,color:'var(--color-fg-default)',lineHeight:1.3}}>{lesson.title}</span>
+      <span style={{fontSize:11,color:'var(--wb-8)',lineHeight:1.4}}>{lesson.tagline}</span>
     </button>
   );
 }
 
-export const NewProjectDialog: React.FC<NewProjectDialogProps> = ({ isOpen, onClose }) => {
-  const [loading, setLoading] = React.useState<string | null>(null);
+// ── Main picker ────────────────────────────────────────────────────────────
 
-  const handleLesson = async (lesson: UstaadLesson) => {
+export const NewProjectDialog: React.FC<NewProjectDialogProps> = ({isOpen,onClose}) => {
+  const [loading,setLoading]=React.useState<string|null>(null);
+  const [activeLevel,setActiveLevel]=React.useState<1|2|3|4|5>(1);
+  const progress = useProgress();
+  const points = totalPoints(progress);
+  const doneCount = Object.keys(progress.completed).length;
+
+  const handleSelect = async (lesson: UstaadLesson) => {
     setLoading(lesson.id);
-    clearWorkspaceForStarter();
-    // Load circuit + code into Velxio
-    await loadExample({
-      id: `ustaad-${lesson.id}`,
-      title: lesson.title,
-      description: lesson.tagline,
-      category: 'basics' as const,
-      difficulty: 'beginner' as const,
-      boardType: 'arduino-uno' as const,
-      code: lesson.code,
-      components: lesson.components as import('../../data/examples').ExampleProject['components'],
-      wires: lesson.wires as import('../../data/examples').ExampleProject['wires'],
-    });
-    // Store lesson context for the AI panel to pick up
-    sessionStorage.setItem('ustaad_lesson_id', lesson.id);
-    sessionStorage.setItem('ustaad_step', '0');
-    sessionStorage.setItem('ustaad_autostart', '1');
-    setLoading(null);
-    onClose();
+    try {
+      await startLesson(lesson);
+    } finally {
+      setLoading(null);
+      onClose();
+    }
   };
 
   if (!isOpen) return null;
 
-  const levels = [1,2,3,4,5] as const;
+  const lessonsInLevel = LESSONS.filter(l=>l.level===activeLevel);
+  const levelUnlocked = isLevelUnlocked(activeLevel, progress);
 
   return createPortal(
-    <div style={{
-      position:'fixed', inset:0,
-      background:'var(--color-bg-canvas)',
-      zIndex:300, overflowY:'auto',
-    }}>
-      <div style={{ maxWidth:1000, margin:'0 auto', padding:'40px 24px 80px' }}>
-
-        {/* Header */}
-        <div style={{ marginBottom:36 }}>
-          <h1 style={{ fontSize:36, fontWeight:800, color:'var(--color-action-primary)',
-            letterSpacing:-1, marginBottom:10 }}>
-            उस्ताद &nbsp;Ustaad
-          </h1>
-          <p style={{ fontSize:15, color:'var(--wb-9)', maxWidth:560, lineHeight:1.6 }}>
-            Learn electronics and Arduino from scratch — in Tamil, Hindi, or English.
-            Select a lesson. Velxio loads the circuit. The AI walks you through each step.
-          </p>
+    <div style={{position:'fixed',inset:0,background:'var(--color-bg-canvas)',zIndex:300,display:'flex',flexDirection:'column',overflow:'hidden'}}>
+      {/* Header */}
+      <div style={{padding:'24px 32px 20px',borderBottom:'1px solid var(--color-border-default)',background:'var(--color-bg-inset)',flexShrink:0}}>
+        <div style={{maxWidth:1040,margin:'0 auto',display:'flex',alignItems:'flex-end',gap:16,flexWrap:'wrap'}}>
+          <div>
+            <h1 style={{fontSize:32,fontWeight:800,color:'var(--color-action-primary)',letterSpacing:-1,marginBottom:4}}>
+              उस्ताद &nbsp;Ustaad
+            </h1>
+            <p style={{fontSize:14,color:'var(--wb-9)',maxWidth:520,lineHeight:1.5}}>
+              Learn electronics &amp; Arduino from zero, in Tamil, Hindi or English. Pick a lesson: Ustaad explains
+              the idea, you wire it, read the code, run it in the simulator, then answer a quick quiz.
+            </p>
+          </div>
+          <div style={{display:'flex',gap:10,marginLeft:'auto'}}>
+            <Stat label="Points" value={points} />
+            <Stat label="Lessons done" value={`${doneCount}/50`} />
+            {onClose && (
+              <button onClick={onClose} style={{alignSelf:'center',background:'transparent',border:'1px solid var(--color-border-default)',
+                color:'var(--wb-9)',borderRadius:8,padding:'8px 14px',cursor:'pointer',fontFamily:'inherit',fontSize:12}}>
+                Close ✕
+              </button>
+            )}
+          </div>
         </div>
+      </div>
 
-        {/* Lessons grouped by level */}
-        {levels.map(lv => {
-          const lessons = LESSONS.filter(l => l.level === lv);
-          if (lessons.length === 0) return null;
-          return (
-            <div key={lv} style={{ marginBottom:40 }}>
-              <div style={{
-                display:'flex', alignItems:'center', gap:10, marginBottom:14,
-                paddingBottom:10, borderBottom:'1px solid var(--color-border-default)',
-              }}>
-                <span style={{ width:10, height:10, borderRadius:'50%',
-                  background:LEVEL_COLORS[lv], display:'inline-block', flexShrink:0 }}/>
-                <span style={{ fontSize:14, fontWeight:700, color:'var(--color-fg-default)' }}>
-                  {LEVEL_LABELS[lv]}
-                </span>
-                <span style={{ fontSize:11, color:'var(--wb-7)', marginLeft:4 }}>
-                  {lessons.length} lesson{lessons.length !== 1 ? 's' : ''}
-                </span>
-              </div>
-              <div style={{
-                display:'grid',
-                gridTemplateColumns:'repeat(auto-fill, minmax(220px, 1fr))',
-                gap:10,
-              }}>
-                {lessons.map(l => (
-                  <LessonCard
-                    key={l.id} lesson={l}
-                    onSelect={handleLesson}
-                    loading={loading !== null}
-                  />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+      {/* Level tabs */}
+      <div style={{padding:'0 32px',borderBottom:'1px solid var(--color-border-default)',background:'var(--color-bg-inset)',flexShrink:0}}>
+        <div style={{maxWidth:1040,margin:'0 auto',display:'flex',gap:0,overflowX:'auto'}}>
+          {([1,2,3,4,5] as const).map(lv=>{
+            const info = LEVEL_INFO[lv];
+            const active = activeLevel===lv;
+            const unlocked = isLevelUnlocked(lv, progress);
+            const done = LESSONS.filter(l=>l.level===lv && progress.completed[l.id]).length;
+            return (
+              <button key={lv} onClick={()=>setActiveLevel(lv)} style={{
+                padding:'10px 18px',border:'none',borderBottom:`2px solid ${active?info.color:'transparent'}`,
+                background:'transparent',color:active?info.color:'var(--wb-8)',fontFamily:'inherit',fontSize:13,
+                fontWeight:active?700:400,cursor:'pointer',transition:'all 0.15s',whiteSpace:'nowrap'}}>
+                <span style={{display:'inline-block',width:8,height:8,borderRadius:'50%',background:info.color,marginRight:7,verticalAlign:'middle'}}/>
+                {info.label} {unlocked ? <span style={{fontSize:11,opacity:.7}}>({done}/10)</span> : '🔒'}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
+      {/* Level description + lock notice */}
+      <div style={{padding:'12px 32px',flexShrink:0}}>
+        <div style={{maxWidth:1040,margin:'0 auto',display:'flex',gap:12,alignItems:'center',flexWrap:'wrap'}}>
+          <span style={{fontSize:13,color:'var(--wb-8)',fontStyle:'italic'}}>{LEVEL_INFO[activeLevel].desc}</span>
+          {!levelUnlocked && (
+            <span style={{fontSize:12,color:'#f97316'}}>
+              🔒 Earn {LEVEL_UNLOCK[activeLevel]} points to unlock (you have {points}).
+            </span>
+          )}
+          <label style={{marginLeft:'auto',fontSize:11,color:'var(--wb-7)',display:'flex',gap:6,alignItems:'center',cursor:'pointer'}}>
+            <input type="checkbox" checked={progress.unlockAll} onChange={e=>setUnlockAll(e.target.checked)} />
+            Unlock all levels (teacher / demo mode)
+          </label>
+        </div>
+      </div>
+
+      {/* Lesson grid */}
+      <div style={{flex:1,overflowY:'auto',padding:'0 32px 40px'}}>
+        <div style={{maxWidth:1040,margin:'0 auto',display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(230px,1fr))',gap:12}}>
+          {lessonsInLevel.map(l=>(
+            <LessonCard key={l.id} lesson={l} onSelect={handleSelect} disabled={loading!==null}
+              done={!!progress.completed[l.id]} locked={!levelUnlocked}/>
+          ))}
+        </div>
+        <div style={{maxWidth:1040,margin:'28px auto 0',display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',
+          fontSize:11,color:'var(--wb-7)'}}>
+          <span>AI teaching by Sarvam:</span>
+          {['Sarvam 105B · tutor chat','Bulbul · voice','Saaras · speech input','Mayura · Hindi/Tamil lessons','Prism · quiz grading'].map(p=>(
+            <span key={p} style={{border:'1px solid var(--color-border-default)',padding:'2px 8px',borderRadius:8}}>{p}</span>
+          ))}
+          <span style={{marginLeft:'auto'}}>Simulator: Velxio (AGPLv3) · wokwi-elements · avr8js</span>
+        </div>
       </div>
     </div>,
     document.body,
   );
 };
+
+function Stat({label,value}:{label:string;value:React.ReactNode}) {
+  return (
+    <div style={{background:'var(--color-bg-canvas)',border:'1px solid var(--color-border-default)',borderRadius:10,padding:'8px 14px',minWidth:92}}>
+      <div style={{fontSize:20,fontWeight:800,color:'var(--color-fg-default)'}}>{value}</div>
+      <div style={{fontSize:10,color:'var(--wb-7)',textTransform:'uppercase',letterSpacing:.5}}>{label}</div>
+    </div>
+  );
+}

@@ -1,16 +1,13 @@
 """
-ustaad.py — Ustaad AI teacher routes inside Velxio's backend.
-
-Mounts at /api/ustaad. Proxies Sarvam AI calls so the API key
-stays server-side. All routes are stateless.
-
-Set SARVAM_API_KEY in backend/.env to enable voice + AI features.
+ustaad.py - Ustaad AI routes inside Velxio
+Sarvam products used:
+  - sarvam-105b-conversations  : LLM for teaching, explanations, quiz evaluation
+  - bulbul:v4-flash            : TTS (Bulbul) - speaks lessons in Tamil/Hindi/English
+  - saaras:v4                  : STT (Saaras) - transcribes student voice input
+  - mayura:v1                  : Translation (Mayura) - translates lesson content
+  - sarvam-prism               : Decisions (Prism) - scores quiz answers pass/fail
 """
-import os
-import base64
-import logging
-from typing import Optional
-
+import os, base64, logging
 import httpx
 from fastapi import APIRouter, Request, UploadFile, File, Form
 from fastapi.responses import JSONResponse, Response
@@ -18,149 +15,140 @@ from fastapi.responses import JSONResponse, Response
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-SARVAM_BASE = "https://api.sarvam.ai"
-SARVAM_KEY  = os.getenv("SARVAM_API_KEY", "")
+SARVAM   = "https://api.sarvam.ai"
+KEY      = os.getenv("SARVAM_API_KEY", "")
+SPEAKERS = {"ta-IN":"meera_ta_conversational","hi-IN":"ishita_hi_conversational","en-IN":"simran_en_customer"}
 
-SPEAKER_MAP = {
-    "ta-IN": "meera_ta_conversational",
-    "hi-IN": "ishita_hi_conversational",
-    "en-IN": "simran_en_customer",
-}
+def hdr(): return {"api-subscription-key": KEY}
 
-def _hdr() -> dict:
-    return {"api-subscription-key": SARVAM_KEY}
-
-
-# ── Health ────────────────────────────────────────────────────────────────
-
+# ── Health ─────────────────────────────────────────────────────────────────
 @router.get("/health")
-async def ustaad_health():
-    return {"ustaad": "ok", "sarvam_key_set": bool(SARVAM_KEY)}
+async def health():
+    return {"ustaad":"ok","sarvam_key_set":bool(KEY),
+            "products":["sarvam-105b-conversations","bulbul:v4-flash","saaras:v4","mayura:v1","sarvam-prism"]}
 
-
-# ── Chat (quiz eval, doubt answers, error explanation) ───────────────────
-
+# ── Chat (sarvam-105b-conversations) ──────────────────────────────────────
 @router.post("/chat")
-async def ustaad_chat(request: Request):
-    """
-    Send a message to Sarvam LLM with circuit + sketch context.
-
-    Body: {
-      message: str,
-      lang: str,                     // e.g. "en-IN"
-      context?: {
-        board?: str,                  // e.g. "Arduino Uno"
-        components?: list[str],       // e.g. ["LED", "Resistor 220Ω"]
-        wires?: list[str],            // human-readable wire list
-        sketch?: str,                 // current sketch code (truncated)
-        compile_error?: str           // raw compile error if any
-      }
-    }
-    """
-    if not SARVAM_KEY:
-        return JSONResponse({"reply": "AI unavailable — SARVAM_API_KEY not set on the server.", "error": True})
-
+async def chat(request: Request):
+    if not KEY:
+        return JSONResponse({"reply":"SARVAM_API_KEY not set on backend.","error":True})
     body = await request.json()
-    message: str = body.get("message", "")
-    lang: str    = body.get("lang", "en-IN")
-    ctx: dict    = body.get("context", {})
+    message  = body.get("message","")
+    lang     = body.get("lang","en-IN")
+    ctx      = body.get("context",{})
+    step_type = ctx.get("step_type","")
 
-    board      = ctx.get("board", "Arduino Uno")
-    components = ctx.get("components", [])
-    wires      = ctx.get("wires", [])
-    sketch     = (ctx.get("sketch", "") or "")[:600]
-    comp_err   = ctx.get("compile_error", "")
-
-    # Build system prompt
-    parts = [
-        f"You are Ustaad, a friendly electronics and Arduino teacher for complete beginners.",
-        f"The learner is using the Velxio circuit simulator with a {board}.",
-    ]
-    if components:
-        parts.append(f"Circuit components on canvas: {', '.join(components[:20])}.")
-    if wires:
-        parts.append(f"Connections: {'; '.join(wires[:15])}.")
-    if sketch:
-        parts.append(f"Current sketch:\n```cpp\n{sketch}\n```")
-    if comp_err:
-        parts.append(f"Compile error: {comp_err}")
-    parts += [
-        f"Always reply in the learner's language (language code: {lang}).",
-        "Keep answers short, clear, and encouraging. One idea per sentence.",
-        "If you are unsure, say so and suggest they re-read the documentation.",
-    ]
-
-    payload = {
-        "model": "sarvam-105b-conversations",
-        "messages": [
-            {"role": "system", "content": " ".join(parts)},
-            {"role": "user",   "content": message},
-        ],
-    }
-
+    system = (
+        f"You are Ustaad, a friendly electronics and Arduino teacher for complete beginners. "
+        f"Board on canvas: {ctx.get('board','Arduino Uno')}. "
+        f"Components: {', '.join(ctx.get('components',[])[:10]) or 'none'}. "
+        f"Wires: {', '.join(ctx.get('wires',[])[:10]) or 'none'}. "
+        f"Sketch (truncated): {(ctx.get('sketch','') or '')[:300] or 'empty'}. "
+        f"Compile error: {ctx.get('compile_error','none')}. "
+        f"Lesson: {ctx.get('lesson_title','')}. Step type: {step_type}. "
+        f"Always reply in the learner's language ({lang}). "
+        f"Be warm, encouraging, and very clear. Keep replies under 5 sentences."
+    )
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.post(
-                f"{SARVAM_BASE}/v2/chat/completions",
-                headers=_hdr(),
-                json=payload,
-            )
-        resp.raise_for_status()
-        reply = resp.json()["choices"][0]["message"]["content"]
-        return {"reply": reply}
-    except Exception as exc:
-        logger.warning("Sarvam LLM error: %s", exc)
-        return JSONResponse({"reply": "AI is currently unavailable. Please try again.", "error": True})
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.post(f"{SARVAM}/v2/chat/completions", headers=hdr(),
+                json={"model":"sarvam-105b-conversations",
+                      "messages":[{"role":"system","content":system},{"role":"user","content":message}]})
+        r.raise_for_status()
+        return {"reply": r.json()["choices"][0]["message"]["content"]}
+    except Exception as e:
+        logger.warning("LLM error: %s", e)
+        return JSONResponse({"reply":"AI unavailable. Try again.","error":True})
 
-
-# ── STT (speech → text) ───────────────────────────────────────────────────
-
+# ── STT (saaras:v4) ────────────────────────────────────────────────────────
 @router.post("/stt")
-async def ustaad_stt(audio: UploadFile = File(...), lang: str = Form("en-IN")):
-    """Proxy audio to Sarvam saaras:v4. Returns {transcript}."""
-    if not SARVAM_KEY:
-        return JSONResponse({"transcript": "", "error": True, "detail": "SARVAM_API_KEY not set"})
-
-    audio_bytes = await audio.read()
+async def stt(audio: UploadFile = File(...), lang: str = Form("en-IN")):
+    if not KEY: return JSONResponse({"transcript":"","error":True})
+    data = await audio.read()
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.post(
-                f"{SARVAM_BASE}/speech-to-text",
-                headers=_hdr(),
-                files={"file": (audio.filename or "audio.wav", audio_bytes, "audio/wav")},
-                data={"model": "saaras:v4", "mode": "transcribe"},
-            )
-        resp.raise_for_status()
-        return {"transcript": resp.json().get("transcript", "")}
-    except Exception as exc:
-        logger.warning("Sarvam STT error: %s", exc)
-        return JSONResponse({"transcript": "", "error": True, "detail": str(exc)})
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.post(f"{SARVAM}/speech-to-text", headers=hdr(),
+                files={"file":(audio.filename or "a.wav",data,"audio/wav")},
+                data={"model":"saaras:v4","mode":"transcribe"})
+        r.raise_for_status()
+        return {"transcript": r.json().get("transcript","")}
+    except Exception as e:
+        return JSONResponse({"transcript":"","error":True,"detail":str(e)})
 
-
-# ── TTS (text → speech) ───────────────────────────────────────────────────
-
+# ── TTS (bulbul:v4-flash) ─────────────────────────────────────────────────
 @router.post("/tts")
-async def ustaad_tts(request: Request):
-    """Proxy text to Sarvam bulbul:v4-flash. Returns WAV audio bytes."""
-    if not SARVAM_KEY:
-        return JSONResponse({"error": "SARVAM_API_KEY not set"}, status_code=503)
-
+async def tts(request: Request):
+    if not KEY: return JSONResponse({"error":"no key"},status_code=503)
     body = await request.json()
-    text: str = body.get("text", "")[:500]
-    lang: str = body.get("lang", "en-IN")
-    speaker   = SPEAKER_MAP.get(lang, "simran_en_customer")
-
+    text = body.get("text","")[:500]
+    lang = body.get("lang","en-IN")
+    spk  = SPEAKERS.get(lang,"simran_en_customer")
     try:
-        async with httpx.AsyncClient(timeout=30) as client:
-            resp = await client.post(
-                f"{SARVAM_BASE}/text-to-speech",
-                headers=_hdr(),
-                json={"inputs": [text], "language_code": lang,
-                      "model": "bulbul:v4-flash", "speaker": speaker},
-            )
-        resp.raise_for_status()
-        audio_b64 = resp.json().get("audios", [""])[0]
-        return Response(content=base64.b64decode(audio_b64), media_type="audio/wav")
-    except Exception as exc:
-        logger.warning("Sarvam TTS error: %s", exc)
-        return JSONResponse({"error": str(exc)}, status_code=503)
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.post(f"{SARVAM}/text-to-speech", headers=hdr(),
+                json={"inputs":[text],"language_code":lang,"model":"bulbul:v4-flash","speaker":spk})
+        r.raise_for_status()
+        return Response(content=base64.b64decode(r.json()["audios"][0]), media_type="audio/wav")
+    except Exception as e:
+        return JSONResponse({"error":str(e)},status_code=503)
+
+# ── Translate (mayura:v1) ─────────────────────────────────────────────────
+@router.post("/translate")
+async def translate(request: Request):
+    """Translate lesson content to Tamil or Hindi using Mayura."""
+    if not KEY: return JSONResponse({"translated":"","error":True})
+    body = await request.json()
+    text        = body.get("text","")[:1000]
+    target_lang = body.get("target_lang","hi-IN")
+    try:
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.post(f"{SARVAM}/translate", headers=hdr(),
+                json={"input":text,"source_language_code":"en-IN",
+                      "target_language_code":target_lang,"model":"mayura:v1","mode":"formal"})
+        r.raise_for_status()
+        return {"translated": r.json().get("translated_text",text)}
+    except Exception as e:
+        return JSONResponse({"translated":text,"error":str(e)})
+
+# ── Quiz scoring (Sarvam Prism, Decisions API) ────────────────────────────
+# Docs: https://docs.sarvam.ai/api-reference/decisions/systemone
+def _keyword_score(answer: str, expected: list) -> dict:
+    a = answer.lower()
+    matched = sum(1 for kw in expected if str(kw).lower() in a)
+    return {"correct": matched > 0, "score": float(matched) / max(len(expected), 1), "fallback": True}
+
+@router.post("/score-quiz")
+async def score_quiz(request: Request):
+    """Ask Sarvam Prism whether the learner's quiz answer is correct (yes/no probability)."""
+    body = await request.json()
+    question = str(body.get("question", ""))[:1500]
+    answer   = str(body.get("answer", ""))[:500]
+    expected = body.get("expected_keywords", []) or []
+    if not answer.strip():
+        return {"correct": False, "score": 0.0}
+    if not KEY:
+        return _keyword_score(answer, expected)
+    state = {
+        "quiz_question": question,
+        "learner_answer": answer,
+        "key_concepts_of_a_correct_answer": expected,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=30) as c:
+            r = await c.post(f"{SARVAM}/v2/systemone", headers=hdr(), json={
+                "model": "sarvam-prism",
+                "state": state,
+                "questions": {
+                    "correct": {
+                        "type": "noul",
+                        "instructions": "Is the learner's answer a correct answer to the beginner electronics quiz question? "
+                                        "Accept answers in English, Hindi or Tamil, informal wording and small spelling mistakes.",
+                    }
+                },
+            })
+        r.raise_for_status()
+        p = float(r.json()["answers"]["correct"]["noul"])
+        return {"correct": p >= 0.5, "score": p, "model": "sarvam-prism"}
+    except Exception as e:
+        logger.warning("Prism error, using keyword fallback: %s", e)
+        return _keyword_score(answer, expected)

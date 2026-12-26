@@ -6,3 +6,13 @@ dist/
 __pycache__/
 *.pyc
 .venv/
+
+# local tooling and logs
+*.bat
+tsc*.txt
+vite.log
+.vite/
+e2e_out/
+/run_velxio.py
+CLAUDE.md
+frontend/esp32 plan.md
