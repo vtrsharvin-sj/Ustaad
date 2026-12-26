@@ -28,10 +28,11 @@ export default async function routes({ chromium, config }) {
       assert((await page.locator('#root').innerText()).trim().length > 0, `${path} rendered content`);
     }
 
-    // Start Lesson 1 from home: lands in the editor with the tutor showing lesson 1.
+    // Start Topic 1 from home: opens the lesson workspace for topic 1.
     await page.goto(`${BASE}/`);
     await page.locator('a:visible, button:visible').filter({ hasText: /start topic 1/i }).first().click();
-    await page.waitForURL('**/editor', { timeout: 30000 });
+    await page.waitForURL('**/learn/l1*', { timeout: 30000 });
+    await page.getByTestId('lesson-workspace').waitFor({ timeout: 45000 });
   } finally {
     await browser.close();
   }

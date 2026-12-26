@@ -1,0 +1,22 @@
+/* Cyan 2px ring, gentle pulse; static under reduced motion. Never intercepts the pointer. */
+.unah {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  border: 2px solid var(--u-accent, #22d3ee);
+  border-radius: var(--u-radius, 12px);
+  pointer-events: none;
+  animation: unah-pulse 1.6s ease-in-out infinite;
+}
+.unah--canvas,
+.unah--editor,
+.unah--tutor {
+  border-radius: var(--u-radius-sm, 8px);
+}
+@keyframes unah-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 transparent; }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--u-accent, #22d3ee) 35%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unah { animation: none; }
+}

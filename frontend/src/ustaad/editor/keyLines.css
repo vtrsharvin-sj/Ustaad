@@ -1,0 +1,8 @@
+/* Key-line highlight in code steps (task 7.10). Monaco decorations render inside the editor DOM, not under .u-root. */
+.monaco-editor .u-key-line {
+  background: rgba(34, 211, 238, 0.1);
+}
+.monaco-editor .u-key-line-gutter {
+  border-left: 3px solid #22d3ee;
+  margin-left: 3px;
+}

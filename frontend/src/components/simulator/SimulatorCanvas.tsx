@@ -289,9 +289,15 @@ interface SimulatorCanvasProps {
    * top bar that doesn't reflow when the editor/canvas splitter moves.
    */
   headerSlot?: HTMLElement | null;
+  /**
+   * Ustaad beginner workspace: the advanced controls (board selector, oscilloscope, add component /
+   * library picker, serial toggle, board edit dock) are not rendered, so they are not in the tab order.
+   * Serial is offered by the Ustaad beginner toolbar instead.
+   */
+  beginner?: boolean;
 }
 
-export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
+export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanvasProps = {}) => {
   const { t } = useTranslation();
   const isTouchDevice = useIsCoarsePointer();
   // Mirror to a ref so the long-lived touch handler effect (deps deliberately
@@ -3256,7 +3262,13 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                 />
 
                 {/* Active board selector (multi-board) — hidden when no boards */}
-                {boards.length > 0 ? (
+                {beginner ? (
+                  activeBoard ? (
+                    <span className="board-selector" style={{ cursor: 'default' }}>
+                      {boardDisplayName(activeBoard)}
+                    </span>
+                  ) : null
+                ) : boards.length > 0 ? (
                   <select
                     className="board-selector"
                     value={activeBoardId ?? ''}
@@ -3288,12 +3300,14 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                     (Ctrl+Z / Ctrl+Y still work) — two fewer buttons in a
                     row that measurably overlapped at laptop widths. */}
 
-                {/* Serial Monitor toggle */}
+                {/* Serial Monitor toggle (beginner: offered by the Ustaad toolbar) */}
+                {!beginner && (
                 <button
                   onClick={() => {
                     toggleSerialMonitor();
                     trackToggleSerialMonitor(!serialMonitorOpen);
                   }}
+                  data-ustaad-target="serial"
                   className={`canvas-serial-btn${serialMonitorOpen ? ' canvas-serial-btn-active' : ''}`}
                   title={t('editor.canvas.toggleSerialMonitor')}
                 >
@@ -3312,6 +3326,7 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                   </svg>
                   {t('editor.canvas.serial')}
                 </button>
+                )}
 
                 {/* Header toggles for COMPONENT-owned webcams (vision sensors
                     that capture the webcam themselves — see
@@ -3484,6 +3499,7 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                 )}
 
                 {/* Oscilloscope toggle */}
+                {!beginner && (
                 <button
                   onClick={toggleOscilloscope}
                   className={`canvas-serial-btn${oscilloscopeOpen ? ' canvas-serial-btn-active' : ''}`}
@@ -3503,6 +3519,7 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                   </svg>
                   {t('editor.canvas.scope')}
                 </button>
+                )}
               </div>
 
               <div className="canvas-header-right">
@@ -3531,7 +3548,8 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                   {components.length}
                 </span>
 
-                {/* Add Component */}
+                {/* Add Component (opens the component library; not in beginner mode) */}
+                {!beginner && (
                 <button
                   className="add-component-btn"
                   onClick={() => setShowComponentPicker(true)}
@@ -3553,6 +3571,7 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                   </svg>
                   {t('editor.canvas.add')}
                 </button>
+                )}
               </div>
             </div>
           );
@@ -3839,7 +3858,9 @@ export const SimulatorCanvas = ({ headerSlot }: SimulatorCanvasProps = {}) => {
                   board={board}
                   zoom={zoom}
                   running={interactionRunning}
-                  showEdit={!wireInProgress && boardLooksSelected(board.id, canvasSelection)}
+                  showEdit={
+                    !beginner && !wireInProgress && boardLooksSelected(board.id, canvasSelection)
+                  }
                   onOpenInspector={(x, y) => setBoardContextMenu({ boardId: board.id, x, y })}
                   onRotate={() => rotateBoard(board.id)}
                   onCopy={() => copyBoard(board.id)}

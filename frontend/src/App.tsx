@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, type ReactElement } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { Dashboard, LearningPath, About, NotFound, LessonRedirect } from './ustaad/pages';
+import { Dashboard, LearningPath, About, NotFound, LessonWorkspace } from './ustaad/pages';
 import { AppShell } from './ustaad/components/AppShell/AppShell';
 import { isShellPath } from './ustaad/routes';
 import { OnboardingGate } from './ustaad/components/OnboardingGate';
@@ -25,6 +25,9 @@ const ImageToCodePage = lazy(() =>
 // Dev-only component gallery. The ternary lets the bundler drop the dynamic import in production.
 const ComponentGallery = import.meta.env.DEV
   ? lazy(() => import('./ustaad/pages/dev/ComponentGallery').then((m) => ({ default: m.ComponentGallery })))
+  : null;
+const WorkspaceHarness = import.meta.env.DEV
+  ? lazy(() => import('./ustaad/pages/dev/WorkspaceHarness').then((m) => ({ default: m.WorkspaceHarness })))
   : null;
 import { LocaleSync } from './i18n/LocaleSync';
 import { NON_DEFAULT_LOCALES } from './i18n/config';
@@ -73,7 +76,7 @@ const ROUTES: { path: string; element: ReactElement; index?: boolean }[] = [
   { path: 'about', element: <About /> },
   { path: 'onboarding', element: <Onboarding /> },
   { path: 'learn', element: <LearningPath /> },
-  { path: 'learn/:lessonId', element: <LessonRedirect /> },
+  { path: 'learn/:lessonId', element: <LessonWorkspace /> },
   { path: 'examples', element: <ExamplesPage /> },
   // /examples/<id> = SEO landing (preview, badges, "Open in Simulator" CTA).
   // /example/<id>  = live editor with the example pre-loaded; the URL
@@ -206,6 +209,7 @@ function App() {
               canonical prefix-free path instead of rendering a blank page. */}
           <Route path="/en/*" element={<EnPrefixRedirect />} />
           {ComponentGallery && <Route path="/ustaad-dev/components" element={<ComponentGallery />} />}
+          {WorkspaceHarness && <Route path="/ustaad-dev/workspace" element={<WorkspaceHarness />} />}
         </Routes>
         </Suspense>
       </LocaleSync>

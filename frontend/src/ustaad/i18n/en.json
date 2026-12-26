@@ -3,6 +3,17 @@
     "name": "Ustaad",
     "tagline": "Learn electronics and Arduino by building real circuits"
   },
+  "panels": {
+    "toolbar": "Panel layout",
+    "explorer": "Files",
+    "editor": "Code",
+    "console": "Console",
+    "show": "Show {{name}}",
+    "hide": "Hide {{name}}",
+    "resizeTutor": "Resize tutor panel",
+    "resizeEditor": "Resize code and circuit panels",
+    "tutor": "Tutor"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "learningPath": "Learning Path",
@@ -393,5 +404,107 @@
     "motors": "Motors & servos",
     "debugging": "Debugging",
     "planning": "Project planning"
+  },
+  "workspace": {
+    "back": "Back to Dashboard",
+    "untitled": "Workspace",
+    "loading": "Loading topic…",
+    "breadcrumb": "Where you are",
+    "moduleLink": "Module {{n}}: {{title}}. Open the learning path",
+    "learning": "You are learning",
+    "now": "Now",
+    "next": "Next",
+    "activity": {
+      "explain": "Read and listen to the explanation",
+      "wire": "Build the circuit",
+      "code": "Read and run the code",
+      "run": "Run the simulation",
+      "quiz": "Answer the question",
+      "assessment": "Answer the assessment",
+      "done": "Topic complete"
+    },
+    "run": "Run",
+    "stop": "Stop",
+    "runNotReady": "The simulator is still loading",
+    "modeSlot": "Workspace mode",
+    "settings": "Workspace settings",
+    "narrationOn": "Auto-narration: on",
+    "narrationOff": "Auto-narration: off",
+    "save": {
+      "label": "Save status",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "offline": "Offline",
+      "error": "Not saved"
+    },
+    "helpLabel": "Help",
+    "help": {
+      "title": "Help: {{title}}",
+      "about": "About this topic",
+      "module": "Module {{n}}: {{title}}",
+      "kind": {
+        "theory": "Theory",
+        "practical": "Practical",
+        "programming": "Programming",
+        "assessment": "Assessment"
+      },
+      "how": "How this workspace works",
+      "howRun": "Run starts the simulation. Stop ends it.",
+      "howProgress": "The progress bar shows your current step. A step counts as complete only when you finish what it asks, not when you move past it.",
+      "shortcuts": "Keyboard shortcuts",
+      "scRotate": "Rotate the selected part",
+      "scDelete": "Remove the selected part or wire",
+      "scCancel": "Cancel the wire you are drawing",
+      "scCopy": "Copy and paste a part",
+      "scMenu": "Move through menu items",
+      "scClose": "Close a dialog or menu"
+    },
+    "resetTopic": "Reset topic",
+    "reset": {
+      "title": "Reset this topic?",
+      "body": "This puts back the starting circuit and code for this topic. Your changes to it are removed. Your progress and XP stay as they are.",
+      "confirm": "Reset topic",
+      "cancel": "Cancel",
+      "done": "Topic reset to its starting point",
+      "failed": "The topic could not be reset. Try again."
+    },
+    "console": {
+      "region": "Output and console",
+      "tabs": "Console tabs",
+      "output": "Output",
+      "serial": "Serial monitor",
+      "collapse": "Collapse console",
+      "errorCount": "Errors: {{count}}"
+    },
+    "tabs": {
+      "label": "Workspace areas",
+      "canvas": "Circuit",
+      "code": "Code",
+      "tutor": "Tutor",
+      "console": "Console",
+      "newMessage": "new message"
+    },
+    "focus": {
+      "enter": "Focus mode",
+      "exit": "Exit focus mode"
+    },
+    "fullscreen": {
+      "enter": "Fullscreen",
+      "exit": "Exit fullscreen"
+    }
+  },
+  "beginnerToolbar": {
+    "group": "Circuit controls",
+    "run": "Run",
+    "stop": "Stop",
+    "zoomFit": "Fit to screen",
+    "serial": "Serial monitor"
+  },
+  "modeSwitch": {
+    "label": "Workspace mode",
+    "beginner": "Beginner",
+    "advanced": "Advanced",
+    "beginnerHint": "Simple tools for the current step. Your work stays as it is.",
+    "advancedHint": "All editor and simulator controls. Your work stays as it is."
   }
 }

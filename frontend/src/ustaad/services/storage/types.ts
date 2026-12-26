@@ -49,6 +49,10 @@ export interface LessonWorkspaceDoc {
   components: unknown[];
   wires: unknown[];
   boards: unknown[];
+  /** Editor file group shown when saved (added in 7.7; absent in older documents). */
+  activeGroupId?: string;
+  /** Board shown on the canvas when saved. */
+  activeBoardId?: string | null;
   savedAt: string;
 }
 

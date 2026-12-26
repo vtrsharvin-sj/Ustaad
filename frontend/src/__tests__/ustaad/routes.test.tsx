@@ -9,8 +9,11 @@ vi.mock('../../pages/ExamplesPage', () => ({ ExamplesPage: () => <div>examples-p
 vi.mock('../../pages/ExampleDetailPage', () => ({ ExampleDetailPage: () => <div>example-detail</div> }));
 vi.mock('../../pages/ExampleEditorPage', () => ({ ExampleEditorPage: () => <div>example-editor</div> }));
 vi.mock('../../pages/ImageToCodePage', () => ({ ImageToCodePage: () => <div>image-to-code</div> }));
-vi.mock('../../components/ustaad/UstaadPanel', () => ({ UstaadMount: () => null }));
-vi.mock('../../ustaad/services/lessonSession', () => ({ startLesson: vi.fn() }));
+vi.mock('../../components/ustaad/UstaadPanel', () => ({ UstaadMount: () => null, UstaadAIPanel: () => <div>tutor-panel</div> }));
+// The workspace route starts the topic through the real session; keep the canvas loader out of jsdom.
+vi.mock('../../ustaad/services/topicWorkspace', () => ({
+  topicWorkspace: { load: async () => true, reset: async () => true, flush: async () => {}, markDirty: () => {} },
+}));
 
 import App from '../../App';
 import { progressStore } from '../../ustaad/services/progressStore';
@@ -74,17 +77,25 @@ describe('route table', () => {
 
   it('unknown lesson ids and unknown paths show the Ustaad NotFound', async () => {
     await visit('/learn/nope');
+    for (let i = 0; i < 200 && !host.querySelector('h1'); i++) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    }
     expect(host.querySelector('h1')?.textContent).toMatch(/page not found/i);
     await visit('/definitely/not/a/page');
     expect(host.querySelector('h1')?.textContent).toMatch(/page not found/i);
-  });
+  }, 20000);
 
-  it('/learn/l1 redirects to the editor and starts the lesson', async () => {
-    const { startLesson } = await import('../../ustaad/services/lessonSession');
+  it('/learn/l1?step=2 opens the lesson workspace and resumes that step', async () => {
     await visit('/learn/l1?step=2');
-    expect(window.location.pathname).toBe('/editor');
+    expect(host.querySelector('[data-testid="lesson-workspace"]')?.getAttribute('data-lesson-id')).toBe('l1');
+    expect(window.location.pathname).toBe('/learn/l1');
+    for (let i = 0; i < 50 && !host.textContent?.includes('editor-page'); i++) {
+      await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
+    }
     expect(host.textContent).toContain('editor-page');
-    expect(startLesson).toHaveBeenCalledWith(expect.objectContaining({ id: 'l1' }), 2);
+    expect(host.textContent).toContain('tutor-panel');
+    const { lessonSession } = await import('../../ustaad/services/lessonSession');
+    expect(lessonSession.getSnapshot().lesson?.id).toBe('l1');
+    expect(lessonSession.getSnapshot().step).toBe(2);
   });
 });
-

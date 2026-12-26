@@ -75,7 +75,7 @@ describe('SimulatorCanvas', () => {
       'utf8',
     );
     expect(src).toMatch(/const isActive = boardLooksSelected\(board\.id, canvasSelection\)/);
-    expect(src).toMatch(/showEdit=\{!wireInProgress && boardLooksSelected\(board\.id, canvasSelection\)\}/);
+    expect(src).toMatch(/showEdit=\{\s*!beginner && !wireInProgress && boardLooksSelected\(board\.id, canvasSelection\)\s*\}/);
     expect(src).not.toMatch(/showEdit=\{!wireInProgress && board\.id === activeBoardId\}/);
     expect(src).toMatch(/const canvasSelection = liveCanvasSelection\(/);
   });

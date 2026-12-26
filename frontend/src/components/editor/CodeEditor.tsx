@@ -10,6 +10,8 @@ import { attachIntellisenseMonaco } from '../../lib/intellisenseRegistry';
 import { CHIP_JSON_SCHEMA, CHIP_JSON_SCHEMA_URI } from './chipJsonSchema';
 import { defineVelxioThemes, monacoThemeFor } from './monacoThemes';
 import { useResolvedTheme } from '../../hooks/useTheme';
+import { defineUstaadThemes, remeasureWhenFontReady, USTAAD_EDITOR_OPTIONS, ustaadMonacoThemeFor } from '../../ustaad/editor/ustaadMonaco';
+import { useKeyLineDecorations } from '../../ustaad/hooks/useKeyLineDecorations';
 import { registerEditorCommand, setEditingPane } from '../../lib/editorCommands';
 import {
   hasDocumentFormatter,
@@ -33,13 +35,15 @@ function getLanguage(filename: string): string {
   return 'plaintext';
 }
 
-export const CodeEditor = () => {
+/** ustaad: Ustaad workspace (non-Velxio EditorPage mode): Ustaad theme, mono font and key-line highlights. */
+export const CodeEditor = ({ ustaad = false }: { ustaad?: boolean }) => {
   const { files, activeFileId, activeGroupId, setFileContent, fontSize, manifestViewBoardId, revealLocation } =
     useEditorStore();
   const boards = useSimulatorStore((s) => s.boards);
   // App-wide light/dark, not an editor-only setting: the editor sits flush
   // against the canvas and the panels, so it follows the same switch.
-  const theme = monacoThemeFor(useResolvedTheme());
+  const resolvedTheme = useResolvedTheme();
+  const theme = ustaad ? ustaadMonacoThemeFor(resolvedTheme) : monacoThemeFor(resolvedTheme);
   const activeFile = files.find((f) => f.id === activeFileId);
   const language = activeFile ? getLanguage(activeFile.name) : 'cpp';
   const { t } = useTranslation();
@@ -60,6 +64,7 @@ export const CodeEditor = () => {
     });
   }, [instance, language, manifestViewBoardId]);
   const monacoRef = useRef<Monaco | null>(null);
+  useKeyLineDecorations(instance, ustaad);
   const compileLogs = useCompileLogsStore((state) => state.logs);
   useEffect(() => {
     const model = instance?.getModel();
@@ -170,7 +175,10 @@ export const CodeEditor = () => {
           height="100%"
           language="json"
           theme={theme}
-          beforeMount={defineVelxioThemes}
+          beforeMount={(monaco: Monaco) => {
+            defineVelxioThemes(monaco);
+            if (ustaad) defineUstaadThemes(monaco);
+          }}
           value={content}
           options={{
             readOnly: true,
@@ -207,6 +215,10 @@ export const CodeEditor = () => {
           // Both velxio themes have to exist before Monaco is asked to use
           // one, or it silently falls back to stock vs-dark.
           defineVelxioThemes(monaco);
+          if (ustaad) {
+            defineUstaadThemes(monaco);
+            remeasureWhenFontReady(monaco);
+          }
           // Register the 8080/Z80 assembly language once so Monaco knows how
           // to tokenize .s / .asm files when they're opened.
           registerRetroAsm(monaco);
@@ -242,6 +254,7 @@ export const CodeEditor = () => {
         options={{
           minimap: { enabled: true },
           fontSize,
+          ...(ustaad ? USTAAD_EDITOR_OPTIONS : {}),
           automaticLayout: true,
           scrollBeyondLastLine: false,
           wordWrap: 'on',

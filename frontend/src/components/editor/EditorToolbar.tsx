@@ -1906,6 +1906,7 @@ export const EditorToolbar = ({
                       : running || compiling || verifying || !activeBoard
                 }
                 className="tb-btn tb-btn-run"
+                data-ustaad-target="run"
                 title={
                   verifying
                     ? t('editor.toolbar.run.verifying', 'Checking circuit...')
@@ -2000,6 +2001,7 @@ export const EditorToolbar = ({
               onClick={handleStop}
               disabled={isBoardless ? !digitalRunning : !anyBoardRunning}
               className="tb-btn tb-btn-stop"
+              data-ustaad-target="stop"
               title={isBoardless ? 'Freeze digital simulation' : t('editor.toolbar.stop')}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="none">

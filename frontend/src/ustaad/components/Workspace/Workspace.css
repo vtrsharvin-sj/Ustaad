@@ -1,0 +1,209 @@
+/* Workspace header (task 7.3): one 56px row, plus a slim line for what you are learning / doing. */
+.u-ws {
+  flex: 0 0 auto;
+  background: var(--u-bg);
+  border-bottom: 1px solid var(--u-border);
+  color: var(--u-text);
+  font-family: var(--u-font-sans, Inter, system-ui, sans-serif);
+}
+.u-ws__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 16px;
+  min-width: 0;
+}
+.u-ws__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--u-radius);
+  color: var(--u-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+.u-ws__back:hover { background: var(--u-surface-2); color: var(--u-text); }
+.u-ws__back:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }
+.u-ws__logo { display: inline-flex; flex: 0 0 auto; }
+.u-ws__crumb { flex: 1 1 0; min-width: 0; }
+.u-ws__loading { font-size: 14px; color: var(--u-text-muted); }
+
+/* Breadcrumb */
+.u-crumb { min-width: 0; }
+.u-crumb__list {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 20px;
+}
+.u-crumb__item { display: inline-flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; flex: 0 0 auto; }
+.u-crumb__item--current { flex: 0 1 auto; }
+.u-crumb__sep { color: var(--u-text-muted); flex: 0 0 auto; margin: 0 2px; }
+.u-crumb__link {
+  color: var(--u-text-muted);
+  text-decoration: none;
+  border-radius: var(--u-radius-sm);
+  padding: 2px 4px;
+  margin: 0 -4px;
+}
+.u-crumb__link:hover { color: var(--u-text); text-decoration: underline; }
+.u-crumb__link:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }
+.u-crumb__topic { color: var(--u-text-muted); }
+.u-crumb__title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 650;
+  color: var(--u-text);
+}
+.u-crumb--compact .u-crumb__list { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, max-content) 1fr; row-gap: 0; }
+.u-crumb--compact .u-crumb__item { overflow: hidden; text-overflow: ellipsis; }
+.u-crumb--compact .u-crumb__item--current { grid-column: 1 / -1; }
+.u-crumb--compact .u-crumb__item--current .u-crumb__sep { display: none; }
+.u-crumb--compact .u-crumb__list { font-size: 13px; line-height: 16px; }
+.u-crumb--compact .u-crumb__title { font-size: 15px; line-height: 20px; }
+.u-crumb:not(.u-crumb--compact) .u-crumb__list { flex-wrap: nowrap; }
+
+/* Step progress */
+.u-ws__progress { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; width: 190px; }
+.u-ws__progress .uc-progress { flex: 1; }
+.u-ws__progress-text { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--u-text-muted); white-space: nowrap; }
+
+/* Save status */
+.u-save { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 500; white-space: nowrap; flex: 0 0 auto; }
+.u-save--saving { color: var(--u-text-muted); }
+.u-save--saved { color: var(--u-success); }
+.u-save--offline { color: var(--u-xp); }
+.u-save--error { color: var(--u-danger); }
+
+.u-ws__run { flex: 0 0 auto; }
+.u-ws__mode { flex: 0 0 auto; display: inline-flex; }
+.u-chip--icon { width: 36px; justify-content: center; padding: 0; }
+.u-ws .u-chip { flex: 0 0 auto; }
+
+/* Slim second line */
+.u-ws__meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 32px;
+  padding: 0 16px 6px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--u-text-muted);
+  min-width: 0;
+}
+.u-ws__meta-learning { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-ws__meta-now, .u-ws__meta-next { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-ws__meta-now { color: var(--u-text); }
+.u-ws__meta-label { color: var(--u-accent); font-weight: 600; }
+.u-ws__meta-step { flex: 0 0 auto; font-weight: 600; color: var(--u-text); }
+.u-ws__bar-m { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--u-border); }
+.u-ws__bar-m > span { display: block; height: 100%; background: var(--u-accent); }
+.u-ws { position: relative; }
+
+/* Help dialog */
+.u-help { display: grid; gap: 20px; font-size: 15px; line-height: 24px; }
+.u-help__h { margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 650; }
+.u-help__lead { margin: 0 0 8px; color: var(--u-text); }
+.u-help__meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 13px; line-height: 20px; color: var(--u-text-muted); }
+.u-help__steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.u-help__steps li.is-current { font-weight: 650; color: var(--u-text); }
+.u-help__list { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.u-help__keys { margin: 0; display: grid; gap: 8px; }
+.u-help__key { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 12px; align-items: center; }
+.u-help__key dt { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; margin: 0; }
+.u-help__key dd { margin: 0; color: var(--u-text-muted); }
+
+/* Narrower desktop: hide the Back label (the arrow keeps its accessible name), then the logo. */
+@media (max-width: 1279px) {
+  .u-ws__back-text { display: none; }
+  .u-ws__back { width: 36px; padding: 0; justify-content: center; }
+  .u-ws__progress { width: 150px; }
+}
+@media (max-width: 1023px) {
+  /* The step text carries the information; the bar returns on wide screens. */
+  .u-ws__progress { width: auto; }
+  .u-ws__progress .uc-progress { display: none; }
+}
+@media (max-width: 767px) {
+  .u-ws__row { padding: 0 8px; gap: 4px; }
+  .u-ws__logo, .u-ws__progress { display: none; }
+  .u-ws__meta { min-height: 28px; padding: 0 12px 4px; gap: 10px; }
+  .u-ws__meta-now { flex: 1 1 0; }
+  .u-ws__run { min-width: 44px; }
+  .u-ws .u-chip { height: 44px; min-width: 44px; }
+  .u-ws__back { width: 44px; height: 44px; }
+  .u-help__key { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (pointer: coarse) {
+  .u-ws .uc-iconbtn { width: 44px; height: 44px; }
+}
+
+.u-ws__run-text { display: inline; }
+@media (max-width: 479px) {
+  .u-ws__run-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .u-ws__run { min-width: 44px; height: 44px; padding: 0; justify-content: center; }
+}
+
+/* Panel toggles (Files, Code, Console) live at the end of the second line. */
+.u-ws__panels { flex: 0 0 auto; margin-left: auto; display: inline-flex; }
+.u-ws__panels .uws-controls { padding: 0; border-bottom: 0; background: transparent; }
+
+
+/* Long translated labels (Tamil, Hindi) must not squeeze the breadcrumb out of the row. */
+.u-ws__back-text { max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 1439px) {
+  /* The step text carries the information; the bar returns on wide screens. */
+  .u-ws__progress { width: auto; }
+  .u-ws__progress .uc-progress { display: none; }
+}
+
+
+/* Phone: the mode switch gets its own line under the step text so the breadcrumb keeps its space. */
+.u-ws__meta--phone { flex-wrap: wrap; row-gap: 4px; padding-bottom: 8px; }
+.u-ws__mode--m { flex: 1 0 100%; justify-content: flex-start; }
+
+
+/* The header sits in a main area that a wide tutor can narrow, so it adapts to its own width (task 7.9). */
+.u-ws { container-type: inline-size; container-name: uws-header; }
+@container uws-header (max-width: 979px) {
+  .u-ws__logo, .u-ws__progress, .u-ws__back-text, .u-ws__meta-next { display: none; }
+  .u-ws__back { width: 36px; padding: 0; justify-content: center; }
+}
+@container uws-header (max-width: 859px) {
+  .u-ws__meta-learning { display: none; }
+  .u-ws__meta-now { flex: 1 1 0; }
+}
+
+
+/* Robust header row (checkpoint 8): the breadcrumb has priority. Controls sit in one group that wraps
+   below the breadcrumb when the row is too narrow, so the topic title is never squeezed out. */
+.u-ws__row { flex-wrap: wrap; height: auto; min-height: 56px; padding: 8px 16px; row-gap: 4px; }
+.u-ws__crumb { flex: 1 1 280px; min-width: min(280px, 100%); }
+.u-ws__actions { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; margin-left: auto; min-width: 0; }
+.u-crumb__item--current { min-width: 0; flex: 0 1 auto; }
+.u-crumb__item { max-width: 100%; }
+.u-crumb__list { max-width: 100%; }
+@container uws-header (max-width: 979px) {
+  .u-ws__actions { flex: 1 1 100%; justify-content: flex-end; }
+}
+@media (max-width: 767px) {
+  /* Phone: back + breadcrumb on line one, actions under it. */
+  .u-ws__row { padding: 4px 8px; }
+  .u-ws__crumb { flex: 1 1 0; min-width: 0; }
+  .u-ws__actions { flex: 1 1 100%; margin-left: 0; justify-content: space-between; }
+}

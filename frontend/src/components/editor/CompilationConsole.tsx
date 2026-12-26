@@ -103,7 +103,7 @@ export const CompilationConsole: React.FC<CompilationConsoleProps> = React.memo(
       {/* Header */}
       <div style={styles.header}>
         <div style={styles.headerLeft}>
-          <span style={styles.title}>{t('editor.console.title')}</span>
+          <span style={styles.title} data-console-title="">{t('editor.console.title')}</span>
           <div style={styles.badges}>
             {errorCount > 0 && (
               <span

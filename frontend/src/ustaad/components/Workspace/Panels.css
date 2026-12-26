@@ -1,0 +1,204 @@
+/* Workspace panel layout (task 7.4): main | splitter | tutor. Uses --u-* tokens (design/tokens.css). */
+.uws {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--u-bg);
+  color: var(--u-text);
+}
+.uws-main {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.uws-main-body {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* EditorPage's root is `.app { height: 100vh }`; inside the layout it fills its slot instead. */
+.uws-main-body > .app {
+  height: 100%;
+  flex: 1 1 0;
+  min-height: 0;
+}
+.uws-tutor {
+  flex: 0 0 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--u-surface);
+  overflow: hidden;
+}
+.uws-tutor > * {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.uws[data-stacked] {
+  flex-direction: column;
+}
+/* Below 768px the main area and the tutor are tabs: both stay mounted, one is shown. */
+.uws[data-stacked] .uws-main,
+.uws[data-stacked] .uws-tutor {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+}
+.uws[data-stacked] .uws-main[data-inactive],
+.uws[data-stacked] .uws-tutor[data-inactive] {
+  display: none;
+}
+/* Console tab: the compile console takes the whole panel; the editor is hidden. */
+.uws[data-mobile-tab='console'] .editor-wrapper,
+.uws[data-mobile-tab='console'] .simulator-panel {
+  display: none !important;
+}
+.uws[data-mobile-tab='console'] .u-console-slot {
+  height: auto !important;
+  flex: 1 1 0 !important;
+  min-height: 0;
+}
+.uws[data-mobile-tab='console'] .editor-panel > div:last-child > div[title] {
+  display: none;
+}
+
+/* Splitter: a 1px divider with a wider invisible hit area, so nothing shifts while dragging. */
+.uws-split {
+  position: relative;
+  flex: 0 0 1px;
+  width: 1px;
+  background: var(--u-border);
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 5;
+  outline: none;
+}
+.uws-split::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  right: -5px;
+}
+.uws-split::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 3px;
+  background: var(--u-primary);
+  opacity: 0;
+  transition: opacity var(--u-dur-fast, 150ms) ease;
+  pointer-events: none;
+}
+.uws-split:hover::after,
+.uws-split[data-dragging]::after {
+  opacity: 1;
+}
+.uws-split:focus-visible::after {
+  opacity: 1;
+  background: var(--u-focus);
+}
+body.ustaad-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+body.ustaad-resizing iframe,
+body.ustaad-resizing canvas {
+  pointer-events: none;
+}
+
+/* Collapse controls */
+.uws-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--u-border);
+  background: var(--u-surface);
+}
+.uws-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--u-radius-sm, 8px);
+  background: transparent;
+  color: var(--u-text-muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background var(--u-dur-fast, 150ms) ease, color var(--u-dur-fast, 150ms) ease;
+}
+.uws-ctl:hover:not(:disabled) {
+  background: var(--u-surface-2);
+  color: var(--u-text);
+}
+.uws-ctl[aria-pressed='true'] {
+  color: var(--u-text);
+  border-color: var(--u-border);
+  background: var(--u-surface-2);
+}
+.uws-ctl:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.uws-ctl:focus-visible {
+  outline: 2px solid var(--u-focus);
+  outline-offset: 2px;
+}
+.uws-ctl-icon {
+  display: inline-flex;
+}
+
+/* The tutor panel fills the aside instead of using its fixed docked width. */
+.ustaad-panel.ustaad-panel--fill {
+  width: 100%;
+  border-left: 0;
+  box-shadow: none;
+}
+
+/* Keyboard-resizable editor / canvas divider inside EditorPage (Ustaad modes only). */
+.resize-handle[role='separator']:focus-visible {
+  outline: 2px solid var(--u-focus);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uws-split::after,
+  .uws-ctl {
+    transition: none;
+  }
+}
+
+.uws-main { overflow: hidden; }
+
+/* Phone, Tutor tab: keep the workspace header (module, topic, step, controls) visible above the tutor. */
+.uws[data-stacked] .uws-main[data-inactive] {
+  display: flex;
+  flex: 0 0 auto;
+  min-height: 0;
+}
+.uws[data-stacked] .uws-main[data-inactive] .uws-main-body {
+  flex: 0 0 auto;
+}
+.uws[data-stacked] .uws-main[data-inactive] .uws-main-body > .app {
+  height: auto;
+  flex: 0 0 auto;
+}
+.uws[data-stacked] .uws-main[data-inactive] .uws-main-body > .app > :not(.u-ws) {
+  display: none !important;
+}
+

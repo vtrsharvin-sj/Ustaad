@@ -1,0 +1,21 @@
+/* Lesson workspace page (task 7.7). The layout itself lives in Workspace/Panels.css. */
+.u-lw {
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+.u-lw__skeleton {
+  flex: 1 1 0;
+  min-height: 0;
+  background: linear-gradient(90deg, var(--u-surface) 0%, var(--u-surface-2) 50%, var(--u-surface) 100%);
+  background-size: 200% 100%;
+  animation: u-lw-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes u-lw-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u-lw__skeleton { animation: none; }
+}

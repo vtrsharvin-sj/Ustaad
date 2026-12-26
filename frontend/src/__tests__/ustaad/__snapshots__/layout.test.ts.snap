@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`classifyTopic > all 50 topics > counts per kind 1`] = `
+{
+  "assessment": 5,
+  "practical": 19,
+  "programming": 24,
+  "theory": 2,
+}
+`;

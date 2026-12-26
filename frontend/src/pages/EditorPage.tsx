@@ -35,8 +35,10 @@ import { useAutoSaveProject } from '../hooks/useAutoSaveProject';
 import { registerEditorCommand } from '../lib/editorCommands';
 import { takeNewProjectRequest } from '../lib/newProjectRequest';
 import { EditorMenuBar } from '../components/editor/EditorMenuBar';
-import type { CompilationLog } from '../utils/compilationLogger';
 import { isTypingTarget } from '../utils/isTypingTarget';
+import { useUstaadLayoutStore } from '../ustaad/stores/useUstaadLayoutStore';
+import { ConsoleDock } from '../ustaad/components/Workspace/ConsoleDock';
+import { useConsoleAutoOpen } from '../ustaad/hooks/useConsoleAutoOpen';
 import '../App.css';
 import '../components/editor/Workspace.css';
 
@@ -69,7 +71,24 @@ const resizeHandleStyle: React.CSSProperties = {
   borderBottom: '1px solid var(--wb-7)',
 };
 
-export const EditorPage: React.FC = () => {
+/**
+ * 'velxio' (default): Velxio's own editor, unchanged.
+ * 'advanced': every Velxio control, hosted in an Ustaad workspace (no AppHeader).
+ * 'beginner': like 'advanced', but the toolbar is replaced by a slot for the Ustaad
+ * beginner toolbar; Velxio's handlers stay available through lib/editorCommands.
+ */
+export type WorkspaceMode = 'velxio' | 'beginner' | 'advanced';
+
+export interface EditorPageProps {
+  workspaceMode?: WorkspaceMode;
+  /** Ustaad workspace header, rendered as the first row in non-Velxio modes (task 7.3). */
+  workspaceHeader?: React.ReactNode;
+}
+
+export const EditorPage: React.FC<EditorPageProps> = ({ workspaceMode = 'velxio', workspaceHeader }) => {
+  const ustaadMode = workspaceMode !== 'velxio';
+  // Ustaad workspaces open the console dock when a compile error is logged (task 7.10).
+  useConsoleAutoOpen(ustaadMode);
   const { t } = useTranslation();
   useSEO(getSeoMeta('/editor')!);
 
@@ -77,20 +96,43 @@ export const EditorPage: React.FC = () => {
   // currentProject has a UUID — see useAutoSaveProject for the gating rules).
   const autoSave = useAutoSaveProject();
 
-  const [editorWidthPct, setEditorWidthPct] = useState(45);
+  const [localEditorWidthPct, setLocalEditorWidthPct] = useState(45);
+  const layoutEditorWidthPct = useUstaadLayoutStore((s) => s.editorWidthPct);
+  const layoutSetEditorWidthPct = useUstaadLayoutStore((s) => s.setEditorWidthPct);
+  const layoutEditorCollapsed = useUstaadLayoutStore((s) => s.editorCollapsed);
+  // Focus mode (task 7.9) hides the explorer and the console, except in the phone Console tab.
+  const layoutExplorerCollapsed = useUstaadLayoutStore((s) => s.explorerCollapsed || s.focusMode);
+  const layoutConsoleOpen = useUstaadLayoutStore((s) => s.consoleOpen && !(s.focusMode && s.mobileTab !== 'console'));
+  const layoutMobileTab = useUstaadLayoutStore((s) => s.mobileTab);
+  const layoutSetConsoleOpen = useUstaadLayoutStore((s) => s.setConsoleOpen);
+  const editorWidthPct = ustaadMode ? layoutEditorWidthPct : localEditorWidthPct;
+  const setEditorWidthPct = ustaadMode ? layoutSetEditorWidthPct : setLocalEditorWidthPct;
   // Desktop-only 3-way layout switch (code-only / circuit-only / both).
   // Lets users hide a pane to give the right-docked chat more room.
-  const viewMode = useEditorStore((s) => s.viewMode);
+  const storeViewMode = useEditorStore((s) => s.viewMode);
+  // A collapsed editor in an Ustaad workspace behaves like the circuit-only view.
+  const viewMode = ustaadMode && layoutEditorCollapsed ? 'circuit' : storeViewMode;
   const setViewMode = useEditorStore((s) => s.setViewMode);
-  const explorerOpen = useEditorStore((s) => s.explorerOpen);
+  const storeExplorerOpen = useEditorStore((s) => s.explorerOpen);
+  // Beginner mode never renders the file explorer (new/open/save/rename controls are advanced).
+  const explorerOpen = ustaadMode
+    ? storeExplorerOpen && !layoutExplorerCollapsed && workspaceMode !== 'beginner'
+    : storeExplorerOpen;
   const setExplorerOpen = useEditorStore((s) => s.setExplorerOpen);
   const toggleExplorer = useEditorStore((s) => s.toggleExplorer);
   const containerRef = useRef<HTMLDivElement>(null);
   const resizingRef = useRef(false);
   const serialMonitorOpen = useSimulatorStore((s) => s.serialMonitorOpen);
-  const activeBoardId = useSimulatorStore((s) => s.activeBoardId);
   const oscilloscopeOpen = useOscilloscopeStore((s) => s.open);
-  const [consoleOpen, setConsoleOpen] = useState(false);
+  const [localConsoleOpen, setLocalConsoleOpen] = useState(false);
+  const consoleOpen = ustaadMode ? layoutConsoleOpen : localConsoleOpen;
+  const setConsoleOpen: React.Dispatch<React.SetStateAction<boolean>> = useCallback(
+    (v) => {
+      if (ustaadMode) layoutSetConsoleOpen(typeof v === 'function' ? v(useUstaadLayoutStore.getState().consoleOpen) : v);
+      else setLocalConsoleOpen(v);
+    },
+    [ustaadMode, layoutSetConsoleOpen],
+  );
   // compileLogs live in a Zustand store so the velxio-pro agent overlay
   // (mounted in a separate React tree via slotMounter) can subscribe and
   // build a "diagnose this failure" prompt without prop-drilling.
@@ -135,6 +177,8 @@ export const EditorPage: React.FC = () => {
   // window (lib/newProjectRequest.ts): then it opens whatever is on the
   // canvas, which Cancel leaves as it is.
   useEffect(() => {
+    // Ustaad workspaces never open Velxio's starter picker on arrival.
+    if (ustaadMode) return;
     const requested = takeNewProjectRequest();
     if (starterDialogShownThisLoad && !requested) return;
     const locale = getLocaleFromPath(window.location.pathname);
@@ -154,11 +198,14 @@ export const EditorPage: React.FC = () => {
     if (pristine) clearWorkspaceForStarter();
     // Ustaad: the news announcer is removed, so the dialog opens right away.
     setShowNewProjectDialog(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per mount, as before
   }, []);
 
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_DEFAULT);
+  // Ustaad workspaces switch to phone mode below 768px, the same boundary as the Ustaad tab bar.
+  const mobileMax = ustaadMode ? MOBILE_BREAKPOINT - 1 : MOBILE_BREAKPOINT;
   const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`).matches,
+    () => window.matchMedia(`(max-width: ${mobileMax}px)`).matches,
   );
   // Slot element for SimulatorCanvas to portal its header into. When set, the
   // canvas board selector / Serial / Scope / zoom / Add buttons render here
@@ -166,7 +213,13 @@ export const EditorPage: React.FC = () => {
   // that doesn't reflow when the editor/canvas splitter is dragged.
   const [canvasHeaderSlot, setCanvasHeaderSlot] = useState<HTMLDivElement | null>(null);
   // Default to 'code' on mobile — show the editor so users can write/view code
-  const [mobileView, setMobileView] = useState<'code' | 'circuit'>('code');
+  const [localMobileView, setMobileView] = useState<'code' | 'circuit'>('code');
+  // Ustaad workspaces drive this from their own Canvas / Code / Tutor / Console tab bar (task 7.9).
+  const mobileView: 'code' | 'circuit' = ustaadMode
+    ? layoutMobileTab === 'code' || layoutMobileTab === 'console'
+      ? 'code'
+      : 'circuit'
+    : localMobileView;
 
   // Mirrors the `display: none` on the simulator panel below. The compile
   // progress card renders over the canvas, so when that pane is hidden the
@@ -191,7 +244,7 @@ export const EditorPage: React.FC = () => {
 
   // Track mobile breakpoint
   useEffect(() => {
-    const mq = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`);
+    const mq = window.matchMedia(`(max-width: ${mobileMax}px)`);
     const update = (e: MediaQueryListEvent | MediaQueryList) => {
       const mobile = e.matches;
       setIsMobile(mobile);
@@ -200,7 +253,7 @@ export const EditorPage: React.FC = () => {
     update(mq);
     mq.addEventListener('change', update);
     return () => mq.removeEventListener('change', update);
-  }, [setExplorerOpen]);
+  }, [setExplorerOpen, mobileMax]);
 
   // Ctrl+S shortcut
   useEffect(() => {
@@ -301,6 +354,24 @@ export const EditorPage: React.FC = () => {
     document.addEventListener('mouseup', handleMouseUp);
   }, []);
 
+  // Keyboard resizing of the editor/canvas divider (Ustaad workspaces; ±16px per arrow key).
+  const handleResizeKeyDown = useCallback((e: React.KeyboardEvent) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const cs = getComputedStyle(el);
+    const width = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+    if (width <= 0) return;
+    const cur = useUstaadLayoutStore.getState().editorWidthPct;
+    const stepPct = (16 / width) * 100;
+    let next: number;
+    if (e.key === 'ArrowLeft') next = cur - stepPct;
+    else if (e.key === 'ArrowRight') next = cur + stepPct;
+    else if (e.key === 'Home') next = 20;
+    else if (e.key === 'End') next = 80;
+    else return;
+    e.preventDefault();
+    layoutSetEditorWidthPct(next);
+  }, [layoutSetEditorWidthPct]);
   const handleBottomPanelResizeMouseDown = useCallback(
     (e: React.MouseEvent) => {
       e.preventDefault();
@@ -531,15 +602,42 @@ export const EditorPage: React.FC = () => {
         </div>
   ) : undefined;
 
+  // Beginner mode: keep Velxio's toolbar mounted (it registers the Run/Stop/Compile
+  // handlers) but hidden, so none of its controls is visible or tabbable.
+  // The Ustaad beginner toolbar mounts into the slot next to it.
+  const beginnerChrome = workspaceMode === 'beginner' && (
+    <>
+      <div hidden data-ustaad-hidden-toolbar>
+        <EditorToolbar
+          consoleOpen={consoleOpen}
+          setConsoleOpen={setConsoleOpen}
+          compileLogs={compileLogs}
+          setCompileLogs={setCompileLogs}
+        />
+      </div>
+      <div data-velxio-slot="beginner-toolbar" />
+    </>
+  );
+
   return (
-    <div className="app">
-      <AppHeader
-        editorMenu={!isMobile ? <EditorMenuBar /> : undefined}
-        editorToolbar={unifiedToolbar}
-      />
+    <div className="app" data-workspace-mode={workspaceMode}>
+      {workspaceMode !== 'velxio' && workspaceHeader}
+      {workspaceMode === 'velxio' && (
+        <AppHeader
+          editorMenu={!isMobile ? <EditorMenuBar /> : undefined}
+          editorToolbar={unifiedToolbar}
+        />
+      )}
+      {workspaceMode === 'advanced' && (
+        <div className="ustaad-advanced-chrome">
+          {!isMobile && <EditorMenuBar />}
+          {unifiedToolbar}
+        </div>
+      )}
+      {beginnerChrome}
 
       {/* ── Mobile tab bar (top, above panels) ── */}
-      {isMobile && (
+      {isMobile && !ustaadMode && (
         <nav className="mobile-tab-bar">
           <button
             className={`mobile-tab-btn${mobileView === 'code' ? ' mobile-tab-btn--active' : ''}`}
@@ -648,7 +746,7 @@ export const EditorPage: React.FC = () => {
           >
             {/* Mobile-only: explorer toggle + editor toolbar inside the panel.
                 On desktop these are hoisted into the unified top toolbar. */}
-            {isMobile && (
+            {isMobile && workspaceMode !== 'beginner' && (
               <div style={{ display: 'flex', alignItems: 'stretch', flexShrink: 0 }}>
                 <button
                   className="explorer-toggle-btn"
@@ -687,9 +785,10 @@ export const EditorPage: React.FC = () => {
                 button) confused users with three competing file surfaces. */}
             <div
               className="editor-wrapper"
+              data-ustaad-target="editor"
               style={{ flex: 1, overflow: 'hidden', minHeight: 0, position: 'relative' }}
             >
-              <CodeEditor />
+              <CodeEditor ustaad={ustaadMode} />
               {/* The compile card lives over the simulator canvas, which is
                   where the build's result appears. In code-only view (and on
                   a phone showing the editor) that pane is display:none, so it
@@ -708,14 +807,19 @@ export const EditorPage: React.FC = () => {
                   style={resizeHandleStyle}
                   title={t('editor.shell.dragResize')}
                 />
-                <div style={{ height: bottomPanelHeight, flexShrink: 0 }}>
-                  <CompilationConsole
-                    isOpen={consoleOpen}
-                    onClose={() => setConsoleOpen(false)}
-                    logs={compileLogs}
-                    onClear={() => setCompileLogs([])}
-                    bottomInset={!explorerOpen && accountBlock ? CORNER_BOX_INSET : 0}
-                  />
+                <div className="u-console-slot" style={{ height: bottomPanelHeight, flexShrink: 0 }}>
+                  {(() => {
+                    const consoleEl = (
+                      <CompilationConsole
+                        isOpen={consoleOpen}
+                        onClose={() => setConsoleOpen(false)}
+                        logs={compileLogs}
+                        onClear={() => setCompileLogs([])}
+                        bottomInset={!explorerOpen && accountBlock ? CORNER_BOX_INSET : 0}
+                      />
+                    );
+                    return ustaadMode ? <ConsoleDock>{consoleEl}</ConsoleDock> : consoleEl;
+                  })()}
                 </div>
               </>
             )}
@@ -724,7 +828,24 @@ export const EditorPage: React.FC = () => {
 
         {/* Resize handle (desktop only, and only when both panes are visible) */}
         {!isMobile && viewMode === 'both' && (
-          <div className="resize-handle" onMouseDown={handleResizeMouseDown}>
+          <div
+            className="resize-handle"
+            onMouseDown={handleResizeMouseDown}
+            {...(ustaadMode
+              ? {
+                  role: 'separator',
+                  tabIndex: 0,
+                  'aria-orientation': 'vertical' as const,
+                  'aria-label': t('editor.shell.dragResize'),
+                  'aria-valuenow': Math.round(editorWidthPct),
+                  'aria-valuemin': 20,
+                  'aria-valuemax': 80,
+                  onKeyDown: handleResizeKeyDown,
+                  onDoubleClick: () => layoutSetEditorWidthPct(45),
+                  'data-testid': 'editor-canvas-separator',
+                }
+              : {})}
+          >
             <div className="resize-handle-grip" />
           </div>
         )}
@@ -732,6 +853,7 @@ export const EditorPage: React.FC = () => {
         {/* ── Simulator side ── */}
         <div
           className="simulator-panel"
+          data-ustaad-target="canvas"
           style={{
             width: isMobile
               ? '100%'
@@ -745,7 +867,10 @@ export const EditorPage: React.FC = () => {
           }}
         >
           <div style={{ flex: 1, overflow: 'hidden', position: 'relative', minHeight: 0 }}>
-            <SimulatorCanvas headerSlot={!isMobile ? canvasHeaderSlot : null} />
+            <SimulatorCanvas
+              headerSlot={!isMobile ? canvasHeaderSlot : null}
+              beginner={workspaceMode === 'beginner'}
+            />
             {/* Guarded rather than left to `display: none` on the panel: a
                 hidden copy still keeps its 100ms timer running and duplicates
                 the aria-live region a screen reader reads out. */}

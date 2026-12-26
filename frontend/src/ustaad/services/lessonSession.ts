@@ -13,7 +13,7 @@ import {
 import type { LessonV2 } from '../core/types';
 import { getLesson } from '../lessons';
 import { loadPrefs, updatePrefs } from './storage/prefs';
-import { loadLessonIntoWorkspace } from './lessonLauncher';
+import { topicWorkspace } from './topicWorkspace';
 import { progressStore } from './progressStore';
 
 /** Kept for compatibility with the pre-session panel (per-tab resume). */
@@ -37,7 +37,10 @@ export interface SessionSnapshot {
 
 export interface SessionDeps {
   getLesson(id: string): LessonV2 | undefined;
-  loadWorkspace(lesson: LessonV2): Promise<boolean>;
+  /** Put the topic on the canvas. isStale turns true once a newer start has taken over. */
+  loadWorkspace(lesson: LessonV2, isStale?: () => boolean): Promise<boolean>;
+  /** Replace the canvas with the topic's starter circuit and code, forgetting the saved workspace. */
+  resetWorkspace?(lesson: LessonV2): Promise<boolean>;
   /** Save unsaved personal-project edits before the canvas is replaced. */
   flushIfDirty(): Promise<void>;
   readSaved(): { id: string; step: number } | null;
@@ -57,9 +60,11 @@ export function registerProjectFlusher(fn: Flusher | null): void {
 
 export const realDeps: SessionDeps = {
   getLesson,
-  loadWorkspace: loadLessonIntoWorkspace,
+  loadWorkspace: (lesson, isStale) => topicWorkspace.load(lesson, isStale),
+  resetWorkspace: (lesson) => topicWorkspace.reset(lesson),
   flushIfDirty: async () => {
     if (projectFlusher) await projectFlusher();
+    await topicWorkspace.flush();
   },
   readSaved() {
     const p = loadPrefs().lastLesson;
@@ -158,7 +163,7 @@ export function createLessonSession(deps: SessionDeps) {
     try {
       await deps.flushIfDirty();
       if (requestId !== requestCounter) return;
-      const ok = await deps.loadWorkspace(lesson);
+      const ok = await deps.loadWorkspace(lesson, () => requestId !== requestCounter);
       if (requestId !== requestCounter) return; // a newer start owns the canvas now
       if (!ok) throw new Error('The workspace was replaced while the topic was loading.');
       run({ t: 'loaded', requestId });
@@ -185,6 +190,26 @@ export function createLessonSession(deps: SessionDeps) {
     seq++;
     deps.writeSaved({ id: lesson.id, step: index });
     publish();
+  }
+
+  /**
+   * Put the open topic's starter circuit and code back and forget its saved workspace.
+   * Step progress and the reducer state are untouched. Does nothing while a topic is still loading.
+   */
+  async function resetWorkspace(): Promise<boolean> {
+    const lesson = lessonNow();
+    if (!lesson || machine.status !== 'ready' || !deps.resetWorkspace) return false;
+    interrupt();
+    loadError = null;
+    try {
+      const ok = await deps.resetWorkspace(lesson);
+      if (!ok) throw new Error('The workspace was replaced while the topic was resetting.');
+      return true;
+    } catch (e) {
+      loadError = e instanceof Error ? e.message : 'The topic could not be reset.';
+      publish();
+      return false;
+    }
   }
 
   /** Resume the saved lesson and step after a reload. The canvas is not touched. */
@@ -214,6 +239,7 @@ export function createLessonSession(deps: SessionDeps) {
     start,
     goto,
     restore,
+    resetWorkspace,
     getSnapshot: () => snap,
     subscribe(l: () => void) {
       listeners.add(l);

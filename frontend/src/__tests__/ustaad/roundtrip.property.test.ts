@@ -33,6 +33,7 @@ const arbPrefs: fc.Arbitrary<Prefs> = fc.record({
   }),
   wiringDifficulty: fc.constantFrom('guided', 'practice', 'challenge') as fc.Arbitrary<Prefs['wiringDifficulty']>,
   workspaceMode: fc.constantFrom('beginner', 'advanced') as fc.Arbitrary<Prefs['workspaceMode']>,
+  projectWorkspaceMode: fc.constantFrom('beginner', 'advanced') as fc.Arbitrary<Prefs['projectWorkspaceMode']>,
   panelSizes: fc.dictionary(key, fc.integer({ min: 0, max: 2000 }), { maxKeys: 4 }),
   lastLesson: fc.option(fc.record({ id: fc.stringMatching(/^l[0-9]{1,2}$/), step: fc.nat({ max: 30 }) }), { nil: null }),
   lastProjectId: fc.option(fc.uuid(), { nil: null }),

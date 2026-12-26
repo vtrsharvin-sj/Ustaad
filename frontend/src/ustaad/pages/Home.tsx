@@ -1,11 +1,10 @@
-﻿import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { getLesson } from '../lessons';
 import { useUstaadT } from '../i18n/useUstaadT';
-import { startLesson } from '../services/lessonSession';
 
 /**
  * Temporary Ustaad home. The Dashboard (Phase 2) replaces it. It only offers actions that
- * work today: open the editor, or start lesson 1 in it. Renders inside the AppShell.
+ * work today: open the editor, or start topic 1 in the lesson workspace. Renders inside the AppShell.
  */
 export function Home() {
   const navigate = useNavigate();
@@ -13,8 +12,7 @@ export function Home() {
   const lesson = getLesson('l1');
   const start = () => {
     if (!lesson) return;
-    navigate('/editor');
-    void startLesson(lesson);
+    navigate(`/learn/${lesson.id}`);
   };
   return (
     <div className="u-page">

@@ -10,7 +10,10 @@ export interface Prefs {
   theme: 'dark' | 'light';
   narration: { auto: boolean; speed: number };
   wiringDifficulty: WiringDifficulty;
+  /** Mode for topics (lessons). */
   workspaceMode: 'beginner' | 'advanced';
+  /** Mode for personal projects (defaults to Advanced until the learner chooses). */
+  projectWorkspaceMode: 'beginner' | 'advanced';
   panelSizes: Record<string, number>;
   lastLesson: { id: string; step: number } | null;
   lastProjectId: string | null;
@@ -22,6 +25,7 @@ export const DEFAULT_PREFS: Prefs = {
   narration: { auto: false, speed: 1 },
   wiringDifficulty: 'guided',
   workspaceMode: 'beginner',
+  projectWorkspaceMode: 'advanced',
   panelSizes: {},
   lastLesson: null,
   lastProjectId: null,
@@ -55,6 +59,7 @@ export function sanitizePrefs(raw: unknown): Prefs {
     narration: { auto: typeof n.auto === 'boolean' ? n.auto : d.narration.auto, speed },
     wiringDifficulty: oneOf(raw.wiringDifficulty, ['guided', 'practice', 'challenge'] as const, d.wiringDifficulty),
     workspaceMode: oneOf(raw.workspaceMode, ['beginner', 'advanced'] as const, d.workspaceMode),
+    projectWorkspaceMode: oneOf(raw.projectWorkspaceMode, ['beginner', 'advanced'] as const, d.projectWorkspaceMode),
     panelSizes,
     lastLesson,
     lastProjectId: typeof raw.lastProjectId === 'string' && raw.lastProjectId ? raw.lastProjectId : null,

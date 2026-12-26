@@ -24,8 +24,12 @@ import { ErrorBoundary } from '../../ustaad/components/ErrorBoundary';
 import { InterimLessonPickerHost } from '../../ustaad/components/InterimLessonPicker';
 import type { LessonV2 as UstaadLesson, StepV2 as LessonStep } from '../../ustaad/core/types';
 import { localizeLesson } from '../../ustaad/lessons/localize';
-import { toLng } from '../../ustaad/i18n/instance';
+import { toLng, setUstaadLanguage, ustaadI18n } from '../../ustaad/i18n/instance';
+import { loadPrefs } from '../../ustaad/services/storage/prefs';
 import { EnglishMarker } from '../../ustaad/components/EnglishMarker';
+import { classifyTopic } from '../../ustaad/core/layout';
+import { Illustration } from '../../ustaad/design/illustrations';
+import { announceTutorMessage } from '../../ustaad/services/tutorEvents';
 import { completeLesson } from './progress';
 import { useProgressSnapshot } from '../../ustaad/hooks/useProgress';
 import { xp as totalXp } from '../../ustaad/core/progression';
@@ -154,8 +158,8 @@ const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 
 // ── The panel ─────────────────────────────────────────────────────────────────
 
-const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('ustaad-lang') as Lang) || 'en-IN');
+export const UstaadAIPanel: React.FC<{ onClose?: () => void; fill?: boolean }> = ({ onClose, fill }) => {
+  const [lang, setLang] = useState<Lang>(() => (loadPrefs().lang as Lang) || 'en-IN');
   const [autoVoice, setAutoVoice] = useState(() => localStorage.getItem('ustaad-voice') !== 'off');
   // The active lesson and step live in the shared session, not in this component: a panel that
   // mounts late or after a reload still finds them, and a stale lesson load can never show.
@@ -182,9 +186,24 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const audSrcRef = useRef<AudioBufferSourceNode | null>(null);
   const circuit = useCircuitCtx();
 
+  // A new step starts at the top of the card (so a theory step's illustration is seen); replies scroll down.
   useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [shown]);
+  useEffect(() => {
+    if (msgs.length === 0 && quiz.status === 'idle') return;
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
-  }, [msgs, shown, quiz.status]);
+  }, [msgs, quiz.status]);
+
+  // A tutor reply or quiz verdict tells the mobile tab bar to show its new-message dot.
+  const announcedRef = useRef(0);
+  useEffect(() => {
+    const last = msgs[msgs.length - 1];
+    if (msgs.length > announcedRef.current && last && (last.role === 'ai' || last.role === 'good' || last.role === 'bad')) {
+      announceTutorMessage();
+    }
+    announcedRef.current = msgs.length;
+  }, [msgs]);
 
 
   // ── Audio ───────────────────────────────────────────────────────────────────
@@ -263,10 +282,23 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const changeLang = (l: Lang) => {
     setLang(l);
     localStorage.setItem('ustaad-lang', l);
+    void setUstaadLanguage(l);
     stopAudio();
     if (lesson) void showStep(lesson, step, l, false, session.getSignal());
   };
 
+  // The app language (top bar, settings) drives the tutor language.
+  const changeLangRef = useRef(changeLang);
+  useEffect(() => { changeLangRef.current = changeLang; });
+  useEffect(() => {
+    const onLng = (lng: string) => {
+      const next = (Object.keys(LANG_NAMES) as Lang[]).find((l) => toLng(l) === lng);
+      if (next && next !== langRef.current) changeLangRef.current(next);
+    };
+    ustaadI18n.on('languageChanged', onLng);
+    onLng(ustaadI18n.language);
+    return () => ustaadI18n.off('languageChanged', onLng);
+  }, []);
   const toggleVoice = () => {
     const v = !autoVoice;
     setAutoVoice(v);
@@ -392,7 +424,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const canAdvance = cur && (cur.type !== 'quiz' || quiz.status === 'right' || quiz.tries >= 2);
 
   return (
-    <div className="ustaad-panel" style={{ width: PANEL_WIDTH }}>
+    <div className={fill ? 'ustaad-panel ustaad-panel--fill' : 'ustaad-panel'} style={fill ? undefined : { width: PANEL_WIDTH }}>
       <div className="ustaad-header">
         <span className="ustaad-logo">उस्ताद</span>
         <span className="ustaad-points" title="Your points">⭐ {points}</span>
@@ -407,7 +439,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
           title={autoVoice ? 'Voice on: Ustaad reads each step aloud (Bulbul)' : 'Voice off'}>
           {autoVoice ? '🔊' : '🔇'}
         </button>
-        <button className="ustaad-close-btn" onClick={onClose} title="Hide panel">✕</button>
+        {onClose && <button className="ustaad-close-btn" onClick={onClose} title="Hide panel">✕</button>}
       </div>
 
       {lesson && (
@@ -454,6 +486,11 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
         {cur && shown && !isComplete && (
           <div className="ustaad-step-card" style={{ borderLeftColor: STEP_BADGE[cur.type].color }}>
+            {lesson && cur.type === 'explain' && classifyTopic(lesson) === 'theory' && (
+              <div className="ustaad-step-illustration" data-testid="step-illustration">
+                <Illustration id={lesson.illustration} size={fill ? 120 : 96} />
+              </div>
+            )}
             <div className="ustaad-step-head">
               <span className="ustaad-step-badge" style={{ color: STEP_BADGE[cur.type].color, background: `${STEP_BADGE[cur.type].color}18` }}>
                 {STEP_BADGE[cur.type].label}
@@ -573,6 +610,8 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 // ── Mount: dock on the right of the editor page only ──────────────────────────
 
 function onEditorPage(): boolean {
+  // Workspace routes host the tutor inside WorkspaceLayout; the fixed dock is for /editor only.
+  if (document.querySelector('[data-ustaad-workspace-layout]')) return false;
   return !!document.querySelector('[data-velxio-slot="agent-chat"]');
 }
 

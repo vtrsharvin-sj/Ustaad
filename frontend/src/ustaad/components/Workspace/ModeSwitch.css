@@ -1,0 +1,7 @@
+﻿.u-mode { display: inline-flex; align-items: center; flex: 0 0 auto; }
+.u-mode__wrap { display: inline-flex; }
+.u-mode .uc-seg__opt { min-height: 32px; font-size: 13px; white-space: nowrap; }
+.u-mode__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 767px) {
+  .u-mode .uc-seg__opt { padding-inline: 8px; }
+}
