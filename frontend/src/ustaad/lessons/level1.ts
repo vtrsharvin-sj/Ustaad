@@ -1,0 +1,160 @@
+// Level 1: First Circuit (Arduino Uno). Lessons data (schema v2).
+import type { LessonV2 } from '../core/types';
+import { toV2, type LessonV1 } from './schema';
+import { LESSON_META } from './meta';
+import { UNO, R220, LED } from './parts';
+
+const RAW: LessonV1[] = [
+// ═══ LEVEL 1: First Circuit (Arduino Uno) ════════════════════════════════
+{id:'l1',num:1,level:1,board:'arduino-uno',
+ title:'What is an LED?',tagline:'Learn what an LED is, its polarity, and why a resistor is essential.',
+ steps:[
+  {type:'explain',heading:'What is an LED?',
+   content:'An LED (Light Emitting Diode) emits light when electricity flows through it.\n\nIt has two legs:\n• ANODE (A) — longer leg, positive (+). Current enters here.\n• CATHODE (C) — shorter leg, negative (−). Current exits here.\n\nCurrent must flow from A to C. If reversed, the LED will NOT light up.\n\nIn Velxio, the LED part shows pins labelled A and C.'},
+  {type:'explain',heading:'Why a 220Ω resistor?',
+   content:'Without a resistor, the LED gets too much current and burns out in milliseconds!\n\nOhm\'s Law: V = I × R\nFor a 5V circuit with 2V LED drop:\nResistor voltage = 5V − 2V = 3V\nFor safe 14mA current: R = 3V ÷ 0.014A ≈ 220Ω\n\nA 220Ω resistor limits current to a safe level. The resistor can go on either side of the LED — before the anode OR after the cathode.'},
+  {type:'wire',heading:'Look at the canvas',
+   content:'Look at the Velxio canvas on the left. You can see three parts:\n• Arduino Uno — the microcontroller brain\n• 220Ω Resistor — protects the LED\n• Red LED — will light up when correctly wired\n\nTry clicking on the LED in the canvas to inspect its pins A and C.\n\nIn the next lesson you will wire them all together.'},
+  {type:'quiz',heading:'Which leg is the anode?',
+   content:'Question: An LED has two legs. The longer leg is the _____ and it should connect toward _____.\n\nA) cathode, GND\nB) anode, power\nC) anode, GND\n\nType your answer (A, B, or C).',
+   keywords:['b','anode','power','positive','longer']},
+ ],
+ code:'// Lesson 1 — Explore the LED\n// No code yet — focus on the hardware\nvoid setup() {}\nvoid loop() {}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l2',num:2,level:1,board:'arduino-uno',
+ title:'Wire LED to 5V',tagline:'Connect 5V → resistor → LED → GND and watch it light up.',
+ steps:[
+  {type:'explain',heading:'The circuit path',
+   content:'For the LED to light from 5V power (no code needed):\n\n5V → 220Ω Resistor → LED Anode (A) → LED Cathode (C) → GND\n\nIn Velxio, to draw a wire:\n1. Click a source pin\n2. Click a destination pin\n3. The wire appears!\n\nTo delete a wire: click on it.'},
+  {type:'wire',heading:'Wire the circuit',
+   content:'Draw these 3 wires:\n1. Arduino 5V pin → Resistor pin 1 (r1:1)\n2. Resistor pin 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND pin\n\nThen press the ▶ Run button in the toolbar. The LED should light up continuously!'},
+  {type:'run',heading:'Press Run',
+   content:'Press ▶ Run in the Velxio toolbar (top of the editor).\n\nIf the LED lights up — perfect! 🎉\n\nIf not, check:\n• Did you wire A (not C) toward the resistor?\n• Are all 3 wires connected?\n• Is the resistor between 5V and the LED anode?\n\nClick a wire to delete it and try again.'},
+  {type:'quiz',heading:'What happens without a resistor?',
+   content:'Question: What would happen if you connected the LED directly between 5V and GND without a resistor?\n\nType your answer below.',
+   keywords:['burn','destroy','too much','damage','overcurrent','broken','blow']},
+ ],
+ code:'// No code — LED lights from 5V power alone\nvoid setup() {}\nvoid loop() {}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l3',num:3,level:1,board:'arduino-uno',
+ title:'Arduino: setup() and loop()',tagline:'Every sketch needs these two functions. Learn what each one does.',
+ steps:[
+  {type:'explain',heading:'What is Arduino?',
+   content:'Arduino is a small computer on a circuit board. You write programs in C++ and upload them to control pins.\n\nThe Arduino Uno has:\n• 14 digital pins (0–13) — HIGH = 5V, LOW = 0V\n• 6 analog pins (A0–A5) — read voltages 0–5V\n• A built-in LED on pin 13\n• USB connection for programming'},
+  {type:'explain',heading:'setup() and loop()',
+   content:'Every Arduino sketch has EXACTLY two functions:\n\nvoid setup() {\n  // Runs ONCE when power turns on\n  // Configure pins here\n}\n\nvoid loop() {\n  // Runs FOREVER, over and over\n  // Main program logic here\n}\n\nsetup() finishes first, then loop() starts and never stops.'},
+  {type:'code',heading:'Open the Serial Monitor',
+   content:'Look at the code in the editor. It prints "hello" every 500ms using Serial.\n\nPress ▶ Run, then scroll down to find the Serial Monitor panel.\n\nYou should see "hello" printing every half second.\n\nSerial is essential for debugging — when something goes wrong, print values to understand what your code is doing.'},
+  {type:'quiz',heading:'What is the difference?',
+   content:'Question: What is the difference between setup() and loop()?\n\nType your answer below.',
+   keywords:['once','forever','one time','repeatedly','always','runs once','runs forever']},
+ ],
+ code:'void setup() {\n  Serial.begin(9600);       // start serial communication\n  Serial.println("setup done");\n}\nvoid loop() {\n  Serial.println("hello");   // prints every loop\n  delay(500);\n}',
+ components:[UNO],wires:[]},
+
+{id:'l4',num:4,level:1,board:'arduino-uno',
+ title:'Blink an LED',tagline:'Write your first sketch: blink an LED using digitalWrite and delay.',
+ steps:[
+  {type:'explain',heading:'Three new functions',
+   content:'To blink an LED from code:\n\npinMode(pin, OUTPUT)\n  Tells Arduino pin 13 will SEND signals\n\ndigitalWrite(pin, HIGH)\n  Sets pin 13 to 5V — LED turns ON\n\ndigitalWrite(pin, LOW)\n  Sets pin 13 to 0V — LED turns OFF\n\ndelay(milliseconds)\n  Pauses the program\n  1000ms = 1 second, 500ms = half second'},
+  {type:'wire',heading:'Wire pin 13 to the LED',
+   content:'Wire the circuit:\n1. Arduino pin 13 → Resistor pin 1 (r1:1)\n2. Resistor pin 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nPin 13 is on the right side of the Arduino board, near the top.'},
+  {type:'code',heading:'Read the blink code',
+   content:'Look at the code. It blinks every 500ms (half second).\n\nPress ▶ Run. The LED blinks!\n\nNow change BOTH delay(500) values to delay(250).\nPress Run again.\n\nNotice: the LED blinks TWICE as fast.\n250ms on + 250ms off = 500ms total cycle.'},
+  {type:'run',heading:'Experiment with timing',
+   content:'Try these values and press Run each time:\n• delay(100) — fast flicker\n• delay(2000) — slow pulse (2 seconds)\n• delay(50) — very fast flicker\n\nThe number is milliseconds.\n1000ms = 1 second.'},
+  {type:'quiz',heading:'What does delay() do?',
+   content:'Question: What does delay(1000) do in an Arduino sketch?\n\nType your answer.',
+   keywords:['pause','wait','stop','1 second','1000','millisecond']},
+ ],
+ code:'// Blink LED on pin 13\n// Task: change both 500 values to 250\nconst int LED_PIN = 13;\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);  // LED on\n  delay(500);                   // ← change this\n  digitalWrite(LED_PIN, LOW);   // LED off\n  delay(500);                   // ← and this\n}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l5',num:5,level:1,board:'arduino-uno',
+ title:'Variables and Data Types',tagline:'Store values with names. Learn int, float, bool, and String.',
+ steps:[
+  {type:'explain',heading:'What is a variable?',
+   content:'A variable is a named storage location for a value.\n\nint count = 0;      // whole number\nfloat pi = 3.14;    // decimal number\nbool isOn = false;  // true or false\nString name = "LED"; // text\n\nChange a value:\ncount = count + 1;  // or count++\n\nUse it:\ndigitalWrite(LED_PIN, isOn ? HIGH : LOW);'},
+  {type:'code',heading:'Watch the counter',
+   content:'The code counts loop iterations. When count > 5:\n• LED blinks FAST (100ms)\n\nWhen count is ≤ 5:\n• LED blinks SLOW (500ms)\n\nAfter 10 loops it resets to 0.\n\nPress ▶ Run. Watch the LED change speed.'},
+  {type:'quiz',heading:'What type for a decimal?',
+   content:'Question: Which data type would you use to store the value 3.14?\n\nA) int\nB) bool\nC) float\n\nType your answer.',keywords:['float','c']},
+ ],
+ code:'int count = 0;\nconst int LED = 13;\nvoid setup() { pinMode(LED, OUTPUT); Serial.begin(9600); }\nvoid loop() {\n  count++;\n  Serial.print("count: "); Serial.println(count);\n  if (count > 5) {\n    // fast blink\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  } else {\n    // slow blink\n    digitalWrite(LED, HIGH); delay(500);\n    digitalWrite(LED, LOW);  delay(500);\n  }\n  if (count >= 10) count = 0; // reset\n}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l6',num:6,level:1,board:'arduino-uno',
+ title:'for Loops',tagline:'Repeat code a fixed number of times.',
+ steps:[
+  {type:'explain',heading:'for loop syntax',
+   content:'for (int i = 0; i < 5; i++) {\n  // runs 5 times\n  // i goes: 0, 1, 2, 3, 4\n}\n\nThree parts separated by semicolons:\n1. int i = 0 — start value\n2. i < 5 — keep running while this is true\n3. i++ — increment i each time\n\nfor loops are perfect when you know how many times to repeat.'},
+  {type:'code',heading:'Flash 5 times fast',
+   content:'The code flashes the LED 5 times quickly, then pauses 1 second.\n\nPress Run. Watch the burst pattern.\n\nTry:\n• Change 5 to 3 — fewer flashes\n• Change delay(100) to delay(50) — faster\n• Change delay(1000) to delay(2000) — longer pause'},
+  {type:'quiz',heading:'How many iterations?',
+   content:'Question: If a for loop starts at i=0 and runs while i < 8, how many times does the loop body run?\n\nType your answer.',keywords:['8','eight']},
+ ],
+ code:'const int LED = 13;\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i < 5; i++) {\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  }\n  delay(1000); // pause after each burst\n}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l7',num:7,level:1,board:'arduino-uno',
+ title:'Functions',tagline:'Write reusable functions to avoid repeating code.',
+ steps:[
+  {type:'explain',heading:'What is a function?',
+   content:'A function is a named block of reusable code:\n\nvoid flash(int times, int ms) {\n  for (int i = 0; i < times; i++) {\n    digitalWrite(13, HIGH); delay(ms);\n    digitalWrite(13, LOW);  delay(ms);\n  }\n}\n\nCall it anywhere:\nflash(3, 100);  // 3 fast flashes\nflash(1, 500);  // 1 slow flash\n\nDRY principle: Don\'t Repeat Yourself.'},
+  {type:'code',heading:'Call flash() with different arguments',
+   content:'The code calls flash() with different arguments:\n• flash(2, 150) — 2 flashes at 150ms\n• flash(5, 80)  — 5 fast flashes\n• flash(1, 800) — 1 long flash\n\nPress Run. Watch the different patterns.\n\nTry adding flash(10, 50); — 10 very fast flashes.'},
+  {type:'quiz',heading:'Why use functions?',
+   content:'Question: What is the main advantage of putting code inside a function?\n\nType your answer.',keywords:['reuse','repeat','dry','once','cleaner','readable']},
+ ],
+ code:'const int LED = 13;\nvoid flash(int times, int ms) {\n  for (int i = 0; i < times; i++) {\n    digitalWrite(LED, HIGH); delay(ms);\n    digitalWrite(LED, LOW);  delay(ms);\n  }\n}\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  flash(2, 150);\n  delay(300);\n  flash(5, 80);\n  delay(300);\n  flash(1, 800);\n  delay(500);\n}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l8',num:8,level:1,board:'arduino-uno',
+ title:'analogWrite — Fade LED',tagline:'Use PWM to smoothly fade an LED from dim to bright.',
+ steps:[
+  {type:'explain',heading:'PWM and analogWrite',
+   content:'analogWrite() generates a PWM (Pulse Width Modulation) signal.\nIt switches the pin very fast to simulate different voltages.\n\nanalogWrite(pin, value)\n• value 0 = fully OFF\n• value 128 = 50% brightness\n• value 255 = fully ON\n\nPWM pins on Uno: 3, 5, 6, 9, 10, 11\n(marked with ~ symbol)'},
+  {type:'wire',heading:'Move LED to pin 9',
+   content:'Wire pin 9 (not 13) to the LED:\n1. Arduino pin 9 → Resistor (r1:1)\n2. Resistor (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nPin 9 is a PWM pin on the Uno.'},
+  {type:'code',heading:'Watch the smooth fade',
+   content:'Press ▶ Run.\n\nThe LED fades from OFF → full brightness → OFF in a smooth loop.\n\nThe for loops go 0→255 and 255→0, calling analogWrite each step.\n\nTry changing delay(8) to delay(2) for a faster fade.'},
+  {type:'quiz',heading:'Maximum analogWrite value?',
+   content:'Question: What is the maximum value you can pass to analogWrite()?\n\nType your answer.',keywords:['255']},
+ ],
+ code:'const int LED = 9; // must be a PWM pin!\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i <= 255; i++) { analogWrite(LED, i); delay(8); }\n  for (int i = 255; i >= 0; i--) { analogWrite(LED, i); delay(8); }\n}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l9',num:9,level:1,board:'arduino-uno',
+ title:'Serial Monitor',tagline:'Print messages from Arduino to your computer.',
+ steps:[
+  {type:'explain',heading:'Serial communication',
+   content:'The Arduino can send text to your computer through the USB cable.\n\nIn setup():\nSerial.begin(9600);  // start at 9600 baud\n\nIn loop():\nSerial.println(value);  // print + new line\nSerial.print(value);    // print without new line\n\nOpen the Serial Monitor panel in Velxio (bottom of screen) to see output.'},
+  {type:'code',heading:'Print LED state',
+   content:'The code blinks the LED and prints "LED ON" / "LED OFF" with the timestamp.\n\nPress ▶ Run, then open the Serial Monitor (look for it at the bottom).\n\nYou should see messages like:\n  LED ON  - 500ms\n  LED OFF - 1000ms\n\nSerial is your best debugging tool!'},
+  {type:'quiz',heading:'What baud rate?',
+   content:'Question: What baud rate number is used in Serial.begin() in this sketch?\n\nType your answer.',keywords:['9600']},
+ ],
+ code:'const int LED = 13;\nint elapsed = 0;\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n  Serial.println("Ustaad Blink started");\n}\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  Serial.print("LED ON  - "); Serial.print(elapsed); Serial.println("ms");\n  delay(500); elapsed += 500;\n  digitalWrite(LED, LOW);\n  Serial.print("LED OFF - "); Serial.print(elapsed); Serial.println("ms");\n  delay(500); elapsed += 500;\n}',
+ components:[UNO,R220,LED],wires:[]},
+
+{id:'l10',num:10,level:1,board:'arduino-uno',
+ title:'Level 1 Review',tagline:'Build the LED blink circuit from memory. No hints.',
+ steps:[
+  {type:'explain',heading:'Test yourself',
+   content:'You have finished Level 1!\n\nIn this review lesson, build everything from memory:\n• Arduino Uno + 220Ω resistor + Red LED\n• Wire: pin 13 → resistor → LED A → LED C → GND\n• Sketch: blink at 250ms (twice per second)\n\nNo peeking at previous lessons. You can do this!'},
+  {type:'wire',heading:'Wire it from memory',
+   content:'Start from the empty canvas. Wire the full circuit:\n1. pin 13 → r1:1\n2. r1:2 → led1:A\n3. led1:C → GND\n\nThen write the full sketch in the editor below.'},
+  {type:'code',heading:'Write the sketch from scratch',
+   content:'Write the blink sketch yourself — do NOT copy:\n1. In setup(): set pin 13 as OUTPUT\n2. In loop(): HIGH, delay(250), LOW, delay(250)\n\nPress Run. The LED should blink 2× per second.'},
+  {type:'quiz',heading:'Explain it in your own words',
+   content:'Question: In 2–3 sentences, explain why the LED needs a resistor.\n\nType your answer.',
+   keywords:['current','limit','burn','protect','ohm','resistor','too much']},
+ ],
+ code:'// Write the sketch from memory!\nvoid setup() {\n  // configure pin 13\n}\nvoid loop() {\n  // blink!\n}',
+ components:[UNO,R220,LED],wires:[]},
+
+];
+
+export const level1: LessonV2[] = RAW.map((l) => toV2(l, LESSON_META[l.id]));

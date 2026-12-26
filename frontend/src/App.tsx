@@ -1,20 +1,37 @@
-import { useEffect, type ReactElement } from 'react';
+import { lazy, Suspense, useEffect, type ReactElement } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { EditorPage } from './pages/EditorPage';
-import { ExamplesPage } from './pages/ExamplesPage';
+import { Dashboard, LearningPath, About, NotFound, LessonRedirect } from './ustaad/pages';
+import { AppShell } from './ustaad/components/AppShell/AppShell';
+import { isShellPath } from './ustaad/routes';
+import { OnboardingGate } from './ustaad/components/OnboardingGate';
+import { Onboarding } from './ustaad/pages/lazyOnboarding';
 // Login, Register, ForgotPassword, ResetPassword, Admin, UserProfile,
 // Project, ProjectById — moved to the pro overlay in Phase 3 of the
 // OSS split. They register themselves via registerProRoutes() inside
 // mountPro() and appear under /login, /admin, /:username etc. only when
 // the overlay is loaded.
-import { ExampleDetailPage } from './pages/ExampleDetailPage';
-import { ExampleEditorPage } from './pages/ExampleEditorPage';
-import { ImageToCodePage } from './pages/ImageToCodePage';
+// Heavy pages are lazy so the Ustaad home does not load the editor, Monaco or the simulator.
+const EditorPage = lazy(() => import('./pages/EditorPage').then((m) => ({ default: m.EditorPage })));
+const ExamplesPage = lazy(() => import('./pages/ExamplesPage').then((m) => ({ default: m.ExamplesPage })));
+const ExampleDetailPage = lazy(() =>
+  import('./pages/ExampleDetailPage').then((m) => ({ default: m.ExampleDetailPage })),
+);
+const ExampleEditorPage = lazy(() =>
+  import('./pages/ExampleEditorPage').then((m) => ({ default: m.ExampleEditorPage })),
+);
+const ImageToCodePage = lazy(() =>
+  import('./pages/ImageToCodePage').then((m) => ({ default: m.ImageToCodePage })),
+);
+// Dev-only component gallery. The ternary lets the bundler drop the dynamic import in production.
+const ComponentGallery = import.meta.env.DEV
+  ? lazy(() => import('./ustaad/pages/dev/ComponentGallery').then((m) => ({ default: m.ComponentGallery })))
+  : null;
 import { LocaleSync } from './i18n/LocaleSync';
 import { NON_DEFAULT_LOCALES } from './i18n/config';
 import { useProRoutes, useProRoutesSettled } from './lib/proRoutes';
 import { triggerSessionCheck } from './lib/proSession';
 import { MessageDialogHost } from './components/ui/MessageDialogHost';
+import { UstaadMount } from './components/ustaad/UstaadPanel';
 import './App.css';
 
 /**
@@ -40,14 +57,23 @@ function RootRoute(): ReactElement | null {
   const proHome = proRoutes.find((r) => r.index);
   if (proHome) return proHome.element;
   if (import.meta.env.VITE_PRO_BUILD && !settled) return null;
-  return <Navigate to="/editor" replace />;
+  return <Dashboard />;
 }
 
-const ROOT_ELEMENT: ReactElement = <RootRoute />;
+// First run: '/' redirects to /onboarding until the learner has finished or skipped it.
+const ROOT_ELEMENT: ReactElement = (
+  <OnboardingGate>
+    <RootRoute />
+  </OnboardingGate>
+);
 
 const ROUTES: { path: string; element: ReactElement; index?: boolean }[] = [
   { path: '/', element: ROOT_ELEMENT, index: true },
   { path: 'editor', element: <EditorPage /> },
+  { path: 'about', element: <About /> },
+  { path: 'onboarding', element: <Onboarding /> },
+  { path: 'learn', element: <LearningPath /> },
+  { path: 'learn/:lessonId', element: <LessonRedirect /> },
   { path: 'examples', element: <ExamplesPage /> },
   // /examples/<id> = SEO landing (preview, badges, "Open in Simulator" CTA).
   // /example/<id>  = live editor with the example pre-loaded; the URL
@@ -77,6 +103,17 @@ function EnPrefixRedirect() {
   return <Navigate to={(stripped || '/') + search + hash} replace />;
 }
 
+/** Shown while a lazy page loads. Uses the Ustaad background so there is no white flash. */
+function RouteFallback(): ReactElement {
+  return (
+    <div
+      role="status"
+      aria-label="Loading"
+      style={{ minHeight: '100vh', background: 'var(--u-bg, #0B1020)' }}
+    />
+  );
+}
+
 function App() {
   // Pro overlay registers extra routes (login, register, admin, profile,
   // project-by-slug, …) via registerProRoutes() inside mountPro(). The
@@ -86,7 +123,17 @@ function App() {
   const proRoutes = useProRoutes();
   // Index entries from the overlay are rendered by RootRoute (the OSS '/'
   // slot); mapping them here too would mount a second conflicting Route.
-  const allRoutes = [...ROUTES, ...proRoutes.filter((r) => !r.index)];
+  // A pro route with the same path replaces the OSS one (e.g. the marketing /about).
+  const proExtra = proRoutes.filter((r) => !r.index);
+  const proPaths = new Set(proExtra.map((r) => r.path));
+  const allRoutes = [...ROUTES.filter((r) => r.index || !proPaths.has(r.path)), ...proExtra];
+  // Ustaad pages (see ustaad/routes.ts) render inside the AppShell layout route. When the pro
+  // overlay claims '/', that page is the overlay's own and stays outside the shell.
+  const proHome = proRoutes.some((r) => r.index);
+  const isShellRoute = (r: (typeof allRoutes)[number]) =>
+    !proExtra.includes(r) && (r.index ? !proHome : isShellPath(r.path));
+  const shellRoutes = allRoutes.filter(isShellRoute);
+  const plainRoutes = allRoutes.filter((r) => !isShellRoute(r));
 
   useEffect(() => {
     // Pro overlay's mountPro() registers a session-check callback that
@@ -102,9 +149,21 @@ function App() {
   return (
     <Router>
       <LocaleSync>
+        <Suspense fallback={<RouteFallback />}>
         <Routes>
-          {/* Default locale (English) — no URL prefix. */}
-          {allRoutes.map((r) =>
+          {/* Default locale (English), no URL prefix. Ustaad pages nest under the AppShell layout route (sidebar, top bar, banners).
+              Velxio routes below render exactly as before. */}
+          <Route element={<AppShell />}>
+            {shellRoutes.map((r) =>
+              r.index ? (
+                <Route key="root" path="/" element={r.element} />
+              ) : (
+                <Route key={r.path} path={`/${r.path}`} element={r.element} />
+              )
+            )}
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          {plainRoutes.map((r) =>
             r.index ? (
               <Route key="root" path="/" element={r.element} />
             ) : (
@@ -120,7 +179,16 @@ function App() {
           */}
           {NON_DEFAULT_LOCALES.map((locale) => (
             <Route key={`locale-${locale}`} path={`/${locale}`}>
-              {allRoutes.map((r) =>
+              <Route element={<AppShell />}>
+                {shellRoutes.map((r) =>
+                  r.index ? (
+                    <Route key={`${locale}-root`} index element={r.element} />
+                  ) : (
+                    <Route key={`${locale}-${r.path}`} path={r.path} element={r.element} />
+                  )
+                )}
+              </Route>
+              {plainRoutes.map((r) =>
                 r.index ? (
                   <Route key={`${locale}-root`} index element={r.element} />
                 ) : (
@@ -137,11 +205,16 @@ function App() {
           {/* `/en/...` is the default locale spelled out — redirect to the
               canonical prefix-free path instead of rendering a blank page. */}
           <Route path="/en/*" element={<EnPrefixRedirect />} />
+          {ComponentGallery && <Route path="/ustaad-dev/components" element={<ComponentGallery />} />}
         </Routes>
+        </Suspense>
       </LocaleSync>
       {/* Global alert() replacement — opened from anywhere (React or plain
           .ts) via showMessageDialog() in store/useMessageDialogStore. */}
       <MessageDialogHost />
+      {/* Ustaad tutor: part of the main tree (no second React root), so it
+          shares context and its own error boundary contains failures. */}
+      <UstaadMount />
     </Router>
   );
 }

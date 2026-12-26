@@ -1,0 +1,70 @@
+import { ChevronDown, CircuitBoard, Info, Settings } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useUstaadT } from '../../i18n/useUstaadT';
+import { NAV_ITEMS, SIMULATOR_ITEM } from './navConfig';
+import { PopoverMenu, type MenuItem } from './PopoverMenu';
+import { useTeacherMenuItems } from './TeacherBadge';
+
+/** Up to two initials from a display name. No photos or placeholder avatars. */
+export function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  const first = Array.from(parts[0])[0] ?? '';
+  const last = parts.length > 1 ? (Array.from(parts[parts.length - 1])[0] ?? '') : '';
+  return (first + last).toLocaleUpperCase();
+}
+
+export interface ProfileMenuProps {
+  /** Display name from the progress profile. "Learner" is used when absent. */
+  displayName?: string;
+}
+
+/** Profile menu. Items are limited to destinations that exist today. */
+export function ProfileMenu({ displayName }: ProfileMenuProps) {
+  const { t } = useUstaadT();
+  const navigate = useNavigate();
+  const name = displayName?.trim() || t('profile.learner');
+  const avail = (id: string) => NAV_ITEMS.find((i) => i.id === id && i.available);
+
+  const items: MenuItem[] = [];
+  if (avail('settings')) {
+    items.push({ id: 'settings', label: t('nav.settings'), icon: <Settings size={16} />, onSelect: () => navigate('/settings') });
+  }
+  if (avail('about')) {
+    items.push({ id: 'about', label: t('nav.about'), icon: <Info size={16} />, onSelect: () => navigate('/about') });
+  }
+  items.push({
+    id: 'simulator',
+    label: t(SIMULATOR_ITEM.labelKey),
+    icon: <CircuitBoard size={16} />,
+    onSelect: () => navigate(SIMULATOR_ITEM.path),
+  });
+
+  // Developer section: empty (and compiled out) in production builds.
+  const dev = useTeacherMenuItems();
+  items.push(...dev.items);
+
+  return (
+    <PopoverMenu
+      label={`${t('profile.menu')}: ${name}`}
+      triggerClassName="u-profile"
+      items={items}
+      header={
+        <div className="u-profile__head">
+          <span className="u-avatar u-avatar--lg" aria-hidden="true">{initialsOf(name)}</span>
+          <div className="u-profile__meta">
+            <div className="u-profile__name">{name}</div>
+            <div className="u-profile__note">{t('profile.storedOnDevice')}</div>
+          </div>
+        </div>
+      }
+      trigger={
+        <>
+          <span className="u-avatar" aria-hidden="true">{initialsOf(name)}</span>
+          <span className="u-profile__label">{name}</span>
+          <ChevronDown size={14} className="u-profile__chev" aria-hidden="true" />
+        </>
+      }
+    />
+  );
+}

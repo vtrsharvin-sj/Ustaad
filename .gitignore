@@ -16,3 +16,10 @@ e2e_out/
 /run_velxio.py
 CLAUDE.md
 frontend/esp32 plan.md
+
+# generated review artifacts
+.baseline/
+frontend/test-results/
+frontend/e2e-ustaad/out-*.png
+frontend/e2e-ustaad/review/
+frontend/public/ustaad-dev/*.png

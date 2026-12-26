@@ -1,0 +1,14 @@
+/* Learning Path page (task 5.12). Tokens only. */
+.u-lp { display: flex; flex-direction: column; gap: var(--u-space-5); min-width: 0; }
+.u-lp__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); align-items: end; gap: var(--u-space-5); }
+.u-lp__title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
+.u-lp__lead { margin: var(--u-space-2) 0 0; max-width: 60ch; font-size: 15px; line-height: 24px; color: var(--u-text-muted); }
+.u-lp__overall { display: flex; flex-direction: column; gap: var(--u-space-2); }
+.u-lp__overall-text { font-size: 14px; line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.u-lp__skel-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: var(--u-space-4); }
+@media (max-width: 899px) {
+  .u-lp__head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+}
+@media (max-width: 767px) {
+  .u-lp__title { font-size: 26px; line-height: 34px; }
+}

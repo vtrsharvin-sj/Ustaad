@@ -22,8 +22,6 @@ import { Oscilloscope } from '../components/simulator/Oscilloscope';
 import { tradeHeight } from '../utils/panelSplit';
 import { AppHeader } from '../components/layout/AppHeader';
 import { triggerSaveAction } from '../lib/proSaveAction';
-import { GitHubStarBanner } from '../components/layout/GitHubStarBanner';
-import { NewsAnnouncer } from '../components/layout/NewsAnnouncer';
 import { useSimulatorStore } from '../store/useSimulatorStore';
 import { useEditorStore } from '../store/useEditorStore';
 import { useCompileLogsStore } from '../store/useCompileLogsStore';
@@ -36,7 +34,6 @@ import {
 import { useAutoSaveProject } from '../hooks/useAutoSaveProject';
 import { registerEditorCommand } from '../lib/editorCommands';
 import { takeNewProjectRequest } from '../lib/newProjectRequest';
-import { whenNewsClear } from '../lib/newsGate';
 import { EditorMenuBar } from '../components/editor/EditorMenuBar';
 import type { CompilationLog } from '../utils/compilationLogger';
 import { isTypingTarget } from '../utils/isTypingTarget';
@@ -62,10 +59,6 @@ const EXPLORER_DEFAULT = 124;
 // again when the user closes it and later navigates away from and back to
 // /editor within the same SPA session.
 let starterDialogShownThisLoad = false;
-
-function announceStarBanner(action: 'shown' | 'click' | 'dismiss', round: 1 | 2): void {
-  window.dispatchEvent(new CustomEvent('velxio-star-banner', { detail: { action, round } }));
-}
 
 const resizeHandleStyle: React.CSSProperties = {
   height: 5,
@@ -109,8 +102,6 @@ export const EditorPage: React.FC = () => {
   // handle between them grew or shrank both at once.
   const [serialPanelHeight, setSerialPanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
   const [scopePanelHeight, setScopePanelHeight] = useState(BOTTOM_PANEL_DEFAULT);
-  const [showStarBanner, setShowStarBanner] = useState(false);
-  const [starRound, setStarRound] = useState<1 | 2>(1);
 
   // ── Electrical simulation (one-time mount) ────────────────────────────────
   // `startSimulation()` is the single entry point: it constructs the
@@ -130,13 +121,6 @@ export const EditorPage: React.FC = () => {
 
   const [showNewProjectDialog, setShowNewProjectDialog] = useState(false);
 
-  // Ustaad: the AI panel's "All lessons" button asks for the lesson picker.
-  useEffect(() => {
-    const open = () => setShowNewProjectDialog(true);
-    window.addEventListener('ustaad:open-picker', open);
-    return () => window.removeEventListener('ustaad:open-picker', open);
-  }, []);
-
   // Pristine-visit starter dialog: a bare /editor landing still holds the
   // hardcoded Uno + LED starter (see useSimulatorStore INITIAL_BOARD /
   // builtin components). Clear it and offer the template picker over an
@@ -146,12 +130,6 @@ export const EditorPage: React.FC = () => {
   // (both leave the stores non-pristine), or twice per page load. Declared
   // AFTER the restoreStashedWorkspace effect — mount order is what makes
   // the pristine check see the restored draft.
-  //
-  // Sequenced BEHIND the news announcement: the canvas is cleared right
-  // away, but the dialog itself waits until NewsAnnouncer reports the
-  // announcement flow is done (nothing to show, or its modal was closed).
-  // The 2.5s bound applies only while the news decision is pending, so a
-  // dead feed can't hold the dialog hostage — see lib/newsGate.ts.
   //
   // A page that sent the person here to start something new asked for the
   // window (lib/newProjectRequest.ts): then it opens whatever is on the
@@ -174,98 +152,10 @@ export const EditorPage: React.FC = () => {
     if (!pristine && !requested) return;
     starterDialogShownThisLoad = true;
     if (pristine) clearWorkspaceForStarter();
-    let cancelled = false;
-    // Ustaad: the news announcer is removed, so do not wait for it.
-    void whenNewsClear(0).then(() => {
-      if (!cancelled) setShowNewProjectDialog(true);
-    });
-    return () => {
-      cancelled = true;
-    };
+    // Ustaad: the news announcer is removed, so the dialog opens right away.
+    setShowNewProjectDialog(true);
   }, []);
 
-  // ── GitHub star prompt (show twice at most, after 10 min in the editor) ────
-  // Three localStorage flags drive this:
-  //   velxio_star_prompted     → dismissed the first ask
-  //   velxio_star_prompted_v2  → dismissed the follow-up ask (stop forever)
-  //   velxio_star_clicked      → clicked through to the repo (stop forever)
-  // Anyone who dismissed the first ask WITHOUT clicking through gets one
-  // follow-up (round 2) with a stronger message; clicking the repo link at
-  // any time opts them out permanently.
-  //
-  // The banner waits for 10 minutes of the current editor session: asking
-  // before someone has built anything reads as noise. STAR_RESET_KEY clears
-  // the dismiss flags once for everybody who never clicked through, so the
-  // people who dismissed the old early prompt get asked again at the new time.
-  //
-  // Every transition is also announced as a `velxio-star-banner` window event
-  // ({ action: 'shown' | 'click' | 'dismiss', round }) so a deployment can
-  // count it; the OSS build has no listener.
-  useEffect(() => {
-    const STAR_KEY = 'velxio_star_prompted';
-    const STAR_KEY_V2 = 'velxio_star_prompted_v2';
-    const STAR_CLICKED_KEY = 'velxio_star_clicked';
-    const STAR_RESET_KEY = 'velxio_star_reset_2026_10';
-    const TEN_MIN = 10 * 60 * 1000;
-
-    try {
-      // Never bother people who already starred.
-      if (localStorage.getItem(STAR_CLICKED_KEY)) return;
-
-      if (!localStorage.getItem(STAR_RESET_KEY)) {
-        localStorage.removeItem(STAR_KEY);
-        localStorage.removeItem(STAR_KEY_V2);
-        localStorage.removeItem('velxio_editor_visits');
-        localStorage.removeItem('velxio_editor_first_visit');
-        localStorage.setItem(STAR_RESET_KEY, '1');
-      }
-
-      // Stop for good once the follow-up was dismissed too.
-      if (localStorage.getItem(STAR_KEY_V2)) return;
-    } catch {
-      return; // storage blocked: never nag someone we cannot remember
-    }
-
-    const timer = setTimeout(() => {
-      try {
-        if (localStorage.getItem(STAR_CLICKED_KEY) || localStorage.getItem(STAR_KEY_V2)) return;
-        // Round 2 = they dismissed the first ask (without clicking through).
-        const round = localStorage.getItem(STAR_KEY) ? 2 : 1;
-        setStarRound(round);
-        setShowStarBanner(true);
-        announceStarBanner('shown', round);
-      } catch {
-        /* storage blocked */
-      }
-    }, TEN_MIN);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const handleDismissStarBanner = () => {
-    // First dismiss → mark round 1; second dismiss → mark round 2 (stop forever).
-    try {
-      if (localStorage.getItem('velxio_star_prompted')) {
-        localStorage.setItem('velxio_star_prompted_v2', '1');
-      } else {
-        localStorage.setItem('velxio_star_prompted', '1');
-      }
-    } catch {
-      /* storage blocked */
-    }
-    announceStarBanner('dismiss', starRound);
-    setShowStarBanner(false);
-  };
-
-  const handleStarClick = () => {
-    // They went to the repo — opt them out of any further prompts.
-    try {
-      localStorage.setItem('velxio_star_clicked', '1');
-    } catch {
-      /* storage blocked */
-    }
-    announceStarBanner('click', starRound);
-    setShowStarBanner(false);
-  };
   const [explorerWidth, setExplorerWidth] = useState(EXPLORER_DEFAULT);
   const [isMobile, setIsMobile] = useState(
     () => window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`).matches,

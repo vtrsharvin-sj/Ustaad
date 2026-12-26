@@ -1,0 +1,172 @@
+// Level 3: Buzzer, Sound and Motion. Lessons data (schema v2).
+import type { LessonV2 } from '../core/types';
+import { toV2, type LessonV1 } from './schema';
+import { LESSON_META } from './meta';
+import { UNO, R220, LED, BTN, BUZ } from './parts';
+import { w, part, B } from './extraHelpers';
+
+const RAW: LessonV1[] = [
+// ═══ LEVEL 3: Buzzer & Sound (Arduino Uno) ════════════════════════════════
+{id:'l21',num:21,level:3,board:'arduino-uno',
+ title:'Passive Buzzer + tone()',tagline:'Make sound with a buzzer using frequency.',
+ steps:[
+  {type:'explain',heading:'How a passive buzzer works',
+   content:'A passive buzzer needs an oscillating signal to make sound.\n\ntone(pin, frequency)  — plays a tone\nnoTone(pin)           — stops the tone\n\nFrequency determines pitch:\n• 262 Hz = C4 (middle C)\n• 440 Hz = A4 (standard tuning)\n• 880 Hz = A5 (one octave higher)\n\nHigher frequency = higher pitch.'},
+  {type:'wire',heading:'Wire the buzzer',
+   content:'Wire the buzzer:\n1. Arduino pin 8 → Buzzer positive (+)\n2. Buzzer negative (−) → Arduino GND\n\nOnly 2 wires needed!'},
+  {type:'code',heading:'Hear the tones',
+   content:'Press Run.\n\nYou hear 1kHz for 1 second, then silence for 0.5 seconds.\n\nTry changing 1000 to:\n• 440 — musical note A\n• 262 — note C (middle C)\n• 880 — note A an octave higher'},
+  {type:'quiz',heading:'What is the frequency of A4?',
+   content:'Question: What frequency in Hz is the musical note A4?\n\nType your answer.',keywords:['440']},
+ ],
+ code:'void setup() { pinMode(8, OUTPUT); }\nvoid loop() {\n  tone(8, 1000);   // 1kHz tone\n  delay(1000);\n  noTone(8);       // silence\n  delay(500);\n}',
+ components:[UNO,BUZ],wires:[]},
+
+{id:'l22',num:22,level:3,board:'arduino-uno',
+ title:'Play a Melody',tagline:'Map musical notes to frequencies and play Twinkle Twinkle.',
+ steps:[
+  {type:'explain',heading:'Notes as frequencies',
+   content:'Musical notes are specific frequencies:\n\n#define C4 262\n#define D4 294\n#define E4 330\n#define F4 349\n#define G4 392\n#define A4 440\n#define B4 494\n\nStore melody and durations in arrays:\nint melody[] = {C4, C4, G4, G4};\nint durations[] = {400, 400, 400, 400};'},
+  {type:'code',heading:'Hear Twinkle Twinkle',
+   content:'Press Run.\n\nYou hear the first phrase of Twinkle Twinkle Little Star.\n\nTry: edit the melody[] and durations[] arrays to change the song!'},
+  {type:'quiz',heading:'What is a semitone?',
+   content:'Question: If C4 = 262Hz, approximately what is C#4 (one semitone higher)?\n\nType your answer (round to nearest whole number).',keywords:['277','278']},
+ ],
+ code:'#define C4 262\n#define D4 294\n#define E4 330\n#define F4 349\n#define G4 392\n#define A4 440\n\n// Twinkle Twinkle Little Star (first phrase)\nint melody[]    = {C4,C4,G4,G4,A4,A4,G4};\nint durations[] = {400,400,400,400,400,400,800};\nint notes = 7;\n\nvoid setup() { pinMode(8, OUTPUT); }\nvoid loop() {\n  for (int i=0; i<notes; i++) {\n    tone(8, melody[i]);\n    delay(durations[i]);\n    noTone(8);\n    delay(50); // gap between notes\n  }\n  delay(1000);\n}',
+ components:[UNO,BUZ],wires:[]},
+
+{id:'l23',num:23,level:3,board:'arduino-uno',
+ title:'Button + Buzzer',tagline:'Press the button to play a note. Release to stop.',
+ steps:[
+  {type:'explain',heading:'Combining input and output',
+   content:'Now combine everything you have learned:\n• Button on pin 2 (INPUT_PULLUP)\n• Buzzer on pin 8\n• LED on pin 13\n\nWhen button is pressed:\n  → LED lights\n  → Buzzer plays A4\n\nWhen released:\n  → LED off\n  → Buzzer stops\n\nThis is exactly how a simple doorbell works.'},
+  {type:'wire',heading:'Wire all three',
+   content:'Wire:\n1. Button → pin 2 and GND\n2. Buzzer → pin 8 and GND\n3. LED → 220Ω → pin 13 → GND'},
+  {type:'code',heading:'Hold the button',
+   content:'Press Run. Hold the button in the simulator.\n\nLED on + buzzer playing while held.\nRelease → both stop.'},
+  {type:'quiz',heading:'What note plays?',
+   content:'Question: What musical note corresponds to 440Hz?\n\nType your answer.',keywords:['a4','a','la']},
+ ],
+ code:'void setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(8, OUTPUT);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  if (digitalRead(2) == LOW) { // pressed\n    tone(8, 440);\n    digitalWrite(13, HIGH);\n  } else { // released\n    noTone(8);\n    digitalWrite(13, LOW);\n  }\n}',
+ components:[UNO,BTN,BUZ,R220,LED],wires:[]},
+
+// ═══ LEVEL 3 (continued): Analog, PWM and motion ═══════════════════════════
+{id:'l24',num:24,level:3,board:'arduino-uno',
+ title:'Potentiometer + analogRead()',tagline:'Turn a knob and read a number from 0 to 1023.',
+ steps:[
+  {type:'explain',heading:'What is a potentiometer?',
+   content:'A potentiometer (pot) is a resistor with a knob. It has 3 pins:\n• VCC — connect to 5V\n• GND — connect to ground\n• SIG — the middle "wiper" pin\n\nTurning the knob moves the wiper, so SIG outputs any voltage between 0V and 5V. Volume knobs on old radios are potentiometers.'},
+  {type:'explain',heading:'analogRead()',
+   content:'Digital pins only know HIGH or LOW. Analog pins A0–A5 measure a voltage and turn it into a number:\n\n0V  → 0\n2.5V → about 512\n5V  → 1023\n\nint value = analogRead(A0);\n\nThe Uno uses a 10-bit converter, so there are 2^10 = 1024 possible values.'},
+  {type:'wire',heading:'Trace the wires',
+   content:'The circuit is already wired:\n1. Pot VCC → Arduino 5V\n2. Pot GND → Arduino GND\n3. Pot SIG → Arduino A0\n\nClick each wire to see where it goes.'},
+  {type:'run',heading:'Turn the knob',
+   content:'Press ▶ Run and open the Serial Monitor.\n\nClick the potentiometer and drag the knob. Watch the number change between 0 and 1023.'},
+  {type:'quiz',heading:'Half way',
+   content:'Question: If the knob is exactly in the middle, roughly what does analogRead() return?\n\nType your answer.',keywords:['512','511','510','513','half']},
+ ],
+ code:'void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);   // 0..1023\n  Serial.print("Pot value: ");\n  Serial.println(value);\n  delay(200);\n}',
+ components:[part('wokwi-potentiometer','pot1',320,80)],
+ wires:[w(B,'5V','pot1','VCC','red'),w(B,'GND.1','pot1','GND','black'),w(B,'A0','pot1','SIG','blue')]},
+
+{id:'l25',num:25,level:3,board:'arduino-uno',
+ title:'Fade an LED with PWM',tagline:'analogWrite() makes an LED glow smoothly brighter and dimmer.',
+ steps:[
+  {type:'explain',heading:'What is PWM?',
+   content:'PWM (Pulse Width Modulation) switches a pin ON and OFF very fast — about 490 times per second.\n\nIf the pin is ON half the time, the LED looks half as bright. Your eye averages the flicker.\n\nanalogWrite(pin, value) takes a value from 0 (always off) to 255 (always on).\n\nOnly pins marked with ~ support PWM: 3, 5, 6, 9, 10, 11.'},
+  {type:'wire',heading:'Trace the wires',
+   content:'Pin 9 → 220Ω resistor → LED anode (A)\nLED cathode (C) → GND\n\nWe use pin 9 because it has the ~ PWM mark. Pin 13 has no PWM.'},
+  {type:'code',heading:'Breathe in, breathe out',
+   content:'Press ▶ Run. The LED fades up for about 1.3 seconds, then fades down.\n\nTry: change delay(5) to delay(20) for a slow breathing light.'},
+  {type:'quiz',heading:'PWM range',
+   content:'Question: What value do you pass to analogWrite() for full brightness?\n\nType your answer.',keywords:['255']},
+ ],
+ code:'const int LED = 9;   // must be a ~PWM pin\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  for (int b = 0; b <= 255; b++) {   // fade up\n    analogWrite(LED, b);\n    delay(5);\n  }\n  for (int b = 255; b >= 0; b--) {   // fade down\n    analogWrite(LED, b);\n    delay(5);\n  }\n}',
+ components:[part('wokwi-resistor','r1',320,100,{value:'220'}),part('wokwi-led','led1',430,80,{color:'yellow'})],
+ wires:[w(B,'9','r1','1'),w('r1','2','led1','A'),w('led1','C',B,'GND.1','black')]},
+
+{id:'l26',num:26,level:3,board:'arduino-uno',
+ title:'Knob-controlled Dimmer',tagline:'Use map() to turn a 0–1023 reading into 0–255 brightness.',
+ steps:[
+  {type:'explain',heading:'The map() function',
+   content:'analogRead() gives 0–1023 but analogWrite() wants 0–255. map() converts between ranges:\n\nint b = map(value, 0, 1023, 0, 255);\n\nmap(512, 0, 1023, 0, 255) → 127\n\nThis is how a light dimmer works: input knob → number → output brightness.'},
+  {type:'wire',heading:'Trace the wires',
+   content:'Pot: VCC → 5V, GND → GND, SIG → A0\nLED: pin 9 → 220Ω → LED A, LED C → GND'},
+  {type:'run',heading:'Dim the light',
+   content:'Press ▶ Run. Turn the knob — the LED brightness follows it.\n\nOpen the Serial Monitor to see both numbers side by side.'},
+  {type:'quiz',heading:'Divide by four',
+   content:'Question: Instead of map(), which simple division also converts 0–1023 into 0–255?\n\nType your answer.',keywords:['4','four','/ 4','/4']},
+ ],
+ code:'void setup() {\n  pinMode(9, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n  int brightness = map(value, 0, 1023, 0, 255);\n  analogWrite(9, brightness);\n  Serial.print(value);\n  Serial.print(" -> ");\n  Serial.println(brightness);\n  delay(50);\n}',
+ components:[part('wokwi-potentiometer','pot1',300,200),part('wokwi-resistor','r1',320,100,{value:'220'}),part('wokwi-led','led1',430,80,{color:'white'})],
+ wires:[w(B,'5V','pot1','VCC','red'),w(B,'GND.2','pot1','GND','black'),w(B,'A0','pot1','SIG','blue'),w(B,'9','r1','1'),w('r1','2','led1','A'),w('led1','C',B,'GND.1','black')]},
+
+{id:'l27',num:27,level:3,board:'arduino-uno',
+ title:'Theremin: Knob Sets the Pitch',tagline:'Turn a potentiometer to play notes from low to high.',
+ steps:[
+  {type:'explain',heading:'Sensors drive sound',
+   content:'A theremin is an instrument you play without touching it. We build a simple version: a knob controls the pitch.\n\nint freq = map(analogRead(A0), 0, 1023, 200, 2000);\ntone(8, freq);\n\nLow knob → 200 Hz (deep), high knob → 2000 Hz (squeaky).'},
+  {type:'wire',heading:'Trace the wires',
+   content:'Pot: VCC → 5V, GND → GND, SIG → A0\nBuzzer: pin 1 → Arduino pin 8, pin 2 → GND'},
+  {type:'run',heading:'Play it',
+   content:'Press ▶ Run and turn the knob. The pitch follows your hand.\n\nTry: change 200 and 2000 to 262 and 523 to stay within one musical octave.'},
+  {type:'quiz',heading:'Higher pitch',
+   content:'Question: Does a higher frequency make a higher or lower sound?\n\nType your answer.',keywords:['higher','high']},
+ ],
+ code:'void setup() {\n  pinMode(8, OUTPUT);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n  int freq = map(value, 0, 1023, 200, 2000);\n  tone(8, freq);\n  delay(20);\n}',
+ components:[part('wokwi-potentiometer','pot1',300,200),part('wokwi-buzzer','buz1',330,60)],
+ wires:[w(B,'5V','pot1','VCC','red'),w(B,'GND.2','pot1','GND','black'),w(B,'A0','pot1','SIG','blue'),w(B,'8','buz1','1','orange'),w('buz1','2',B,'GND.1','black')]},
+
+{id:'l28',num:28,level:3,board:'arduino-uno',
+ title:'RGB LED Colour Mixing',tagline:'Mix red, green and blue light to make any colour.',
+ steps:[
+  {type:'explain',heading:'Three LEDs in one',
+   content:'An RGB LED contains a red, a green and a blue LED in one package. It has 4 legs:\n• R, G, B — one for each colour\n• COM — the shared (common) leg\n\nOurs is common-cathode: COM goes to GND and each colour pin gets its own 220Ω resistor.\n\nMixing light:\nRed + Green = Yellow\nRed + Blue = Magenta\nGreen + Blue = Cyan\nAll three = White'},
+  {type:'wire',heading:'Trace the wires',
+   content:'Pin 9 → 220Ω → R\nPin 10 → 220Ω → G\nPin 11 → 220Ω → B\nCOM → GND\n\nAll three pins have the ~ PWM mark, so each colour can be dimmed.'},
+  {type:'code',heading:'Cycle the colours',
+   content:'Press ▶ Run. The LED shows red, green, blue, yellow, cyan, magenta, then white.\n\nTry: setColor(255, 80, 0) for orange.'},
+  {type:'quiz',heading:'Make yellow',
+   content:'Question: Which two colours of light do you mix to get yellow?\n\nType your answer.',keywords:['red','green']},
+ ],
+ code:'void setColor(int r, int g, int b) {\n  analogWrite(9, r);\n  analogWrite(10, g);\n  analogWrite(11, b);\n}\n\nvoid setup() {\n  pinMode(9, OUTPUT);\n  pinMode(10, OUTPUT);\n  pinMode(11, OUTPUT);\n}\n\nvoid loop() {\n  setColor(255, 0, 0);     delay(700);  // red\n  setColor(0, 255, 0);     delay(700);  // green\n  setColor(0, 0, 255);     delay(700);  // blue\n  setColor(255, 255, 0);   delay(700);  // yellow\n  setColor(0, 255, 255);   delay(700);  // cyan\n  setColor(255, 0, 255);   delay(700);  // magenta\n  setColor(255, 255, 255); delay(700);  // white\n}',
+ components:[part('wokwi-resistor','rr',300,90,{value:'220'}),part('wokwi-resistor','rg',300,140,{value:'220'}),part('wokwi-resistor','rb',300,190,{value:'220'}),part('wokwi-rgb-led','rgb1',440,110)],
+ wires:[w(B,'9','rr','1','red'),w('rr','2','rgb1','R','red'),w(B,'10','rg','1','green'),w('rg','2','rgb1','G','green'),w(B,'11','rb','1','blue'),w('rb','2','rgb1','B','blue'),w('rgb1','COM',B,'GND.1','black')]},
+
+{id:'l29',num:29,level:3,board:'arduino-uno',
+ title:'Servo Motor Sweep',tagline:'Move a motor to an exact angle between 0° and 180°.',
+ steps:[
+  {type:'explain',heading:'What is a servo?',
+   content:'A servo is a small motor that turns to an exact angle and holds it. Inside it has a motor, gears and a position sensor.\n\nIt has 3 wires:\n• V+ (red) → 5V\n• GND (brown/black) → GND\n• PWM (orange) → a signal pin\n\nServos steer RC cars, move robot arms and open automatic doors.'},
+  {type:'explain',heading:'The Servo library',
+   content:'#include <Servo.h>\nServo s;\n\ns.attach(9);   // signal on pin 9\ns.write(90);   // go to 90 degrees\n\nThe library generates the special pulse the servo needs, so you only give it an angle.'},
+  {type:'wire',heading:'Trace the wires',
+   content:'Servo V+ → 5V\nServo GND → GND\nServo PWM → pin 9'},
+  {type:'run',heading:'Watch it sweep',
+   content:'Press ▶ Run. The servo arm sweeps from 0° to 180° and back.\n\nTry: change the step from 2 to 10 for a jerky robot motion.'},
+  {type:'quiz',heading:'Servo range',
+   content:'Question: What is the normal angle range of a hobby servo?\n\nType your answer.',keywords:['180','0 to 180','0-180']},
+ ],
+ code:'#include <Servo.h>\n\nServo arm;\n\nvoid setup() {\n  arm.attach(9);\n}\n\nvoid loop() {\n  for (int a = 0; a <= 180; a += 2) {\n    arm.write(a);\n    delay(15);\n  }\n  for (int a = 180; a >= 0; a -= 2) {\n    arm.write(a);\n    delay(15);\n  }\n}',
+ components:[part('wokwi-servo','sv1',360,120)],
+ wires:[w(B,'5V','sv1','V+','red'),w(B,'GND.1','sv1','GND','black'),w(B,'9','sv1','PWM','orange')]},
+
+{id:'l30',num:30,level:3,board:'arduino-uno',
+ title:'Knob-controlled Servo',tagline:'Steer a servo by hand: input → map() → motor.',
+ steps:[
+  {type:'explain',heading:'Closing the loop',
+   content:'This lesson combines Level 3:\n• analogRead() reads the knob (0–1023)\n• map() converts it to an angle (0–180)\n• Servo.write() moves the motor\n\nThe same pattern controls camera gimbals and the rudder of a model boat.'},
+  {type:'wire',heading:'Trace the wires',
+   content:'Pot: VCC → 5V, GND → GND, SIG → A0\nServo: V+ → 5V, GND → GND, PWM → pin 9\n\nThe pot and the servo share the 5V and GND pins.'},
+  {type:'run',heading:'Steer it',
+   content:'Press ▶ Run. Turn the knob — the servo arm follows.\n\nLevel 3 complete! You can read analog input and drive sound, light and motion.'},
+  {type:'quiz',heading:'Map the angle',
+   content:'Question: Write the map() call that turns a 0–1023 reading called value into a 0–180 angle.\n\nType your answer.',keywords:['map','1023','180']},
+ ],
+ code:'#include <Servo.h>\n\nServo arm;\n\nvoid setup() {\n  arm.attach(9);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n  int angle = map(value, 0, 1023, 0, 180);\n  arm.write(angle);\n  Serial.println(angle);\n  delay(20);\n}',
+ components:[part('wokwi-potentiometer','pot1',300,220),part('wokwi-servo','sv1',380,80)],
+ wires:[w(B,'5V','pot1','VCC','red'),w(B,'GND.2','pot1','GND','black'),w(B,'A0','pot1','SIG','blue'),w(B,'5V','sv1','V+','red'),w(B,'GND.1','sv1','GND','black'),w(B,'9','sv1','PWM','orange')]},
+
+];
+
+export const level3: LessonV2[] = RAW.map((l) => toV2(l, LESSON_META[l.id]));

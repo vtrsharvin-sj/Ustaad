@@ -1,0 +1,287 @@
+{
+  "app": {
+    "name": "Ustaad",
+    "tagline": "Learn electronics and Arduino by building real circuits"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "learningPath": "Learning Path",
+    "projects": "My Projects",
+    "playground": "Circuit Playground",
+    "achievements": "Achievements",
+    "settings": "Settings",
+    "about": "About & Credits",
+    "primary": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "openSimulator": "Open simulator",
+    "skipToContent": "Skip to content",
+    "sectionLearn": "Learn",
+    "sectionBuild": "Build"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "hi": "हिंदी",
+    "ta": "தமிழ்"
+  },
+  "profile": {
+    "learner": "Learner",
+    "menu": "Profile menu",
+    "storedOnDevice": "Progress is saved on this device",
+    "initialsLabel": "{{name}}"
+  },
+  "offline": {
+    "banner": "You are offline. Topics, circuit checks and saved projects still work. The AI tutor needs an internet connection."
+  },
+  "teacher": {
+    "badge": "Teacher mode"
+  },
+  "developer": {
+    "section": "Developer",
+    "teacherOn": "Turn on Teacher mode (all modules unlocked)",
+    "teacherOff": "Turn off Teacher mode"
+  },
+  "common": {
+    "start": "Start",
+    "resume": "Resume",
+    "review": "Review",
+    "continueLearning": "Continue learning",
+    "retry": "Retry",
+    "close": "Close",
+    "skip": "Skip",
+    "next": "Next",
+    "back": "Back",
+    "cancel": "Cancel",
+    "save": "Save",
+    "loading": "Loading…",
+    "notifications": "Notifications"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "This part of the page could not load. The rest of Ustaad is still working.",
+    "retry": "Try again"
+  },
+  "empty": {
+    "title": "Nothing here yet",
+    "description": "Once you start learning, this space will fill up."
+  },
+  "storage": {
+    "warning": "Progress will not be saved in this browser mode",
+    "deviceNotice": "Your progress is saved only on this device and browser. Clearing your browser data will remove it."
+  },
+  "progress": {
+    "xpEarned": "+{{count}} XP",
+    "levelUnlocked": "Module {{level}} unlocked",
+    "levelUnlockedHint": "New topics are ready for you.",
+    "recoveryTitle": "Your saved progress could not be read",
+    "recoveryBody": "Nothing was changed or deleted. You can download the raw data and keep it safe.",
+    "downloadRaw": "Download raw data"
+  },
+  "onboarding": {
+    "stepOf": "Step {{current}} of {{total}}",
+    "language": {
+      "title": "Choose your language",
+      "subtitle": "You can change this any time from the top bar."
+    },
+    "experience": {
+      "title": "How much do you know already?",
+      "beginner": "Complete beginner",
+      "beginnerHint": "I have never built a circuit.",
+      "some": "Some electronics knowledge",
+      "someHint": "I know about LEDs, resistors and batteries.",
+      "programmer": "Experienced programmer",
+      "programmerHint": "I write code, but Arduino is new to me."
+    },
+    "preference": {
+      "title": "How do you like to learn?",
+      "text": "Reading",
+      "textHint": "Clear written steps at my own pace.",
+      "voice": "Voice and text",
+      "voiceHint": "Topics are read aloud while I follow the text.",
+      "hands": "Hands-on practice",
+      "handsHint": "Less reading, more building."
+    },
+    "start": {
+      "title": "You are ready to begin",
+      "body": "We will start with Topic 1 and build your first circuit.",
+      "cta": "Start Topic 1",
+      "nameLabel": "What should we call you? (optional)",
+      "nameHint": "Your name is saved only on this device.",
+      "deviceNotice": "Your progress is saved on this device and browser. Clearing your browser data will remove it."
+    },
+    "welcome": "Welcome to Ustaad",
+    "progressLabel": "Setup progress",
+    "skipSetup": "Skip setup"
+  },
+  "dashboard": {
+    "greeting": {
+      "morning": "Good morning, {{name}}",
+      "afternoon": "Good afternoon, {{name}}",
+      "evening": "Good evening, {{name}}"
+    },
+    "currentLevel": "Module {{level}} · {{title}}",
+    "recommended": "Recommended next",
+    "stats": {
+      "xp": "Total XP",
+      "lessons": "Topics completed",
+      "streak": "Day streak",
+      "skills": "Skills mastered",
+      "course": "Course progress",
+      "ofTotal": "{{value}} of {{total}}",
+      "streakDays_one": "{{count}} day",
+      "streakDays_other": "{{count}} days"
+    },
+    "emptyPrompt": "You have not started yet. Begin with Topic 1 and light your first LED.",
+    "startLesson1": "Start Topic 1",
+    "roadmap": "Learning path",
+    "viewAll": "View all",
+    "allDone": {
+      "title": "You have finished all 50 topics",
+      "body": "Every module is complete. Review any topic, or keep building in the simulator.",
+      "reviewLesson": "Review Topic 1",
+      "viewPath": "View the learning path",
+      "certificate": "Get your certificate"
+    },
+    "errorTitle": "Your dashboard could not load",
+    "statsLabel": "Your progress",
+    "startLesson": "Start Topic {{num}}",
+    "resumeAt": "Resume at step {{current}} of {{total}}",
+    "newHere": "Start here",
+    "recent": {
+      "edited": "Edited {{when}}",
+      "errorTitle": "Your projects could not load",
+      "emptyBody": "Your own circuits will appear here once you start building projects.",
+      "emptyTitle": "No projects yet",
+      "title": "Recent projects",
+      "openSimulator": "Open the simulator"
+    }
+  },
+  "path": {
+    "title": "Learning path",
+    "lead": "50 topics in 5 modules. Finish 7 topics and the assessment of a module to open the next one.",
+    "overall": "{{done}} of {{total}} topics complete",
+    "levelNav": "Jump to a module",
+    "progressLabel": "Module {{level}} progress",
+    "progressText": "{{done}} of {{total}} topics complete",
+    "state": {
+      "completed": "Completed",
+      "current": "In progress",
+      "unlocked": "Unlocked",
+      "locked": "Locked"
+    },
+    "challenge": "Assessment: Topic {{num}}",
+    "recommended": "Recommended next",
+    "collapse": "Hide topics in module {{level}}",
+    "expand": "Show topics in module {{level}}",
+    "viewFull": "View full path",
+    "nextLevel": "Next module",
+    "withChallenge": "{{text}} (Topic {{num}})",
+    "requirement": {
+      "title": "To unlock this module",
+      "lessons": "{{done}} of {{total}} Module {{level}} topics",
+      "challenge": "Module {{level}} assessment (Topic {{num}})",
+      "done": "Done",
+      "todo": "Not yet"
+    },
+    "scrollLeft": "Scroll topics left",
+    "scrollRight": "Scroll topics right",
+    "lessonsIn": "Topics in module {{level}}"
+  },
+  "levels": {
+    "1": "First Circuit",
+    "2": "Buttons & Input",
+    "3": "Sound, Light & Motion",
+    "4": "Sensors",
+    "5": "Boards & Projects",
+    "unlocked": "Unlocked",
+    "locked": "Locked"
+  },
+  "lesson": {
+    "number": "Topic {{num}}",
+    "difficulty": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "minutes": "~{{min}} min",
+    "steps_one": "{{count}} step",
+    "steps_other": "{{count}} steps",
+    "board": "Board: {{board}}",
+    "stepProgress": "Step {{current}} of {{total}}",
+    "challenge": "Module Assessment",
+    "status": {
+      "completed": "Completed",
+      "active": "In progress",
+      "available": "Available",
+      "locked": "Locked"
+    },
+    "unlock": {
+      "both_one": "Complete {{count}} more Module {{level}} topic and the Module {{level}} assessment (Topic {{num}})",
+      "both_other": "Complete {{count}} more Module {{level}} topics and the Module {{level}} assessment (Topic {{num}})",
+      "lessons_one": "Complete {{count}} more Module {{level}} topic",
+      "lessons_other": "Complete {{count}} more Module {{level}} topics",
+      "challenge": "Complete the Module {{level}} assessment (Topic {{num}})"
+    },
+    "action": {
+      "start": "Start",
+      "resume": "Resume",
+      "review": "Review"
+    },
+    "actionLabel": "{{action}}: {{title}}"
+  },
+  "projects": {
+    "recent": "Recent projects",
+    "viewAll": "View all projects",
+    "emptyTitle": "No projects yet",
+    "emptyDescription": "Start from a template or open the Circuit Playground to build your own circuit."
+  },
+  "about": {
+    "title": "About & Credits",
+    "lead": "Ustaad is a voice-first teacher that helps you learn electronics and Arduino by building real circuits in a simulator. It has 50 guided topics in English, Hindi and Tamil, a tutor you can talk to, and instant feedback on your wiring.",
+    "aiTitle": "AI by Sarvam AI",
+    "aiIntro": "These Sarvam AI products power the tutor. Each one is used for a specific job.",
+    "keyNote": "The Sarvam API key stays on the Ustaad server. It is never sent to your browser.",
+    "aiChat": "Tutor chat and plain-language explanations of steps, code and mistakes.",
+    "aiVoice": "Voice narration, so the tutor can read topics aloud.",
+    "aiSpeech": "Speech input, so you can ask questions by talking.",
+    "aiTranslate": "Hindi and Tamil translation of topic text.",
+    "aiGrading": "Checking written quiz answers through the Decisions API.",
+    "simTitle": "Simulator",
+    "velxioBy": "Velxio by David Montero Crespo",
+    "velxioDesc": "The open-source simulator, editor and component engine that runs your circuits.",
+    "commercialNote": "A separate commercial licence is offered by the Velxio authors. See COMMERCIAL_LICENSE.md in the source repository.",
+    "libsTitle": "Open-source libraries",
+    "wokwiDesc": "Electronic component rendering.",
+    "avrDesc": "AVR (Arduino Uno, Nano, Mega) emulation.",
+    "rpDesc": "Raspberry Pi Pico emulation.",
+    "fontsTitle": "Fonts",
+    "fontsDesc": "These fonts are served from this app. Licence files are in /fonts/ustaad/.",
+    "sourceTitle": "Source code and licence",
+    "sourceDesc": "This modified version of Velxio is licensed under the GNU AGPLv3. The complete source code is public.",
+    "viewSource": "View source on GitHub",
+    "viewLicence": "Read the AGPLv3 licence text",
+    "openEditor": "Open the classic Velxio editor",
+    "openEditorDesc": "The full simulator with every advanced control.",
+    "back": "Back to home",
+    "newTab": "(opens in a new tab)",
+    "licence": "Licence"
+  },
+  "theme": {
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "There is nothing at this address.",
+    "home": "Go to the dashboard"
+  },
+  "home": {
+    "title": "Learn electronics by building circuits",
+    "body": "Wire real circuits, write Arduino code and run it in the simulator, with a tutor that explains each step.",
+    "openEditor": "Open the editor"
+  },
+  "course": {
+    "name": "Electronics & Arduino"
+  }
+}

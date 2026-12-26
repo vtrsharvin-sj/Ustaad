@@ -1,0 +1,101 @@
+// Core types for the Ustaad learning platform (design: Components and Interfaces).
+// Pure types only: no React, DOM, fetch or storage imports.
+
+export type Lang = 'en-IN' | 'hi-IN' | 'ta-IN';
+export type StepType = 'explain' | 'wire' | 'code' | 'run' | 'quiz';
+export type BoardKind = 'arduino-uno' | 'raspberry-pi-pico' | 'esp32' | 'arduino-nano' | 'arduino-mega';
+
+export type SkillId =
+  | 'leds'
+  | 'digital-output'
+  | 'digital-input'
+  | 'analog-input'
+  | 'pwm'
+  | 'sound'
+  | 'sensors'
+  | 'motors'
+  | 'debugging'
+  | 'planning';
+
+export type IllustrationId =
+  | 'led'
+  | 'resistor'
+  | 'button'
+  | 'buzzer'
+  | 'potentiometer'
+  | 'servo'
+  | 'sensor'
+  | 'ultrasonic'
+  | 'rgb'
+  | 'uno'
+  | 'nano-mega'
+  | 'esp32';
+
+export interface PinRef { componentId: string; pin: string }
+export interface PinGroup { anyOf: PinRef[]; label: string }
+export interface RequiredConnection { id: string; a: PinGroup; b: PinGroup; why: string }
+export interface CircuitSpec {
+  required: RequiredConnection[];
+  polarized: { componentId: string; anode: string; cathode: string; towardSupply: 'anode' }[];
+  seriesResistorFor: string[];
+  requiredComponents: string[];
+}
+
+export interface Quiz {
+  kind: 'mcq' | 'truefalse' | 'predict' | 'identify' | 'findMistake' | 'fillCode' | 'practical' | 'open';
+  prompt: string;
+  options?: { id: string; text: string }[];
+  answer?: string | string[];
+  keywords?: string[];
+  explanation: string;
+  concept: string;
+  circuit?: CircuitSpec;
+}
+
+export interface LessonPart {
+  type: string;
+  id: string;
+  x: number;
+  y: number;
+  properties: Record<string, unknown>;
+}
+
+export interface LessonWire {
+  id: string;
+  start: { componentId: string; pinName: string };
+  end: { componentId: string; pinName: string };
+  color: string;
+  waypoints: { x: number; y: number }[];
+}
+
+export interface StepV2 {
+  type: StepType;
+  heading: string;
+  content: string;
+  /** v1 field: expected keywords for quiz scoring. */
+  keywords?: string[];
+  hints?: [string, string, string];
+  solution?: string;
+  circuit?: CircuitSpec;
+  learnerWires?: string[];
+  quiz?: Quiz;
+  example?: string;
+}
+
+export interface LessonV2 {
+  id: string;
+  num: number;
+  level: 1 | 2 | 3 | 4 | 5;
+  board: BoardKind;
+  title: string;
+  tagline: string;
+  difficulty: 'beginner' | 'intermediate' | 'advanced';
+  skills: SkillId[];
+  contentVersion: number;
+  isChallenge: boolean;
+  illustration: IllustrationId;
+  steps: StepV2[];
+  code: string;
+  components: LessonPart[];
+  wires: LessonWire[];
+}

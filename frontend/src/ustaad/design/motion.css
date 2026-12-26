@@ -1,0 +1,56 @@
+/* Ustaad motion system. Durations 150-250ms; all off under reduced motion. */
+:root {
+  --u-dur-fast: 150ms;
+  --u-dur: 200ms;
+  --u-dur-slow: 250ms;
+  --u-ease: cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes u-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes u-rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes u-pulse {
+  0%, 100% { box-shadow: 0 0 0 2px var(--u-accent, #22d3ee); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--u-accent, #22d3ee) 35%, transparent); }
+}
+@keyframes u-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.u-fade-in { animation: u-fade-in var(--u-dur) var(--u-ease) both; }
+.u-rise-in { animation: u-rise-in var(--u-dur-slow) var(--u-ease) both; }
+.u-pulse {
+  box-shadow: 0 0 0 2px var(--u-accent, #22d3ee);
+  animation: u-pulse 1.6s ease-in-out infinite;
+}
+.u-press { transition: transform var(--u-dur-fast) var(--u-ease); }
+.u-press:active { transform: scale(.98); }
+.u-lift {
+  transition: transform var(--u-dur) var(--u-ease), box-shadow var(--u-dur) var(--u-ease);
+}
+.u-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--u-shadow-2, 0 8px 24px rgb(0 0 0 / .25));
+}
+.u-shimmer {
+  background: linear-gradient(90deg, var(--u-surface, #121a2e) 25%, var(--u-surface-2, #18223a) 50%, var(--u-surface, #121a2e) 75%);
+  background-size: 200% 100%;
+  animation: u-shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --u-dur-fast: 0ms;
+    --u-dur: 0ms;
+    --u-dur-slow: 0ms;
+  }
+  .u-fade-in, .u-rise-in, .u-pulse, .u-shimmer { animation: none; }
+  .u-press, .u-lift { transition: none; }
+  .u-press:active, .u-lift:hover { transform: none; }
+}

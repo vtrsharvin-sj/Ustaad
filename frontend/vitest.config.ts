@@ -85,6 +85,8 @@ export default defineConfig({
     include: [
       'src/__tests__/**/*.test.ts',
       'src/**/__tests__/**/*.test.ts',
+      // Ustaad component tests (jsdom). Scoped so unrelated Velxio .tsx files stay out.
+      'src/__tests__/ustaad/**/*.test.tsx',
       // velxio-prod pro overlay tests (when run from a velxio-prod
       // checkout — these are the source-of-truth pro tests, not the
       // stale copies at src/pro/). Harmless on pure-OSS clones

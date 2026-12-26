@@ -28,7 +28,9 @@
     "tsc": "tsc -b",
     "test:libraries": "RUN_LIBRARY_TESTS=1 vitest run src/__tests__/library-compile.integration.test.ts",
     "test:chipbus": "RUN_CHIPBUS_TESTS=1 vitest run src/__tests__/chipbus-galaksija",
-    "test:visual": "node ../scripts/visual-led-test.mjs"
+    "test:visual": "node ../scripts/visual-led-test.mjs",
+    "test:ustaad": "vitest run src/__tests__/ustaad",
+    "e2e:ustaad": "node e2e-ustaad/run.mjs"
   },
   "dependencies": {
     "@google/genai": "^0.6.0",
@@ -77,8 +79,10 @@
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
+    "fast-check": "^5.0.1",
     "globals": "^16.5.0",
     "jsdom": "^28.1.0",
+    "playwright": "^1.64.0",
     "prettier": "3.8.3",
     "tsx": "^4.23.16",
     "typescript": "~5.9.3",

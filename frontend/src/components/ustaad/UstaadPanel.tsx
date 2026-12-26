@@ -16,24 +16,32 @@ import { createPortal } from 'react-dom';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { useEditorStore } from '../../store/useEditorStore';
 import { useCompileLogsStore } from '../../store/useCompileLogsStore';
-import { LESSONS, startLesson, openLessonPicker } from '../editor/NewProjectDialog';
-import type { UstaadLesson, LessonStep } from '../editor/NewProjectDialog';
-import { completeLesson, totalPoints, getProgress, PROGRESS_EVENT } from './progress';
+import { LESSONS } from '../../ustaad/lessons';
+import { openLessonPicker } from '../../ustaad/services/lessonLauncher';
+import { startLesson } from '../../ustaad/services/lessonSession';
+import { useLessonSession } from '../../ustaad/hooks/useLessonSession';
+import { ErrorBoundary } from '../../ustaad/components/ErrorBoundary';
+import { InterimLessonPickerHost } from '../../ustaad/components/InterimLessonPicker';
+import type { LessonV2 as UstaadLesson, StepV2 as LessonStep } from '../../ustaad/core/types';
+import { completeLesson } from './progress';
+import { useProgressSnapshot } from '../../ustaad/hooks/useProgress';
+import { xp as totalXp } from '../../ustaad/core/progression';
 import './UstaadPanel.css';
 
 type Lang = 'en-IN' | 'hi-IN' | 'ta-IN';
 const LANG_NAMES: Record<Lang, string> = { 'en-IN': 'English', 'hi-IN': 'हिंदी', 'ta-IN': 'தமிழ்' };
 const LANG_SHORT: Record<Lang, string> = { 'en-IN': 'EN', 'hi-IN': 'हि', 'ta-IN': 'த' };
-const CURRENT_KEY = 'ustaad-current-lesson';
 const PANEL_WIDTH = 360;
 
 // ── Sarvam calls (all go through the Velxio backend at /api/ustaad) ───────────
+// Each takes the lesson session's AbortSignal: a step or lesson change aborts the request,
+// and callers drop the result when `signal.aborted` is true.
 
-async function sarvamChat(message: string, lang: Lang, ctx: Record<string, unknown>): Promise<string> {
+async function sarvamChat(message: string, lang: Lang, ctx: Record<string, unknown>, signal: AbortSignal): Promise<string> {
   try {
     const r = await fetch('/api/ustaad/chat', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message, lang, context: ctx }),
+      body: JSON.stringify({ message, lang, context: ctx }), signal,
     });
     return (await r.json()).reply ?? 'Could not get a reply.';
   } catch {
@@ -41,11 +49,11 @@ async function sarvamChat(message: string, lang: Lang, ctx: Record<string, unkno
   }
 }
 
-async function sarvamTts(text: string, lang: Lang): Promise<ArrayBuffer | null> {
+async function sarvamTts(text: string, lang: Lang, signal: AbortSignal): Promise<ArrayBuffer | null> {
   try {
     const r = await fetch('/api/ustaad/tts', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: text.slice(0, 500), lang }),
+      body: JSON.stringify({ text: text.slice(0, 500), lang }), signal,
     });
     return r.ok ? r.arrayBuffer() : null;
   } catch {
@@ -54,7 +62,7 @@ async function sarvamTts(text: string, lang: Lang): Promise<ArrayBuffer | null> 
 }
 
 const translationCache = new Map<string, string>();
-async function sarvamTranslate(text: string, lang: Lang): Promise<string> {
+async function sarvamTranslate(text: string, lang: Lang, signal?: AbortSignal): Promise<string> {
   if (lang === 'en-IN' || !text.trim()) return text;
   const key = `${lang}|${text}`;
   const hit = translationCache.get(key);
@@ -62,7 +70,7 @@ async function sarvamTranslate(text: string, lang: Lang): Promise<string> {
   try {
     const r = await fetch('/api/ustaad/translate', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, target_lang: lang }),
+      body: JSON.stringify({ text, target_lang: lang }), signal,
     });
     const d = await r.json();
     const out = d.error ? text : (d.translated || text);
@@ -73,12 +81,12 @@ async function sarvamTranslate(text: string, lang: Lang): Promise<string> {
   }
 }
 
-async function sarvamScoreQuiz(question: string, answer: string, keywords: string[]):
+async function sarvamScoreQuiz(question: string, answer: string, keywords: string[], signal: AbortSignal):
   Promise<{ correct: boolean; score: number; fallback?: boolean }> {
   try {
     const r = await fetch('/api/ustaad/score-quiz', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, answer, expected_keywords: keywords }),
+      body: JSON.stringify({ question, answer, expected_keywords: keywords }), signal,
     });
     return await r.json();
   } catch {
@@ -88,11 +96,11 @@ async function sarvamScoreQuiz(question: string, answer: string, keywords: strin
 }
 
 /** Mayura translates about 1000 characters per call; translate long text paragraph by paragraph. */
-async function translateLong(text: string, lang: Lang): Promise<string> {
+async function translateLong(text: string, lang: Lang, signal?: AbortSignal): Promise<string> {
   if (lang === 'en-IN') return text;
-  if (text.length <= 900) return sarvamTranslate(text, lang);
+  if (text.length <= 900) return sarvamTranslate(text, lang, signal);
   const parts = text.split('\n\n');
-  const out = await Promise.all(parts.map(p => sarvamTranslate(p, lang)));
+  const out = await Promise.all(parts.map(p => sarvamTranslate(p, lang, signal)));
   return out.join('\n\n');
 }
 
@@ -146,8 +154,10 @@ const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('ustaad-lang') as Lang) || 'en-IN');
   const [autoVoice, setAutoVoice] = useState(() => localStorage.getItem('ustaad-voice') !== 'off');
-  const [lesson, setLesson] = useState<UstaadLesson | null>(null);
-  const [step, setStep] = useState(0);
+  // The active lesson and step live in the shared session, not in this component: a panel that
+  // mounts late or after a reload still finds them, and a stale lesson load can never show.
+  const session = useLessonSession();
+  const { lesson, step, finished: isComplete } = session;
   const [shown, setShown] = useState<{ heading: string; content: string } | null>(null);
   const [translating, setTranslating] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
@@ -157,7 +167,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const [isRec, setIsRec] = useState(false);
   const [quizAnswer, setQA] = useState('');
   const [quiz, setQuiz] = useState<QuizState>({ status: 'idle', tries: 0 });
-  const [points, setPoints] = useState(() => totalPoints());
+  const points = totalXp(useProgressSnapshot().doc);
   const [speaking, setSpeaking] = useState(false);
 
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -173,30 +183,33 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' });
   }, [msgs, shown, quiz.status]);
 
-  useEffect(() => {
-    const on = () => setPoints(totalPoints(getProgress()));
-    window.addEventListener(PROGRESS_EVENT, on);
-    return () => window.removeEventListener(PROGRESS_EVENT, on);
-  }, []);
 
   // ── Audio ───────────────────────────────────────────────────────────────────
-  const stopAudio = () => {
+  const ttsTokenRef = useRef(0);
+  const stopAudio = useCallback(() => {
+    ttsTokenRef.current++; // a TTS response that arrives later is dropped
     try { audSrcRef.current?.stop(); } catch { /* already stopped */ }
     audSrcRef.current = null;
     setSpeaking(false);
-  };
+  }, []);
+  // Step, lesson and language changes stop the voice (the session calls this).
+  useEffect(() => session.onStopNarration(stopAudio), [session.onStopNarration, stopAudio]);
+  useEffect(() => stopAudio, [stopAudio]);
 
   const playTts = useCallback(async (text: string, l: Lang) => {
     const t = speakable(text);
     if (!t) return;
     stopAudio();
+    const token = ttsTokenRef.current;
     setSpeaking(true);
-    const buf = await sarvamTts(t, l);
+    const buf = await sarvamTts(t, l, session.getSignal());
+    if (token !== ttsTokenRef.current) return;
     if (!buf) { setSpeaking(false); return; }
     try {
       if (!audCtxRef.current || audCtxRef.current.state === 'closed') audCtxRef.current = new AudioContext();
       if (audCtxRef.current.state === 'suspended') await audCtxRef.current.resume();
       const decoded = await audCtxRef.current.decodeAudioData(buf);
+      if (token !== ttsTokenRef.current) return;
       const src = audCtxRef.current.createBufferSource();
       src.buffer = decoded;
       src.connect(audCtxRef.current.destination);
@@ -209,7 +222,9 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   }, []);
 
   // ── Show a step (translate if needed, then optionally speak) ────────────────
-  const showStep = useCallback(async (l: UstaadLesson, idx: number, lg: Lang, speak: boolean) => {
+  const showTokRef = useRef(0);
+  const showStep = useCallback(async (l: UstaadLesson, idx: number, lg: Lang, speak: boolean, signal: AbortSignal) => {
+    const tok = ++showTokRef.current; // a newer showStep (step or language change) supersedes this one
     const s = l.steps[idx];
     setQuiz({ status: 'idle', tries: 0 });
     setQA('');
@@ -217,54 +232,36 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     setShown({ heading: s.heading, content: s.content });
     if (lg !== 'en-IN') {
       setTranslating(true);
-      const [h, c] = await Promise.all([sarvamTranslate(s.heading, lg), translateLong(s.content, lg)]);
+      const [h, c] = await Promise.all([sarvamTranslate(s.heading, lg, signal), translateLong(s.content, lg, signal)]);
+      if (tok !== showTokRef.current || signal.aborted) return;
       setTranslating(false);
       setShown({ heading: h, content: c });
       if (speak) playTts(`${h}. ${c}`, lg);
-    } else if (speak) {
-      playTts(`${s.heading}. ${s.content}`, lg);
+    } else {
+      setTranslating(false);
+      if (speak) playTts(`${s.heading}. ${s.content}`, lg);
     }
   }, [playTts]);
 
-  const openLesson = useCallback((l: UstaadLesson, stepIdx = 0) => {
-    setLesson(l);
-    setStep(stepIdx);
-    setMsgs([]);
-    sessionStorage.setItem(CURRENT_KEY, JSON.stringify({ id: l.id, step: stepIdx }));
-    void showStep(l, stepIdx, lang, autoVoice);
-  }, [showStep, lang, autoVoice]);
-
-  // A lesson was picked → start it. Uses a ref so the listener never goes stale.
-  const openRef = useRef(openLesson);
-  openRef.current = openLesson;
+  // The session's current step drives what is shown. `seq` changes on every start/goto/restore.
+  // Reload restores silently (origin 'restore'); only an explicit start/goto may auto-narrate.
+  const langRef = useRef(lang);
+  const voiceRef = useRef(autoVoice);
+  useEffect(() => { langRef.current = lang; voiceRef.current = autoVoice; }, [lang, autoVoice]);
+  const lastStartRef = useRef(-1);
   useEffect(() => {
-    const on = (e: Event) => {
-      const l = (e as CustomEvent<UstaadLesson>).detail;
-      if (l?.steps) openRef.current(l, 0);
-    };
-    window.addEventListener('ustaad:lesson-loaded', on);
-    return () => window.removeEventListener('ustaad:lesson-loaded', on);
-  }, []);
-
-  // After a page reload, show the lesson that was open (the canvas is restored by Velxio).
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(CURRENT_KEY) || 'null') as { id: string; step: number } | null;
-      const l = saved && LESSONS.find(x => x.id === saved.id);
-      if (l) {
-        setLesson(l);
-        setStep(saved!.step);
-        void showStep(l, saved!.step, lang, false);
-      }
-    } catch { /* nothing saved */ }
+    if (lastStartRef.current !== session.startId) { lastStartRef.current = session.startId; setMsgs([]); }
+    if (!lesson) { setShown(null); return; }
+    const speak = voiceRef.current && session.origin === 'user';
+    void showStep(lesson, step, langRef.current, speak, session.getSignal());
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [session.seq]);
 
   const changeLang = (l: Lang) => {
     setLang(l);
     localStorage.setItem('ustaad-lang', l);
     stopAudio();
-    if (lesson) void showStep(lesson, step, l, false);
+    if (lesson) void showStep(lesson, step, l, false, session.getSignal());
   };
 
   const toggleVoice = () => {
@@ -276,21 +273,17 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   const goToStep = (idx: number) => {
     if (!lesson) return;
-    stopAudio();
-    setStep(idx);
-    sessionStorage.setItem(CURRENT_KEY, JSON.stringify({ id: lesson.id, step: idx }));
-    if (idx < lesson.steps.length) {
-      void showStep(lesson, idx, lang, autoVoice);
-    } else {
-      const earned = completeLesson(lesson.id);
-      const text = earned
-        ? `Lesson ${lesson.num} complete! +${earned} points.`
-        : `Lesson ${lesson.num} complete again. Nice revision!`;
-      setMsgs(p => [...p, { id: uid(), role: 'good', text }]);
-      if (autoVoice) void sarvamTranslate(text, lang).then(t => playTts(t, lang));
+    session.goto(idx); // persists, aborts this step's requests and stops narration
+    if (idx >= lesson.steps.length) {
+      void completeLesson(lesson.id).then((earned) => {
+        const text = earned
+          ? `Topic ${lesson.num} complete! +${earned} XP.`
+          : `Topic ${lesson.num} complete again. Nice revision!`;
+        setMsgs(p => [...p, { id: uid(), role: 'good', text }]);
+        if (autoVoice) void sarvamTranslate(text, lang, session.getSignal()).then(t => playTts(t, lang));
+      });
     }
   };
-
   // ── Chat with Sarvam 105B ───────────────────────────────────────────────────
   const ask = useCallback(async (text: string, shownAs?: string) => {
     if (!text.trim() || busy) return;
@@ -300,22 +293,25 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (taRef.current) taRef.current.style.height = 'auto';
     setBusy(true);
     const s = lesson?.steps[step];
+    const signal = session.getSignal();
     const reply = await sarvamChat(`${text}\n\nReply in ${LANG_NAMES[lang]}.`, lang, {
       ...circuit,
-      lesson_title: lesson ? `Lesson ${lesson.num}: ${lesson.title}` : undefined,
+      lesson_title: lesson ? `Topic ${lesson.num}: ${lesson.title}` : undefined,
       step_type: s?.type,
       current_step: s ? `${s.heading}: ${s.content.slice(0, 400)}` : undefined,
-    });
-    setMsgs(p => [...p.filter(m => m.id !== tid), { id: uid(), role: 'ai', text: reply }]);
+    }, signal);
     setBusy(false);
+    // The learner moved to another step or lesson: this answer no longer belongs here.
+    if (signal.aborted) { setMsgs(p => p.filter(m => m.id !== tid)); return; }
+    setMsgs(p => [...p.filter(m => m.id !== tid), { id: uid(), role: 'ai', text: reply }]);
     if (autoVoice) playTts(reply, lang);
-  }, [busy, lang, circuit, lesson, step, autoVoice, playTts]);
+  }, [busy, lang, circuit, lesson, step, autoVoice, playTts, session]);
 
   const explainStep = () => {
     const s = lesson?.steps[step];
     if (!s || !lesson) return;
     ask(
-      `I am a beginner on Lesson ${lesson.num} "${lesson.title}", step "${s.heading}". ` +
+      `I am a beginner on Topic ${lesson.num} "${lesson.title}", step "${s.heading}". ` +
       `Explain this step again in simple words with a real-life example from India. Step text: ${s.content}`,
       'Explain this step more simply',
     );
@@ -327,7 +323,9 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
     if (!s || !quizAnswer.trim() || quiz.status === 'checking') return;
     setQuiz(q => ({ ...q, status: 'checking' }));
     setMsgs(p => [...p, { id: uid(), role: 'user', text: quizAnswer }]);
-    const res = await sarvamScoreQuiz(s.content, quizAnswer, s.keywords ?? []);
+    const signal = session.getSignal();
+    const res = await sarvamScoreQuiz(s.content, quizAnswer, s.keywords ?? [], signal);
+    if (signal.aborted) return; // step changed while grading
     const tries = quiz.tries + 1;
     if (res.correct) {
       setQuiz({ status: 'right', tries });
@@ -385,7 +383,6 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
   // ── Render ──────────────────────────────────────────────────────────────────
   const cur = lesson?.steps[step];
-  const isComplete = !!lesson && step >= lesson.steps.length;
   const nextLesson = lesson ? LESSONS.find(l => l.num === lesson.num + 1) : undefined;
   const canAdvance = cur && (cur.type !== 'quiz' || quiz.status === 'right' || quiz.tries >= 2);
 
@@ -411,8 +408,8 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {lesson && (
         <div className="ustaad-lesson-bar">
           <div className="ustaad-lesson-title">
-            <span>L{lesson.num} · {lesson.title}</span>
-            <button className="ustaad-link-btn" onClick={openLessonPicker}>All lessons</button>
+            <span>Topic {lesson.num} · {lesson.title}</span>
+            <button className="ustaad-link-btn" onClick={openLessonPicker}>All topics</button>
           </div>
           <div style={{ display: 'flex', gap: 3 }}>
             {lesson.steps.map((s, i) => (
@@ -421,7 +418,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             ))}
           </div>
           <div className="ustaad-step-count">
-            {isComplete ? 'Lesson complete' : `Step ${step + 1} of ${lesson.steps.length}`}
+            {isComplete ? 'Topic complete' : `Step ${step + 1} of ${lesson.steps.length}`}
           </div>
         </div>
       )}
@@ -430,11 +427,23 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         {!lesson && (
           <div className="ustaad-welcome">
             <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 6 }}>Namaste! I'm Ustaad 👋</div>
-            I teach electronics and Arduino step by step, in English, हिंदी or தமிழ். Pick a lesson and I will
+            I teach electronics and Arduino step by step, in English, हिंदी or தமிழ். Pick a topic and I will
             explain each idea, help you wire it, walk through the code and check your answers.
             <button className="ustaad-primary-btn" style={{ marginTop: 12 }} onClick={openLessonPicker}>
-              📚 Choose a lesson
+              📚 Choose a topic
             </button>
+          </div>
+        )}
+
+        {session.loadError && (
+          <div className="ustaad-error-pill" role="alert">
+            <strong>The topic circuit could not be loaded</strong>
+            <span style={{ fontSize: 11 }}>{session.loadError}</span>
+            {lesson && (
+              <button className="ustaad-chip-btn" style={{ marginTop: 6 }} onClick={() => void session.start(lesson.id, step)}>
+                Retry
+              </button>
+            )}
           </div>
         )}
 
@@ -472,7 +481,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
               <button className="ustaad-next-btn" style={{ background: STEP_BADGE[cur.type].color }}
                 onClick={() => goToStep(step + 1)} disabled={busy}>
                 {cur.type === 'quiz' && quiz.status !== 'right' ? 'Skip and continue →'
-                  : step + 1 < lesson!.steps.length ? 'Next step →' : 'Finish lesson ✓'}
+                  : step + 1 < lesson!.steps.length ? 'Next step →' : 'Finish topic ✓'}
               </button>
             )}
             {step > 0 && (
@@ -484,15 +493,15 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
         {isComplete && (
           <div className="ustaad-done-card">
             <div style={{ fontSize: 28 }}>🎉</div>
-            <div style={{ fontWeight: 700, fontSize: 14 }}>Lesson {lesson!.num} complete!</div>
+            <div style={{ fontWeight: 700, fontSize: 14 }}>Topic {lesson!.num} complete!</div>
             <div style={{ fontSize: 12, color: 'var(--wb-8)' }}>You have {points} points.</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
               {nextLesson && (
                 <button className="ustaad-primary-btn" onClick={() => void startLesson(nextLesson)}>
-                  Next: L{nextLesson.num} {nextLesson.title} →
+                  Next: Topic {nextLesson.num} {nextLesson.title} →
                 </button>
               )}
-              <button className="ustaad-chip-btn" onClick={openLessonPicker}>All lessons</button>
+              <button className="ustaad-chip-btn" onClick={openLessonPicker}>All topics</button>
               <button className="ustaad-chip-btn" onClick={() => goToStep(0)}>Repeat</button>
             </div>
           </div>
@@ -594,9 +603,12 @@ export const UstaadMount: React.FC = () => {
 
   if (!inEditor) return null;
   return createPortal(
-    open
-      ? <div className="ustaad-dock"><UstaadAIPanel onClose={() => setOpenPersist(false)} /></div>
-      : <button className="ustaad-toggle-btn" onClick={() => setOpenPersist(true)}>🧑‍🏫 Ustaad AI</button>,
+    <>
+    <ErrorBoundary label="Topic picker"><InterimLessonPickerHost /></ErrorBoundary>
+    {open
+      ? <div className="ustaad-dock"><ErrorBoundary label="Ustaad tutor"><UstaadAIPanel onClose={() => setOpenPersist(false)} /></ErrorBoundary></div>
+      : <button className="ustaad-toggle-btn" onClick={() => setOpenPersist(true)}>🧑‍🏫 Ustaad AI</button>}
+    </>,
     document.body,
   );
 };

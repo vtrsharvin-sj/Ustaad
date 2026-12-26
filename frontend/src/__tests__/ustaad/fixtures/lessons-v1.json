@@ -1,0 +1,5350 @@
+[
+  {
+    "id": "l1",
+    "num": 1,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "What is an LED?",
+    "tagline": "Learn what an LED is, its polarity, and why a resistor is essential.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is an LED?",
+        "content": "An LED (Light Emitting Diode) emits light when electricity flows through it.\n\nIt has two legs:\n• ANODE (A) — longer leg, positive (+). Current enters here.\n• CATHODE (C) — shorter leg, negative (−). Current exits here.\n\nCurrent must flow from A to C. If reversed, the LED will NOT light up.\n\nIn Velxio, the LED part shows pins labelled A and C."
+      },
+      {
+        "type": "explain",
+        "heading": "Why a 220Ω resistor?",
+        "content": "Without a resistor, the LED gets too much current and burns out in milliseconds!\n\nOhm's Law: V = I × R\nFor a 5V circuit with 2V LED drop:\nResistor voltage = 5V − 2V = 3V\nFor safe 14mA current: R = 3V ÷ 0.014A ≈ 220Ω\n\nA 220Ω resistor limits current to a safe level. The resistor can go on either side of the LED — before the anode OR after the cathode."
+      },
+      {
+        "type": "wire",
+        "heading": "Look at the canvas",
+        "content": "Look at the Velxio canvas on the left. You can see three parts:\n• Arduino Uno — the microcontroller brain\n• 220Ω Resistor — protects the LED\n• Red LED — will light up when correctly wired\n\nTry clicking on the LED in the canvas to inspect its pins A and C.\n\nIn the next lesson you will wire them all together."
+      },
+      {
+        "type": "quiz",
+        "heading": "Which leg is the anode?",
+        "content": "Question: An LED has two legs. The longer leg is the _____ and it should connect toward _____.\n\nA) cathode, GND\nB) anode, power\nC) anode, GND\n\nType your answer (A, B, or C).",
+        "keywords": [
+          "b",
+          "anode",
+          "power",
+          "positive",
+          "longer"
+        ]
+      }
+    ],
+    "code": "// Lesson 1 — Explore the LED\n// No code yet — focus on the hardware\nvoid setup() {}\nvoid loop() {}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l2",
+    "num": 2,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "Wire LED to 5V",
+    "tagline": "Connect 5V → resistor → LED → GND and watch it light up.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "The circuit path",
+        "content": "For the LED to light from 5V power (no code needed):\n\n5V → 220Ω Resistor → LED Anode (A) → LED Cathode (C) → GND\n\nIn Velxio, to draw a wire:\n1. Click a source pin\n2. Click a destination pin\n3. The wire appears!\n\nTo delete a wire: click on it."
+      },
+      {
+        "type": "wire",
+        "heading": "Wire the circuit",
+        "content": "Draw these 3 wires:\n1. Arduino 5V pin → Resistor pin 1 (r1:1)\n2. Resistor pin 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND pin\n\nThen press the ▶ Run button in the toolbar. The LED should light up continuously!"
+      },
+      {
+        "type": "run",
+        "heading": "Press Run",
+        "content": "Press ▶ Run in the Velxio toolbar (top of the editor).\n\nIf the LED lights up — perfect! 🎉\n\nIf not, check:\n• Did you wire A (not C) toward the resistor?\n• Are all 3 wires connected?\n• Is the resistor between 5V and the LED anode?\n\nClick a wire to delete it and try again."
+      },
+      {
+        "type": "quiz",
+        "heading": "What happens without a resistor?",
+        "content": "Question: What would happen if you connected the LED directly between 5V and GND without a resistor?\n\nType your answer below.",
+        "keywords": [
+          "burn",
+          "destroy",
+          "too much",
+          "damage",
+          "overcurrent",
+          "broken",
+          "blow"
+        ]
+      }
+    ],
+    "code": "// No code — LED lights from 5V power alone\nvoid setup() {}\nvoid loop() {}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l3",
+    "num": 3,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "Arduino: setup() and loop()",
+    "tagline": "Every sketch needs these two functions. Learn what each one does.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is Arduino?",
+        "content": "Arduino is a small computer on a circuit board. You write programs in C++ and upload them to control pins.\n\nThe Arduino Uno has:\n• 14 digital pins (0–13) — HIGH = 5V, LOW = 0V\n• 6 analog pins (A0–A5) — read voltages 0–5V\n• A built-in LED on pin 13\n• USB connection for programming"
+      },
+      {
+        "type": "explain",
+        "heading": "setup() and loop()",
+        "content": "Every Arduino sketch has EXACTLY two functions:\n\nvoid setup() {\n  // Runs ONCE when power turns on\n  // Configure pins here\n}\n\nvoid loop() {\n  // Runs FOREVER, over and over\n  // Main program logic here\n}\n\nsetup() finishes first, then loop() starts and never stops."
+      },
+      {
+        "type": "code",
+        "heading": "Open the Serial Monitor",
+        "content": "Look at the code in the editor. It prints \"hello\" every 500ms using Serial.\n\nPress ▶ Run, then scroll down to find the Serial Monitor panel.\n\nYou should see \"hello\" printing every half second.\n\nSerial is essential for debugging — when something goes wrong, print values to understand what your code is doing."
+      },
+      {
+        "type": "quiz",
+        "heading": "What is the difference?",
+        "content": "Question: What is the difference between setup() and loop()?\n\nType your answer below.",
+        "keywords": [
+          "once",
+          "forever",
+          "one time",
+          "repeatedly",
+          "always",
+          "runs once",
+          "runs forever"
+        ]
+      }
+    ],
+    "code": "void setup() {\n  Serial.begin(9600);       // start serial communication\n  Serial.println(\"setup done\");\n}\nvoid loop() {\n  Serial.println(\"hello\");   // prints every loop\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l4",
+    "num": 4,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "Blink an LED",
+    "tagline": "Write your first sketch: blink an LED using digitalWrite and delay.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Three new functions",
+        "content": "To blink an LED from code:\n\npinMode(pin, OUTPUT)\n  Tells Arduino pin 13 will SEND signals\n\ndigitalWrite(pin, HIGH)\n  Sets pin 13 to 5V — LED turns ON\n\ndigitalWrite(pin, LOW)\n  Sets pin 13 to 0V — LED turns OFF\n\ndelay(milliseconds)\n  Pauses the program\n  1000ms = 1 second, 500ms = half second"
+      },
+      {
+        "type": "wire",
+        "heading": "Wire pin 13 to the LED",
+        "content": "Wire the circuit:\n1. Arduino pin 13 → Resistor pin 1 (r1:1)\n2. Resistor pin 2 (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nPin 13 is on the right side of the Arduino board, near the top."
+      },
+      {
+        "type": "code",
+        "heading": "Read the blink code",
+        "content": "Look at the code. It blinks every 500ms (half second).\n\nPress ▶ Run. The LED blinks!\n\nNow change BOTH delay(500) values to delay(250).\nPress Run again.\n\nNotice: the LED blinks TWICE as fast.\n250ms on + 250ms off = 500ms total cycle."
+      },
+      {
+        "type": "run",
+        "heading": "Experiment with timing",
+        "content": "Try these values and press Run each time:\n• delay(100) — fast flicker\n• delay(2000) — slow pulse (2 seconds)\n• delay(50) — very fast flicker\n\nThe number is milliseconds.\n1000ms = 1 second."
+      },
+      {
+        "type": "quiz",
+        "heading": "What does delay() do?",
+        "content": "Question: What does delay(1000) do in an Arduino sketch?\n\nType your answer.",
+        "keywords": [
+          "pause",
+          "wait",
+          "stop",
+          "1 second",
+          "1000",
+          "millisecond"
+        ]
+      }
+    ],
+    "code": "// Blink LED on pin 13\n// Task: change both 500 values to 250\nconst int LED_PIN = 13;\nvoid setup() {\n  pinMode(LED_PIN, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(LED_PIN, HIGH);  // LED on\n  delay(500);                   // ← change this\n  digitalWrite(LED_PIN, LOW);   // LED off\n  delay(500);                   // ← and this\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l5",
+    "num": 5,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "Variables and Data Types",
+    "tagline": "Store values with names. Learn int, float, bool, and String.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a variable?",
+        "content": "A variable is a named storage location for a value.\n\nint count = 0;      // whole number\nfloat pi = 3.14;    // decimal number\nbool isOn = false;  // true or false\nString name = \"LED\"; // text\n\nChange a value:\ncount = count + 1;  // or count++\n\nUse it:\ndigitalWrite(LED_PIN, isOn ? HIGH : LOW);"
+      },
+      {
+        "type": "code",
+        "heading": "Watch the counter",
+        "content": "The code counts loop iterations. When count > 5:\n• LED blinks FAST (100ms)\n\nWhen count is ≤ 5:\n• LED blinks SLOW (500ms)\n\nAfter 10 loops it resets to 0.\n\nPress ▶ Run. Watch the LED change speed."
+      },
+      {
+        "type": "quiz",
+        "heading": "What type for a decimal?",
+        "content": "Question: Which data type would you use to store the value 3.14?\n\nA) int\nB) bool\nC) float\n\nType your answer.",
+        "keywords": [
+          "float",
+          "c"
+        ]
+      }
+    ],
+    "code": "int count = 0;\nconst int LED = 13;\nvoid setup() { pinMode(LED, OUTPUT); Serial.begin(9600); }\nvoid loop() {\n  count++;\n  Serial.print(\"count: \"); Serial.println(count);\n  if (count > 5) {\n    // fast blink\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  } else {\n    // slow blink\n    digitalWrite(LED, HIGH); delay(500);\n    digitalWrite(LED, LOW);  delay(500);\n  }\n  if (count >= 10) count = 0; // reset\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l6",
+    "num": 6,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "for Loops",
+    "tagline": "Repeat code a fixed number of times.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "for loop syntax",
+        "content": "for (int i = 0; i < 5; i++) {\n  // runs 5 times\n  // i goes: 0, 1, 2, 3, 4\n}\n\nThree parts separated by semicolons:\n1. int i = 0 — start value\n2. i < 5 — keep running while this is true\n3. i++ — increment i each time\n\nfor loops are perfect when you know how many times to repeat."
+      },
+      {
+        "type": "code",
+        "heading": "Flash 5 times fast",
+        "content": "The code flashes the LED 5 times quickly, then pauses 1 second.\n\nPress Run. Watch the burst pattern.\n\nTry:\n• Change 5 to 3 — fewer flashes\n• Change delay(100) to delay(50) — faster\n• Change delay(1000) to delay(2000) — longer pause"
+      },
+      {
+        "type": "quiz",
+        "heading": "How many iterations?",
+        "content": "Question: If a for loop starts at i=0 and runs while i < 8, how many times does the loop body run?\n\nType your answer.",
+        "keywords": [
+          "8",
+          "eight"
+        ]
+      }
+    ],
+    "code": "const int LED = 13;\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i < 5; i++) {\n    digitalWrite(LED, HIGH); delay(100);\n    digitalWrite(LED, LOW);  delay(100);\n  }\n  delay(1000); // pause after each burst\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l7",
+    "num": 7,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "Functions",
+    "tagline": "Write reusable functions to avoid repeating code.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a function?",
+        "content": "A function is a named block of reusable code:\n\nvoid flash(int times, int ms) {\n  for (int i = 0; i < times; i++) {\n    digitalWrite(13, HIGH); delay(ms);\n    digitalWrite(13, LOW);  delay(ms);\n  }\n}\n\nCall it anywhere:\nflash(3, 100);  // 3 fast flashes\nflash(1, 500);  // 1 slow flash\n\nDRY principle: Don't Repeat Yourself."
+      },
+      {
+        "type": "code",
+        "heading": "Call flash() with different arguments",
+        "content": "The code calls flash() with different arguments:\n• flash(2, 150) — 2 flashes at 150ms\n• flash(5, 80)  — 5 fast flashes\n• flash(1, 800) — 1 long flash\n\nPress Run. Watch the different patterns.\n\nTry adding flash(10, 50); — 10 very fast flashes."
+      },
+      {
+        "type": "quiz",
+        "heading": "Why use functions?",
+        "content": "Question: What is the main advantage of putting code inside a function?\n\nType your answer.",
+        "keywords": [
+          "reuse",
+          "repeat",
+          "dry",
+          "once",
+          "cleaner",
+          "readable"
+        ]
+      }
+    ],
+    "code": "const int LED = 13;\nvoid flash(int times, int ms) {\n  for (int i = 0; i < times; i++) {\n    digitalWrite(LED, HIGH); delay(ms);\n    digitalWrite(LED, LOW);  delay(ms);\n  }\n}\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  flash(2, 150);\n  delay(300);\n  flash(5, 80);\n  delay(300);\n  flash(1, 800);\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l8",
+    "num": 8,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "analogWrite — Fade LED",
+    "tagline": "Use PWM to smoothly fade an LED from dim to bright.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "PWM and analogWrite",
+        "content": "analogWrite() generates a PWM (Pulse Width Modulation) signal.\nIt switches the pin very fast to simulate different voltages.\n\nanalogWrite(pin, value)\n• value 0 = fully OFF\n• value 128 = 50% brightness\n• value 255 = fully ON\n\nPWM pins on Uno: 3, 5, 6, 9, 10, 11\n(marked with ~ symbol)"
+      },
+      {
+        "type": "wire",
+        "heading": "Move LED to pin 9",
+        "content": "Wire pin 9 (not 13) to the LED:\n1. Arduino pin 9 → Resistor (r1:1)\n2. Resistor (r1:2) → LED Anode (led1:A)\n3. LED Cathode (led1:C) → Arduino GND\n\nPin 9 is a PWM pin on the Uno."
+      },
+      {
+        "type": "code",
+        "heading": "Watch the smooth fade",
+        "content": "Press ▶ Run.\n\nThe LED fades from OFF → full brightness → OFF in a smooth loop.\n\nThe for loops go 0→255 and 255→0, calling analogWrite each step.\n\nTry changing delay(8) to delay(2) for a faster fade."
+      },
+      {
+        "type": "quiz",
+        "heading": "Maximum analogWrite value?",
+        "content": "Question: What is the maximum value you can pass to analogWrite()?\n\nType your answer.",
+        "keywords": [
+          "255"
+        ]
+      }
+    ],
+    "code": "const int LED = 9; // must be a PWM pin!\nvoid setup() { pinMode(LED, OUTPUT); }\nvoid loop() {\n  for (int i = 0; i <= 255; i++) { analogWrite(LED, i); delay(8); }\n  for (int i = 255; i >= 0; i--) { analogWrite(LED, i); delay(8); }\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l9",
+    "num": 9,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "Serial Monitor",
+    "tagline": "Print messages from Arduino to your computer.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Serial communication",
+        "content": "The Arduino can send text to your computer through the USB cable.\n\nIn setup():\nSerial.begin(9600);  // start at 9600 baud\n\nIn loop():\nSerial.println(value);  // print + new line\nSerial.print(value);    // print without new line\n\nOpen the Serial Monitor panel in Velxio (bottom of screen) to see output."
+      },
+      {
+        "type": "code",
+        "heading": "Print LED state",
+        "content": "The code blinks the LED and prints \"LED ON\" / \"LED OFF\" with the timestamp.\n\nPress ▶ Run, then open the Serial Monitor (look for it at the bottom).\n\nYou should see messages like:\n  LED ON  - 500ms\n  LED OFF - 1000ms\n\nSerial is your best debugging tool!"
+      },
+      {
+        "type": "quiz",
+        "heading": "What baud rate?",
+        "content": "Question: What baud rate number is used in Serial.begin() in this sketch?\n\nType your answer.",
+        "keywords": [
+          "9600"
+        ]
+      }
+    ],
+    "code": "const int LED = 13;\nint elapsed = 0;\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n  Serial.println(\"Ustaad Blink started\");\n}\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  Serial.print(\"LED ON  - \"); Serial.print(elapsed); Serial.println(\"ms\");\n  delay(500); elapsed += 500;\n  digitalWrite(LED, LOW);\n  Serial.print(\"LED OFF - \"); Serial.print(elapsed); Serial.println(\"ms\");\n  delay(500); elapsed += 500;\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l10",
+    "num": 10,
+    "level": 1,
+    "board": "arduino-uno",
+    "title": "Level 1 Review",
+    "tagline": "Build the LED blink circuit from memory. No hints.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Test yourself",
+        "content": "You have finished Level 1!\n\nIn this review lesson, build everything from memory:\n• Arduino Uno + 220Ω resistor + Red LED\n• Wire: pin 13 → resistor → LED A → LED C → GND\n• Sketch: blink at 250ms (twice per second)\n\nNo peeking at previous lessons. You can do this!"
+      },
+      {
+        "type": "wire",
+        "heading": "Wire it from memory",
+        "content": "Start from the empty canvas. Wire the full circuit:\n1. pin 13 → r1:1\n2. r1:2 → led1:A\n3. led1:C → GND\n\nThen write the full sketch in the editor below."
+      },
+      {
+        "type": "code",
+        "heading": "Write the sketch from scratch",
+        "content": "Write the blink sketch yourself — do NOT copy:\n1. In setup(): set pin 13 as OUTPUT\n2. In loop(): HIGH, delay(250), LOW, delay(250)\n\nPress Run. The LED should blink 2× per second."
+      },
+      {
+        "type": "quiz",
+        "heading": "Explain it in your own words",
+        "content": "Question: In 2–3 sentences, explain why the LED needs a resistor.\n\nType your answer.",
+        "keywords": [
+          "current",
+          "limit",
+          "burn",
+          "protect",
+          "ohm",
+          "resistor",
+          "too much"
+        ]
+      }
+    ],
+    "code": "// Write the sketch from memory!\nvoid setup() {\n  // configure pin 13\n}\nvoid loop() {\n  // blink!\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l11",
+    "num": 11,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "Push Button Basics",
+    "tagline": "Connect a button and control an LED with hardware only.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "How a push button works",
+        "content": "A push button connects two pins when pressed.\n• Pressed → pins connected → current flows\n• Released → pins disconnected → no current\n\nIn Velxio, the pushbutton has 4 pins.\nOpposite pairs (1&2, 3&4) are always connected.\nThe bridge between pairs opens/closes on press."
+      },
+      {
+        "type": "wire",
+        "heading": "Hardware-only circuit",
+        "content": "Wire a button directly to control the LED (no code):\n1. Arduino 5V → Button pin 1\n2. Button pin 2 → Resistor r1:1\n3. Resistor r1:2 → LED Anode (A)\n4. LED Cathode (C) → Arduino GND\n\nPress the button in the simulator. LED lights while held!"
+      },
+      {
+        "type": "run",
+        "heading": "Press the button",
+        "content": "Press ▶ Run, then CLICK the button on the canvas.\n\nThe LED lights while the button is held.\nRelease → LED goes dark.\n\nThis is a hardware-only circuit — the Arduino is just providing 5V power. No code needed!"
+      },
+      {
+        "type": "quiz",
+        "heading": "Why does LED turn off?",
+        "content": "Question: Why does the LED turn off when you release the button?\n\nType your answer.",
+        "keywords": [
+          "circuit",
+          "open",
+          "break",
+          "disconnects",
+          "no current",
+          "path",
+          "broken"
+        ]
+      }
+    ],
+    "code": "// No code needed for this lesson!\n// The LED is controlled by hardware only.\nvoid setup() {}\nvoid loop() {}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l12",
+    "num": 12,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "digitalRead + INPUT_PULLUP",
+    "tagline": "Read a button state in code using the internal pull-up resistor.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "INPUT_PULLUP",
+        "content": "The Arduino has a built-in pull-up resistor on every digital pin.\n\npinMode(2, INPUT_PULLUP);\n\nWith INPUT_PULLUP wiring (button between pin and GND):\n• Button NOT pressed → reads HIGH\n• Button pressed (connects to GND) → reads LOW\n\nThis is INVERTED logic! Pressed = LOW."
+      },
+      {
+        "type": "wire",
+        "heading": "Wire button to pin 2",
+        "content": "Wire the button with INPUT_PULLUP:\n1. Button pin 1 → Arduino pin 2\n2. Button pin 2 → Arduino GND\n\nAnd LED circuit:\n3. Arduino pin 13 → Resistor r1\n4. Resistor → LED Anode (A)\n5. LED Cathode (C) → Arduino GND\n\nNo external pull-up resistor needed!"
+      },
+      {
+        "type": "code",
+        "heading": "Light LED while button pressed",
+        "content": "The code reads button state and controls the LED.\n\nPress ▶ Run, then click the button in the simulator.\n\n• Press: LED lights\n• Release: LED goes off\n\nNotice: we check for LOW (not HIGH) because INPUT_PULLUP inverts."
+      },
+      {
+        "type": "quiz",
+        "heading": "Inverted logic?",
+        "content": "Question: With INPUT_PULLUP, what does digitalRead(2) return when the button IS pressed?\n\nA) HIGH\nB) LOW\n\nType your answer.",
+        "keywords": [
+          "low",
+          "b"
+        ]
+      }
+    ],
+    "code": "void setup() {\n  pinMode(2, INPUT_PULLUP); // button\n  pinMode(13, OUTPUT);      // LED\n}\nvoid loop() {\n  // LOW means pressed with INPUT_PULLUP\n  if (digitalRead(2) == LOW) {\n    digitalWrite(13, HIGH);\n  } else {\n    digitalWrite(13, LOW);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l13",
+    "num": 13,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "Edge Detection",
+    "tagline": "Detect exactly when a button is pressed, not while held.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Rising and falling edges",
+        "content": "digitalRead() shows current state.\nBut sometimes you want the MOMENT it changes.\n\nFalling edge (pressed):\n  current = LOW\n  last    = HIGH\n  → button was JUST pressed\n\nRising edge (released):\n  current = HIGH\n  last    = LOW\n  → button was JUST released\n\nStore the last state: bool last = HIGH;"
+      },
+      {
+        "type": "code",
+        "heading": "Count button presses",
+        "content": "The code counts button presses using edge detection.\n\nPress ▶ Run. Click the button multiple times.\n\nOpen the Serial Monitor — you should see the count incrementing by exactly 1 each press.\n\nWithout edge detection, holding the button would count thousands of times!"
+      },
+      {
+        "type": "quiz",
+        "heading": "What is an edge?",
+        "content": "Question: What is a \"falling edge\" in terms of button reading?\n\nType your answer.",
+        "keywords": [
+          "high to low",
+          "change",
+          "transition",
+          "just pressed",
+          "was high now low"
+        ]
+      }
+    ],
+    "code": "bool lastState = HIGH;\nint count = 0;\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  Serial.begin(9600);\n  Serial.println(\"Count button presses:\");\n}\nvoid loop() {\n  bool current = digitalRead(2);\n  if (current == LOW && lastState == HIGH) {\n    // Falling edge — button just pressed\n    count++;\n    Serial.print(\"Press #\"); Serial.println(count);\n  }\n  lastState = current;\n  delay(10); // small debounce\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l14",
+    "num": 14,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "Toggle — Press Once On, Again Off",
+    "tagline": "Build a toggle switch: press to flip LED state.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Boolean toggle",
+        "content": "A toggle remembers state using a boolean variable:\n\nbool ledOn = false;\n\nOn each press:\nledOn = !ledOn; // ! flips: false→true, true→false\ndigitalWrite(13, ledOn); // HIGH if true, LOW if false\n\nCombined with edge detection, one press = one toggle."
+      },
+      {
+        "type": "code",
+        "heading": "Test the toggle",
+        "content": "Press ▶ Run. Click the button in the simulator.\n\n• Click 1 → LED ON\n• Click 2 → LED OFF\n• Click 3 → LED ON\n• ...\n\nThe LED remembers its state between presses."
+      },
+      {
+        "type": "quiz",
+        "heading": "What does ! do?",
+        "content": "Question: If ledOn = true, what is !ledOn?\n\nType your answer.",
+        "keywords": [
+          "false",
+          "not true",
+          "opposite",
+          "flip"
+        ]
+      }
+    ],
+    "code": "bool last = HIGH;\nbool ledOn = false;\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  bool cur = digitalRead(2);\n  if (cur == LOW && last == HIGH) { // falling edge\n    ledOn = !ledOn;                 // flip state\n    digitalWrite(13, ledOn);\n  }\n  last = cur;\n  delay(10);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l15",
+    "num": 15,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "millis() — Non-Blocking Timing",
+    "tagline": "Time events without blocking the whole program.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "The problem with delay()",
+        "content": "delay() pauses the ENTIRE program.\nWhile waiting, nothing else can happen.\n\nmillis() returns how many milliseconds have passed since power-on.\n\nunsigned long prev = 0;\nvoid loop() {\n  if (millis() - prev >= 500) {\n    prev = millis();\n    // do something every 500ms\n  }\n  // other code runs here too!\n}"
+      },
+      {
+        "type": "code",
+        "heading": "Blink without blocking",
+        "content": "The code blinks the LED every 500ms using millis() — but notice: the Serial.println inside loop() runs at FULL SPEED (thousands of times per second), only the LED timing is controlled.\n\nPress Run. Watch both happen simultaneously."
+      },
+      {
+        "type": "quiz",
+        "heading": "Why use millis()?",
+        "content": "Question: What is the main advantage of millis() over delay()?\n\nType your answer.",
+        "keywords": [
+          "non-blocking",
+          "doesnt block",
+          "other code",
+          "simultaneously",
+          "parallel",
+          "both"
+        ]
+      }
+    ],
+    "code": "const int LED = 13;\nunsigned long lastBlink = 0;\nbool ledState = false;\nvoid setup() { pinMode(LED, OUTPUT); Serial.begin(9600); }\nvoid loop() {\n  // Check if 500ms has passed\n  if (millis() - lastBlink >= 500) {\n    lastBlink = millis();\n    ledState = !ledState;\n    digitalWrite(LED, ledState);\n    Serial.print(\"LED: \"); Serial.println(ledState ? \"ON\" : \"OFF\");\n  }\n  // This runs at full speed — not blocked!\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l16",
+    "num": 16,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "Arrays — Multiple LEDs",
+    "tagline": "Control several LEDs with one array and a for loop.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Arrays in Arduino",
+        "content": "An array stores multiple values of the same type:\n\nint pins[] = {9, 10, 11}; // array of 3 ints\n\nAccess elements:\npins[0] is 9\npins[1] is 10\npins[2] is 11\n\nLoop through:\nfor (int i = 0; i < 3; i++) {\n  digitalWrite(pins[i], HIGH);\n}"
+      },
+      {
+        "type": "code",
+        "heading": "LED chaser",
+        "content": "Three LEDs on pins 9, 10, 11 chase each other.\n\nPress Run. Watch the pattern.\n\nTry: change the order in the pins[] array.\n• {9,11,10} — different order\n• Add a 4th LED and pin to the array"
+      },
+      {
+        "type": "quiz",
+        "heading": "Array index",
+        "content": "Question: In the array int leds[] = {9,10,11,12}, what is leds[2]?\n\nType your answer.",
+        "keywords": [
+          "11"
+        ]
+      }
+    ],
+    "code": "int leds[] = {9, 10, 11};\nint numLeds = 3;\nvoid setup() {\n  for (int i = 0; i < numLeds; i++) {\n    pinMode(leds[i], OUTPUT);\n  }\n}\nvoid loop() {\n  for (int i = 0; i < numLeds; i++) {\n    digitalWrite(leds[i], HIGH); delay(200);\n    digitalWrite(leds[i], LOW);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 280,
+        "y": 60,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r2",
+        "x": 280,
+        "y": 130,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r3",
+        "x": 280,
+        "y": 200,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 380,
+        "y": 40,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led2",
+        "x": 380,
+        "y": 110,
+        "properties": {
+          "color": "green"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led3",
+        "x": 380,
+        "y": 180,
+        "properties": {
+          "color": "blue"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l17",
+    "num": 17,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "while Loops",
+    "tagline": "Repeat code until a condition becomes false.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "while loop",
+        "content": "while (condition) {\n  // runs as long as condition is true\n}\n\nExample:\nint x = 0;\nwhile (x < 5) {\n  x++; // eventually x = 5, loop ends\n}\n\nWarning: if the condition never becomes false, the loop runs forever and the program hangs!\n\nUse for loops when you know the count.\nUse while loops when you do not."
+      },
+      {
+        "type": "code",
+        "heading": "Flash exactly 10 times",
+        "content": "The sketch flashes LED exactly 10 times in setup(), then stops.\n\nAfter the 10 flashes, loop() does nothing.\n\nPress Run. Count the flashes — should be exactly 10."
+      },
+      {
+        "type": "quiz",
+        "heading": "Infinite loop risk",
+        "content": "Question: What would happen if you wrote while(true) with no break?\n\nType your answer.",
+        "keywords": [
+          "forever",
+          "infinite",
+          "never stop",
+          "hangs",
+          "stuck",
+          "runs forever"
+        ]
+      }
+    ],
+    "code": "const int LED = 13;\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  int flashes = 0;\n  while (flashes < 10) {\n    digitalWrite(LED, HIGH); delay(200);\n    digitalWrite(LED, LOW);  delay(200);\n    flashes++;\n  }\n  Serial.begin(9600);\n  Serial.println(\"Done — flashed 10 times!\");\n}\nvoid loop() {\n  // nothing — sketch finished\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l18",
+    "num": 18,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "State Machines",
+    "tagline": "Organise complex behaviour with named states.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a state machine?",
+        "content": "A state machine tracks which state the system is in and transitions between states.\n\nenum State { SLOW, FAST, OFF };\nState current = SLOW;\n\nswitch (current) {\n  case SLOW: // blink slowly; break;\n  case FAST: // blink fast;  break;\n  case OFF:  // LED off;      break;\n}\n\nButton press triggers a transition: SLOW → FAST → OFF → SLOW."
+      },
+      {
+        "type": "code",
+        "heading": "Button cycles through states",
+        "content": "Each button press cycles through:\nSLOW → FAST → OFF → SLOW\n\nThe LED blinks differently in each state.\n\nPress Run. Click the button to cycle states.\nWatch the Serial Monitor for state names."
+      },
+      {
+        "type": "quiz",
+        "heading": "What is a state?",
+        "content": "Question: What is a \"state\" in a state machine?\n\nType your answer.",
+        "keywords": [
+          "mode",
+          "condition",
+          "current",
+          "which",
+          "behavior",
+          "operating"
+        ]
+      }
+    ],
+    "code": "enum State { SLOW, FAST, OFF };\nState current = SLOW;\nbool last = HIGH;\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(13, OUTPUT);\n  Serial.begin(9600);\n}\nvoid loop() {\n  bool btn = digitalRead(2);\n  if (btn == LOW && last == HIGH) {\n    current = (State)((current + 1) % 3);\n    const char* names[] = {\"SLOW\",\"FAST\",\"OFF\"};\n    Serial.print(\"State: \"); Serial.println(names[current]);\n  }\n  last = btn;\n  if (current == SLOW) { digitalWrite(13,HIGH); delay(500); digitalWrite(13,LOW); delay(500); }\n  else if (current == FAST) { digitalWrite(13,HIGH); delay(100); digitalWrite(13,LOW); delay(100); }\n  else { digitalWrite(13, LOW); delay(100); }\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l19",
+    "num": 19,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "Potentiometer",
+    "tagline": "Read an analog sensor and use map() to scale the value.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Analog input",
+        "content": "analogRead(A0) reads voltage on pin A0.\nReturns 0 (0V) to 1023 (5V).\n\nmap() rescales a range:\nmap(value, 0, 1023, 0, 255)\nMaps 0–1023 to 0–255.\n\nA potentiometer is a variable resistor with 3 pins:\n• GND\n• Signal (middle pin)\n• 5V\n\nTurning the knob changes the voltage on the signal pin."
+      },
+      {
+        "type": "wire",
+        "heading": "Wire the potentiometer",
+        "content": "Wire the potentiometer:\n1. Pot GND → Arduino GND\n2. Pot Signal (middle) → Arduino A0\n3. Pot 5V → Arduino 5V\n\nAnd the LED on pin 9 (PWM):\n4. pin 9 → resistor → LED A → LED C → GND\n\nTurn the knob to control brightness!"
+      },
+      {
+        "type": "code",
+        "heading": "Knob controls brightness",
+        "content": "Turn the knob in the simulator.\n\nThe LED gets brighter and dimmer.\n\nOpen Serial Monitor to see the raw analogRead value (0–1023)."
+      },
+      {
+        "type": "quiz",
+        "heading": "Maximum analogRead value",
+        "content": "Question: What value does analogRead() return when the input voltage is 5V?\n\nType your answer.",
+        "keywords": [
+          "1023"
+        ]
+      }
+    ],
+    "code": "void setup() { Serial.begin(9600); }\nvoid loop() {\n  int raw = analogRead(A0);               // 0 to 1023\n  int bright = map(raw, 0, 1023, 0, 255); // 0 to 255\n  analogWrite(9, bright);\n  Serial.print(\"Raw: \"); Serial.print(raw);\n  Serial.print(\"  Brightness: \"); Serial.println(bright);\n  delay(100);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-potentiometer",
+        "id": "pot1",
+        "x": 300,
+        "y": 80,
+        "properties": {
+          "value": 128
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 390,
+        "y": 80,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 500,
+        "y": 60,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l20",
+    "num": 20,
+    "level": 2,
+    "board": "arduino-uno",
+    "title": "Level 2 Review — Traffic Light",
+    "tagline": "Build a 3-LED traffic light with correct timing.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Traffic light challenge",
+        "content": "Build a traffic light with 3 LEDs:\n• Red LED on pin 11\n• Yellow LED on pin 10\n• Green LED on pin 9\n\nTiming:\n• Red: 3 seconds\n• Yellow: 1 second\n• Green: 2 seconds\n\nUse an array and a for loop to cycle through them."
+      },
+      {
+        "type": "wire",
+        "heading": "Wire 3 LEDs",
+        "content": "Wire three separate LED circuits:\n• Pin 9 → 220Ω → Green LED\n• Pin 10 → 220Ω → Yellow LED\n• Pin 11 → 220Ω → Red LED\n\nAll LED cathodes (C) go to Arduino GND."
+      },
+      {
+        "type": "code",
+        "heading": "Write the traffic light sketch",
+        "content": "Press Run. Watch the traffic light sequence.\n\nTry:\n• Change the timing array values\n• Add a pedestrian button that extends the red phase"
+      },
+      {
+        "type": "quiz",
+        "heading": "What is the full cycle time?",
+        "content": "Question: With the default timing (red=3s, yellow=1s, green=2s), how many seconds does one complete traffic light cycle take?\n\nType your answer.",
+        "keywords": [
+          "6",
+          "six",
+          "6 seconds"
+        ]
+      }
+    ],
+    "code": "int pins[] = {11, 10, 9}; // red, yellow, green\nint times[] = {3000, 1000, 2000};\nvoid setup() {\n  for (int i=0; i<3; i++) pinMode(pins[i], OUTPUT);\n}\nvoid loop() {\n  for (int i=0; i<3; i++) {\n    digitalWrite(pins[i], HIGH);\n    delay(times[i]);\n    digitalWrite(pins[i], LOW);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 280,
+        "y": 50,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r2",
+        "x": 280,
+        "y": 120,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r3",
+        "x": 280,
+        "y": 190,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 380,
+        "y": 30,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led2",
+        "x": 380,
+        "y": 100,
+        "properties": {
+          "color": "yellow"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led3",
+        "x": 380,
+        "y": 170,
+        "properties": {
+          "color": "green"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l21",
+    "num": 21,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Passive Buzzer + tone()",
+    "tagline": "Make sound with a buzzer using frequency.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "How a passive buzzer works",
+        "content": "A passive buzzer needs an oscillating signal to make sound.\n\ntone(pin, frequency)  — plays a tone\nnoTone(pin)           — stops the tone\n\nFrequency determines pitch:\n• 262 Hz = C4 (middle C)\n• 440 Hz = A4 (standard tuning)\n• 880 Hz = A5 (one octave higher)\n\nHigher frequency = higher pitch."
+      },
+      {
+        "type": "wire",
+        "heading": "Wire the buzzer",
+        "content": "Wire the buzzer:\n1. Arduino pin 8 → Buzzer positive (+)\n2. Buzzer negative (−) → Arduino GND\n\nOnly 2 wires needed!"
+      },
+      {
+        "type": "code",
+        "heading": "Hear the tones",
+        "content": "Press Run.\n\nYou hear 1kHz for 1 second, then silence for 0.5 seconds.\n\nTry changing 1000 to:\n• 440 — musical note A\n• 262 — note C (middle C)\n• 880 — note A an octave higher"
+      },
+      {
+        "type": "quiz",
+        "heading": "What is the frequency of A4?",
+        "content": "Question: What frequency in Hz is the musical note A4?\n\nType your answer.",
+        "keywords": [
+          "440"
+        ]
+      }
+    ],
+    "code": "void setup() { pinMode(8, OUTPUT); }\nvoid loop() {\n  tone(8, 1000);   // 1kHz tone\n  delay(1000);\n  noTone(8);       // silence\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 300,
+        "y": 80,
+        "properties": {}
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l22",
+    "num": 22,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Play a Melody",
+    "tagline": "Map musical notes to frequencies and play Twinkle Twinkle.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Notes as frequencies",
+        "content": "Musical notes are specific frequencies:\n\n#define C4 262\n#define D4 294\n#define E4 330\n#define F4 349\n#define G4 392\n#define A4 440\n#define B4 494\n\nStore melody and durations in arrays:\nint melody[] = {C4, C4, G4, G4};\nint durations[] = {400, 400, 400, 400};"
+      },
+      {
+        "type": "code",
+        "heading": "Hear Twinkle Twinkle",
+        "content": "Press Run.\n\nYou hear the first phrase of Twinkle Twinkle Little Star.\n\nTry: edit the melody[] and durations[] arrays to change the song!"
+      },
+      {
+        "type": "quiz",
+        "heading": "What is a semitone?",
+        "content": "Question: If C4 = 262Hz, approximately what is C#4 (one semitone higher)?\n\nType your answer (round to nearest whole number).",
+        "keywords": [
+          "277",
+          "278"
+        ]
+      }
+    ],
+    "code": "#define C4 262\n#define D4 294\n#define E4 330\n#define F4 349\n#define G4 392\n#define A4 440\n\n// Twinkle Twinkle Little Star (first phrase)\nint melody[]    = {C4,C4,G4,G4,A4,A4,G4};\nint durations[] = {400,400,400,400,400,400,800};\nint notes = 7;\n\nvoid setup() { pinMode(8, OUTPUT); }\nvoid loop() {\n  for (int i=0; i<notes; i++) {\n    tone(8, melody[i]);\n    delay(durations[i]);\n    noTone(8);\n    delay(50); // gap between notes\n  }\n  delay(1000);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 300,
+        "y": 80,
+        "properties": {}
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l23",
+    "num": 23,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Button + Buzzer",
+    "tagline": "Press the button to play a note. Release to stop.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Combining input and output",
+        "content": "Now combine everything you have learned:\n• Button on pin 2 (INPUT_PULLUP)\n• Buzzer on pin 8\n• LED on pin 13\n\nWhen button is pressed:\n  → LED lights\n  → Buzzer plays A4\n\nWhen released:\n  → LED off\n  → Buzzer stops\n\nThis is exactly how a simple doorbell works."
+      },
+      {
+        "type": "wire",
+        "heading": "Wire all three",
+        "content": "Wire:\n1. Button → pin 2 and GND\n2. Buzzer → pin 8 and GND\n3. LED → 220Ω → pin 13 → GND"
+      },
+      {
+        "type": "code",
+        "heading": "Hold the button",
+        "content": "Press Run. Hold the button in the simulator.\n\nLED on + buzzer playing while held.\nRelease → both stop."
+      },
+      {
+        "type": "quiz",
+        "heading": "What note plays?",
+        "content": "Question: What musical note corresponds to 440Hz?\n\nType your answer.",
+        "keywords": [
+          "a4",
+          "a",
+          "la"
+        ]
+      }
+    ],
+    "code": "void setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(8, OUTPUT);\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  if (digitalRead(2) == LOW) { // pressed\n    tone(8, 440);\n    digitalWrite(13, HIGH);\n  } else { // released\n    noTone(8);\n    digitalWrite(13, LOW);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 300,
+        "y": 80,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l24",
+    "num": 24,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Potentiometer + analogRead()",
+    "tagline": "Turn a knob and read a number from 0 to 1023.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a potentiometer?",
+        "content": "A potentiometer (pot) is a resistor with a knob. It has 3 pins:\n• VCC — connect to 5V\n• GND — connect to ground\n• SIG — the middle \"wiper\" pin\n\nTurning the knob moves the wiper, so SIG outputs any voltage between 0V and 5V. Volume knobs on old radios are potentiometers."
+      },
+      {
+        "type": "explain",
+        "heading": "analogRead()",
+        "content": "Digital pins only know HIGH or LOW. Analog pins A0–A5 measure a voltage and turn it into a number:\n\n0V  → 0\n2.5V → about 512\n5V  → 1023\n\nint value = analogRead(A0);\n\nThe Uno uses a 10-bit converter, so there are 2^10 = 1024 possible values."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "The circuit is already wired:\n1. Pot VCC → Arduino 5V\n2. Pot GND → Arduino GND\n3. Pot SIG → Arduino A0\n\nClick each wire to see where it goes."
+      },
+      {
+        "type": "run",
+        "heading": "Turn the knob",
+        "content": "Press ▶ Run and open the Serial Monitor.\n\nClick the potentiometer and drag the knob. Watch the number change between 0 and 1023."
+      },
+      {
+        "type": "quiz",
+        "heading": "Half way",
+        "content": "Question: If the knob is exactly in the middle, roughly what does analogRead() return?\n\nType your answer.",
+        "keywords": [
+          "512",
+          "511",
+          "510",
+          "513",
+          "half"
+        ]
+      }
+    ],
+    "code": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);   // 0..1023\n  Serial.print(\"Pot value: \");\n  Serial.println(value);\n  delay(200);\n}",
+    "components": [
+      {
+        "type": "wokwi-potentiometer",
+        "id": "pot1",
+        "x": 320,
+        "y": 80,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w1",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w2",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w3",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "SIG"
+        },
+        "color": "blue",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l25",
+    "num": 25,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Fade an LED with PWM",
+    "tagline": "analogWrite() makes an LED glow smoothly brighter and dimmer.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is PWM?",
+        "content": "PWM (Pulse Width Modulation) switches a pin ON and OFF very fast — about 490 times per second.\n\nIf the pin is ON half the time, the LED looks half as bright. Your eye averages the flicker.\n\nanalogWrite(pin, value) takes a value from 0 (always off) to 255 (always on).\n\nOnly pins marked with ~ support PWM: 3, 5, 6, 9, 10, 11."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Pin 9 → 220Ω resistor → LED anode (A)\nLED cathode (C) → GND\n\nWe use pin 9 because it has the ~ PWM mark. Pin 13 has no PWM."
+      },
+      {
+        "type": "code",
+        "heading": "Breathe in, breathe out",
+        "content": "Press ▶ Run. The LED fades up for about 1.3 seconds, then fades down.\n\nTry: change delay(5) to delay(20) for a slow breathing light."
+      },
+      {
+        "type": "quiz",
+        "heading": "PWM range",
+        "content": "Question: What value do you pass to analogWrite() for full brightness?\n\nType your answer.",
+        "keywords": [
+          "255"
+        ]
+      }
+    ],
+    "code": "const int LED = 9;   // must be a ~PWM pin\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n}\n\nvoid loop() {\n  for (int b = 0; b <= 255; b++) {   // fade up\n    analogWrite(LED, b);\n    delay(5);\n  }\n  for (int b = 255; b >= 0; b--) {   // fade down\n    analogWrite(LED, b);\n    delay(5);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "yellow"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w4",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w5",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w6",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l26",
+    "num": 26,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Knob-controlled Dimmer",
+    "tagline": "Use map() to turn a 0–1023 reading into 0–255 brightness.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "The map() function",
+        "content": "analogRead() gives 0–1023 but analogWrite() wants 0–255. map() converts between ranges:\n\nint b = map(value, 0, 1023, 0, 255);\n\nmap(512, 0, 1023, 0, 255) → 127\n\nThis is how a light dimmer works: input knob → number → output brightness."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Pot: VCC → 5V, GND → GND, SIG → A0\nLED: pin 9 → 220Ω → LED A, LED C → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Dim the light",
+        "content": "Press ▶ Run. Turn the knob — the LED brightness follows it.\n\nOpen the Serial Monitor to see both numbers side by side."
+      },
+      {
+        "type": "quiz",
+        "heading": "Divide by four",
+        "content": "Question: Instead of map(), which simple division also converts 0–1023 into 0–255?\n\nType your answer.",
+        "keywords": [
+          "4",
+          "four",
+          "/ 4",
+          "/4"
+        ]
+      }
+    ],
+    "code": "void setup() {\n  pinMode(9, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n  int brightness = map(value, 0, 1023, 0, 255);\n  analogWrite(9, brightness);\n  Serial.print(value);\n  Serial.print(\" -> \");\n  Serial.println(brightness);\n  delay(50);\n}",
+    "components": [
+      {
+        "type": "wokwi-potentiometer",
+        "id": "pot1",
+        "x": 300,
+        "y": 200,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "white"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w7",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w8",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w9",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "SIG"
+        },
+        "color": "blue",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w10",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w11",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w12",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l27",
+    "num": 27,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Theremin: Knob Sets the Pitch",
+    "tagline": "Turn a potentiometer to play notes from low to high.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Sensors drive sound",
+        "content": "A theremin is an instrument you play without touching it. We build a simple version: a knob controls the pitch.\n\nint freq = map(analogRead(A0), 0, 1023, 200, 2000);\ntone(8, freq);\n\nLow knob → 200 Hz (deep), high knob → 2000 Hz (squeaky)."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Pot: VCC → 5V, GND → GND, SIG → A0\nBuzzer: pin 1 → Arduino pin 8, pin 2 → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Play it",
+        "content": "Press ▶ Run and turn the knob. The pitch follows your hand.\n\nTry: change 200 and 2000 to 262 and 523 to stay within one musical octave."
+      },
+      {
+        "type": "quiz",
+        "heading": "Higher pitch",
+        "content": "Question: Does a higher frequency make a higher or lower sound?\n\nType your answer.",
+        "keywords": [
+          "higher",
+          "high"
+        ]
+      }
+    ],
+    "code": "void setup() {\n  pinMode(8, OUTPUT);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n  int freq = map(value, 0, 1023, 200, 2000);\n  tone(8, freq);\n  delay(20);\n}",
+    "components": [
+      {
+        "type": "wokwi-potentiometer",
+        "id": "pot1",
+        "x": 300,
+        "y": 200,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 330,
+        "y": 60,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w13",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w14",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w15",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "SIG"
+        },
+        "color": "blue",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w16",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "8"
+        },
+        "end": {
+          "componentId": "buz1",
+          "pinName": "1"
+        },
+        "color": "orange",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w17",
+        "start": {
+          "componentId": "buz1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l28",
+    "num": 28,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "RGB LED Colour Mixing",
+    "tagline": "Mix red, green and blue light to make any colour.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Three LEDs in one",
+        "content": "An RGB LED contains a red, a green and a blue LED in one package. It has 4 legs:\n• R, G, B — one for each colour\n• COM — the shared (common) leg\n\nOurs is common-cathode: COM goes to GND and each colour pin gets its own 220Ω resistor.\n\nMixing light:\nRed + Green = Yellow\nRed + Blue = Magenta\nGreen + Blue = Cyan\nAll three = White"
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Pin 9 → 220Ω → R\nPin 10 → 220Ω → G\nPin 11 → 220Ω → B\nCOM → GND\n\nAll three pins have the ~ PWM mark, so each colour can be dimmed."
+      },
+      {
+        "type": "code",
+        "heading": "Cycle the colours",
+        "content": "Press ▶ Run. The LED shows red, green, blue, yellow, cyan, magenta, then white.\n\nTry: setColor(255, 80, 0) for orange."
+      },
+      {
+        "type": "quiz",
+        "heading": "Make yellow",
+        "content": "Question: Which two colours of light do you mix to get yellow?\n\nType your answer.",
+        "keywords": [
+          "red",
+          "green"
+        ]
+      }
+    ],
+    "code": "void setColor(int r, int g, int b) {\n  analogWrite(9, r);\n  analogWrite(10, g);\n  analogWrite(11, b);\n}\n\nvoid setup() {\n  pinMode(9, OUTPUT);\n  pinMode(10, OUTPUT);\n  pinMode(11, OUTPUT);\n}\n\nvoid loop() {\n  setColor(255, 0, 0);     delay(700);  // red\n  setColor(0, 255, 0);     delay(700);  // green\n  setColor(0, 0, 255);     delay(700);  // blue\n  setColor(255, 255, 0);   delay(700);  // yellow\n  setColor(0, 255, 255);   delay(700);  // cyan\n  setColor(255, 0, 255);   delay(700);  // magenta\n  setColor(255, 255, 255); delay(700);  // white\n}",
+    "components": [
+      {
+        "type": "wokwi-resistor",
+        "id": "rr",
+        "x": 300,
+        "y": 90,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "rg",
+        "x": 300,
+        "y": 140,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "rb",
+        "x": 300,
+        "y": 190,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-rgb-led",
+        "id": "rgb1",
+        "x": 440,
+        "y": 110,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w18",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "rr",
+          "pinName": "1"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w19",
+        "start": {
+          "componentId": "rr",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "rgb1",
+          "pinName": "R"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w20",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "10"
+        },
+        "end": {
+          "componentId": "rg",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w21",
+        "start": {
+          "componentId": "rg",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "rgb1",
+          "pinName": "G"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w22",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "11"
+        },
+        "end": {
+          "componentId": "rb",
+          "pinName": "1"
+        },
+        "color": "blue",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w23",
+        "start": {
+          "componentId": "rb",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "rgb1",
+          "pinName": "B"
+        },
+        "color": "blue",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w24",
+        "start": {
+          "componentId": "rgb1",
+          "pinName": "COM"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l29",
+    "num": 29,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Servo Motor Sweep",
+    "tagline": "Move a motor to an exact angle between 0° and 180°.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a servo?",
+        "content": "A servo is a small motor that turns to an exact angle and holds it. Inside it has a motor, gears and a position sensor.\n\nIt has 3 wires:\n• V+ (red) → 5V\n• GND (brown/black) → GND\n• PWM (orange) → a signal pin\n\nServos steer RC cars, move robot arms and open automatic doors."
+      },
+      {
+        "type": "explain",
+        "heading": "The Servo library",
+        "content": "#include <Servo.h>\nServo s;\n\ns.attach(9);   // signal on pin 9\ns.write(90);   // go to 90 degrees\n\nThe library generates the special pulse the servo needs, so you only give it an angle."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Servo V+ → 5V\nServo GND → GND\nServo PWM → pin 9"
+      },
+      {
+        "type": "run",
+        "heading": "Watch it sweep",
+        "content": "Press ▶ Run. The servo arm sweeps from 0° to 180° and back.\n\nTry: change the step from 2 to 10 for a jerky robot motion."
+      },
+      {
+        "type": "quiz",
+        "heading": "Servo range",
+        "content": "Question: What is the normal angle range of a hobby servo?\n\nType your answer.",
+        "keywords": [
+          "180",
+          "0 to 180",
+          "0-180"
+        ]
+      }
+    ],
+    "code": "#include <Servo.h>\n\nServo arm;\n\nvoid setup() {\n  arm.attach(9);\n}\n\nvoid loop() {\n  for (int a = 0; a <= 180; a += 2) {\n    arm.write(a);\n    delay(15);\n  }\n  for (int a = 180; a >= 0; a -= 2) {\n    arm.write(a);\n    delay(15);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-servo",
+        "id": "sv1",
+        "x": 360,
+        "y": 120,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w25",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "sv1",
+          "pinName": "V+"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w26",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "end": {
+          "componentId": "sv1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w27",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "sv1",
+          "pinName": "PWM"
+        },
+        "color": "orange",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l30",
+    "num": 30,
+    "level": 3,
+    "board": "arduino-uno",
+    "title": "Knob-controlled Servo",
+    "tagline": "Steer a servo by hand: input → map() → motor.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Closing the loop",
+        "content": "This lesson combines Level 3:\n• analogRead() reads the knob (0–1023)\n• map() converts it to an angle (0–180)\n• Servo.write() moves the motor\n\nThe same pattern controls camera gimbals and the rudder of a model boat."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Pot: VCC → 5V, GND → GND, SIG → A0\nServo: V+ → 5V, GND → GND, PWM → pin 9\n\nThe pot and the servo share the 5V and GND pins."
+      },
+      {
+        "type": "run",
+        "heading": "Steer it",
+        "content": "Press ▶ Run. Turn the knob — the servo arm follows.\n\nLevel 3 complete! You can read analog input and drive sound, light and motion."
+      },
+      {
+        "type": "quiz",
+        "heading": "Map the angle",
+        "content": "Question: Write the map() call that turns a 0–1023 reading called value into a 0–180 angle.\n\nType your answer.",
+        "keywords": [
+          "map",
+          "1023",
+          "180"
+        ]
+      }
+    ],
+    "code": "#include <Servo.h>\n\nServo arm;\n\nvoid setup() {\n  arm.attach(9);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int value = analogRead(A0);\n  int angle = map(value, 0, 1023, 0, 180);\n  arm.write(angle);\n  Serial.println(angle);\n  delay(20);\n}",
+    "components": [
+      {
+        "type": "wokwi-potentiometer",
+        "id": "pot1",
+        "x": 300,
+        "y": 220,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-servo",
+        "id": "sv1",
+        "x": 380,
+        "y": 80,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w28",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w29",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w30",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "pot1",
+          "pinName": "SIG"
+        },
+        "color": "blue",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w31",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "sv1",
+          "pinName": "V+"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w32",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "end": {
+          "componentId": "sv1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w33",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "sv1",
+          "pinName": "PWM"
+        },
+        "color": "orange",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l31",
+    "num": 31,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Arduino Nano Intro",
+    "tagline": "Meet the Arduino Nano — compact but powerful.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Arduino Nano vs Uno",
+        "content": "The Arduino Nano has the SAME chip (ATmega328P) as the Uno but in a smaller form factor.\n\nSame features:\n• 14 digital pins\n• 8 analog pins (A0–A7, 2 more than Uno!)\n• Same programming language\n• USB Micro-B connector\n\nIdeal for breadboard projects because it fits directly on a breadboard."
+      },
+      {
+        "type": "code",
+        "heading": "Blink works the same",
+        "content": "The same blink code works on Nano.\n\nPress Run. The LED on pin 13 blinks.\n\nThe Nano even has a built-in LED on pin 13, just like the Uno."
+      },
+      {
+        "type": "quiz",
+        "heading": "What chip does Nano use?",
+        "content": "Question: What microcontroller chip does both the Arduino Uno and Nano use?\n\nType your answer.",
+        "keywords": [
+          "atmega328",
+          "atmega328p",
+          "328"
+        ]
+      }
+    ],
+    "code": "// Same code works on Arduino Nano!\nvoid setup() { pinMode(13, OUTPUT); }\nvoid loop() {\n  digitalWrite(13, HIGH); delay(500);\n  digitalWrite(13, LOW);  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-nano",
+        "id": "arduino-nano",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l32",
+    "num": 32,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Temperature Sensor (NTC Thermistor)",
+    "tagline": "Read temperature with a resistor that changes with heat.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a thermistor?",
+        "content": "A thermistor is a resistor whose resistance changes with temperature. NTC means Negative Temperature Coefficient:\n• Hotter → LOWER resistance\n• Colder → HIGHER resistance\n\nA 10kΩ NTC measures exactly 10,000Ω at 25°C. Thermistors are inside phone batteries, fever thermometers and air conditioners."
+      },
+      {
+        "type": "explain",
+        "heading": "From voltage to °C",
+        "content": "The sensor module puts the thermistor in a voltage divider and outputs a voltage on OUT.\n\nThe sketch does three steps:\n1. analogRead() → voltage\n2. voltage → resistance of the thermistor\n3. resistance → temperature with the Beta equation (B = 3950)\n\nYou do not need to memorise the formula. readTempC() does it for you."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "NTC VCC → Nano 5V\nNTC GND → Nano GND\nNTC OUT → Nano A1"
+      },
+      {
+        "type": "run",
+        "heading": "Read the temperature",
+        "content": "Press ▶ Run and open the Serial Monitor. It prints about 25°C.\n\nClick the sensor and drag its temperature slider. The reading follows."
+      },
+      {
+        "type": "quiz",
+        "heading": "NTC behaviour",
+        "content": "Question: When an NTC thermistor gets hotter, does its resistance go up or down?\n\nType your answer.",
+        "keywords": [
+          "down",
+          "lower",
+          "decrease",
+          "less",
+          "drop"
+        ]
+      }
+    ],
+    "code": "#define NTC_PIN A1\nconst float VCC = 5.0, SERIES_R = 10000.0, NOM_R = 10000.0;\nconst float B_COEFF = 3950.0, NOM_TEMP_K = 298.15;\n\nfloat readTempC() {\n  float v = analogRead(NTC_PIN) * (VCC / 1023.0);\n  float r = SERIES_R * v / (VCC - v);           // thermistor resistance\n  float st = log(r / NOM_R) / B_COEFF + 1.0 / NOM_TEMP_K;\n  return (1.0 / st) - 273.15;                    // Kelvin to Celsius\n}\n\nvoid setup() { Serial.begin(9600); }\n\nvoid loop() {\n  float t = readTempC();\n  Serial.print(\"Temperature: \");\n  Serial.print(t, 1);\n  Serial.println(\" C\");\n  delay(1000);\n}",
+    "components": [
+      {
+        "type": "wokwi-ntc-temperature-sensor",
+        "id": "ntc1",
+        "x": 300,
+        "y": 120,
+        "properties": {
+          "temperature": "25"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "wn1",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "wn2",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "wn3",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "A1"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "OUT"
+        },
+        "color": "purple",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l33",
+    "num": 33,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Temperature Alarm",
+    "tagline": "Trigger LED and buzzer when temperature crosses a threshold.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Threshold-based alarm",
+        "content": "Most real-world sensors trigger actions when values cross thresholds.\n\nif (tempC > 30.0) {\n  digitalWrite(LED, HIGH);   // ALARM!\n  tone(BUZ, 1000);\n} else {\n  digitalWrite(LED, LOW);    // normal\n  noTone(BUZ);\n}\n\nThis pattern is used in thermostats, ovens and medical devices."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "NTC: VCC → 5V, GND → GND, OUT → A1\nLED: pin 13 → 220Ω → LED A, LED C → GND\nBuzzer: pin 1 → pin 8, pin 2 → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Test the alarm",
+        "content": "Press ▶ Run.\n\nClick the NTC sensor and drag the temperature above 30°C. The LED lights and the buzzer sounds. Drop below 30°C and both turn off."
+      },
+      {
+        "type": "quiz",
+        "heading": "What is a threshold?",
+        "content": "Question: What is a \"threshold\" in the context of a sensor alarm?\n\nType your answer.",
+        "keywords": [
+          "limit",
+          "level",
+          "value",
+          "trigger",
+          "point",
+          "above",
+          "below"
+        ]
+      }
+    ],
+    "code": "#define NTC_PIN A1\nconst float VCC = 5.0, SERIES_R = 10000.0, NOM_R = 10000.0;\nconst float B_COEFF = 3950.0, NOM_TEMP_K = 298.15;\n\nfloat readTempC() {\n  float v = analogRead(NTC_PIN) * (VCC / 1023.0);\n  float r = SERIES_R * v / (VCC - v);           // thermistor resistance\n  float st = log(r / NOM_R) / B_COEFF + 1.0 / NOM_TEMP_K;\n  return (1.0 / st) - 273.15;                    // Kelvin to Celsius\n}\n\nconst int LED = 13;\nconst int BUZ = 8;\nconst float THRESHOLD = 30.0;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  pinMode(BUZ, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float t = readTempC();\n  Serial.print(t, 1); Serial.println(\" C\");\n  if (t > THRESHOLD) {\n    digitalWrite(LED, HIGH);\n    tone(BUZ, 1000);\n  } else {\n    digitalWrite(LED, LOW);\n    noTone(BUZ);\n  }\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-ntc-temperature-sensor",
+        "id": "ntc1",
+        "x": 300,
+        "y": 220,
+        "properties": {
+          "temperature": "25"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 540,
+        "y": 60,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "wn1",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "wn2",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "wn3",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "A1"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "OUT"
+        },
+        "color": "purple",
+        "waypoints": []
+      },
+      {
+        "id": "wa1",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "13"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "wa2",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "wa3",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-nano",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "wa4",
+        "start": {
+          "componentId": "arduino-nano",
+          "pinName": "8"
+        },
+        "end": {
+          "componentId": "buz1",
+          "pinName": "1"
+        },
+        "color": "orange",
+        "waypoints": []
+      },
+      {
+        "id": "wa5",
+        "start": {
+          "componentId": "buz1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "arduino-nano",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l34",
+    "num": 34,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Light Sensor (LDR)",
+    "tagline": "Measure how bright the room is with a photoresistor.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a photoresistor?",
+        "content": "A photoresistor (LDR, Light Dependent Resistor) changes its resistance with light:\n• Bright light → low resistance\n• Darkness → high resistance\n\nThe sensor module turns this into a voltage on its AO pin. On this module, AO FALLS as the light rises, so darkness reads high.\n\nStreet lights use LDRs to switch on at dusk."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Sensor VCC → 5V\nSensor GND → GND\nSensor AO → A0"
+      },
+      {
+        "type": "run",
+        "heading": "Change the light",
+        "content": "Press ▶ Run and open the Serial Monitor.\n\nClick the sensor and move its light slider. The light percentage changes."
+      },
+      {
+        "type": "quiz",
+        "heading": "LDR in the dark",
+        "content": "Question: What happens to an LDR's resistance in the dark — does it go up or down?\n\nType your answer.",
+        "keywords": [
+          "up",
+          "increase",
+          "higher",
+          "high",
+          "more"
+        ]
+      }
+    ],
+    "code": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int raw = analogRead(A0);            // darkness reads high\n  int light = map(raw, 0, 1023, 100, 0); // 100% = bright\n  Serial.print(\"Light: \");\n  Serial.print(light);\n  Serial.println(\" %\");\n  delay(300);\n}",
+    "components": [
+      {
+        "type": "wokwi-photoresistor-sensor",
+        "id": "ldr1",
+        "x": 320,
+        "y": 160,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w34",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w35",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w36",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "AO"
+        },
+        "color": "purple",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l35",
+    "num": 35,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Automatic Night Light",
+    "tagline": "Turn an LED on by itself when it gets dark.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Threshold logic",
+        "content": "A night light reads the light level and compares it with a threshold:\n\nif (light < 30) {\n  digitalWrite(LED, HIGH);  // dark → on\n} else {\n  digitalWrite(LED, LOW);   // bright → off\n}\n\nPicking the threshold is a design choice. Too high and the lamp turns on in the afternoon."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Sensor: VCC → 5V, GND → GND, AO → A0\nLED: pin 13 → 220Ω → LED A, LED C → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Make it dark",
+        "content": "Press ▶ Run. Drag the sensor light slider down. When the light falls below 30%, the LED turns on."
+      },
+      {
+        "type": "quiz",
+        "heading": "Pick the threshold",
+        "content": "Question: If your night light switches on too early in the evening, should you raise or lower the threshold?\n\nType your answer.",
+        "keywords": [
+          "lower",
+          "decrease",
+          "reduce",
+          "smaller",
+          "down"
+        ]
+      }
+    ],
+    "code": "const int LED = 13;\nconst int THRESHOLD = 30;   // percent\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  int light = map(analogRead(A0), 0, 1023, 100, 0);\n  if (light < THRESHOLD) {\n    digitalWrite(LED, HIGH);\n  } else {\n    digitalWrite(LED, LOW);\n  }\n  Serial.println(light);\n  delay(200);\n}",
+    "components": [
+      {
+        "type": "wokwi-photoresistor-sensor",
+        "id": "ldr1",
+        "x": 300,
+        "y": 220,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "yellow"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w37",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w38",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w39",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "AO"
+        },
+        "color": "purple",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w40",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "13"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w41",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w42",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l36",
+    "num": 36,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Fan Controller (Temperature → PWM)",
+    "tagline": "Make an LED \"fan\" spin faster as it gets hotter.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Proportional control",
+        "content": "In Lesson 33 the alarm was simply ON or OFF. Real fans speed up gradually:\n\n25°C → off\n30°C → half speed\n35°C → full speed\n\nint speed = map(tempC, 25, 35, 0, 255);\nspeed = constrain(speed, 0, 255);\n\nconstrain() keeps the value inside 0–255 even below 25°C or above 35°C."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "NTC sensor: VCC → 5V, GND → GND, OUT → A1\nLED \"fan\": pin 9 → 220Ω → LED A, LED C → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Heat it up",
+        "content": "Press ▶ Run. Click the NTC sensor and raise its temperature from 25°C to 35°C. The LED brightness (fan speed) rises with it."
+      },
+      {
+        "type": "quiz",
+        "heading": "Why constrain()?",
+        "content": "Question: What would go wrong without constrain() if the temperature reached 40°C?\n\nType your answer.",
+        "keywords": [
+          "255",
+          "above",
+          "over",
+          "too big",
+          "overflow",
+          "out of range",
+          "more than"
+        ]
+      }
+    ],
+    "code": "// NTC thermistor temperature (10k, B = 3950)\n#define NTC_PIN A1\nconst float VCC = 5.0;\nconst float SERIES_R = 10000.0;\nconst float NOM_R = 10000.0;\nconst float B_COEFF = 3950.0;\nconst float NOM_TEMP_K = 298.15;\n\nfloat readTempC() {\n  int raw = analogRead(NTC_PIN);\n  float v = raw * (VCC / 1023.0);\n  float r = SERIES_R * v / (VCC - v);\n  float st = log(r / NOM_R) / B_COEFF + 1.0 / NOM_TEMP_K;\n  return (1.0 / st) - 273.15;\n}\n\nvoid setup() {\n  pinMode(9, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  float t = readTempC();\n  int speed = map((int)t, 25, 35, 0, 255);\n  speed = constrain(speed, 0, 255);\n  analogWrite(9, speed);\n  Serial.print(t, 1);\n  Serial.print(\" C  fan=\");\n  Serial.println(speed);\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-ntc-temperature-sensor",
+        "id": "ntc1",
+        "x": 300,
+        "y": 200,
+        "properties": {
+          "temperature": "25"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "blue"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w43",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w44",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w45",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A1"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "OUT"
+        },
+        "color": "purple",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w46",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w47",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w48",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l37",
+    "num": 37,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Ultrasonic Distance (HC-SR04)",
+    "tagline": "Measure distance with sound, like a bat.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "How ultrasonic sensing works",
+        "content": "The HC-SR04 sends a burst of 40 kHz sound (too high for humans to hear) and listens for the echo.\n\nSound travels about 0.0343 cm per microsecond. The echo goes there AND back, so:\n\ndistance (cm) = time (µs) × 0.0343 ÷ 2\n\nPins: VCC, TRIG (start a measurement), ECHO (pulse as long as the round trip), GND."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "VCC → 5V\nGND → GND\nTRIG → pin 9\nECHO → pin 10"
+      },
+      {
+        "type": "run",
+        "heading": "Move the object",
+        "content": "Press ▶ Run and open the Serial Monitor. Click the sensor and change the distance slider. The reading follows it."
+      },
+      {
+        "type": "quiz",
+        "heading": "Why divide by 2?",
+        "content": "Question: Why do we divide the echo time by 2?\n\nType your answer.",
+        "keywords": [
+          "back",
+          "return",
+          "twice",
+          "round trip",
+          "both ways",
+          "there and back"
+        ]
+      }
+    ],
+    "code": "#define TRIG 9\n#define ECHO 10\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n}\n\nlong readCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long us = pulseIn(ECHO, HIGH, 30000UL);\n  return us * 0.0343 / 2;\n}\n\nvoid loop() {\n  Serial.print(\"Distance: \");\n  Serial.print(readCm());\n  Serial.println(\" cm\");\n  delay(300);\n}",
+    "components": [
+      {
+        "type": "wokwi-hc-sr04",
+        "id": "sr1",
+        "x": 320,
+        "y": 150,
+        "properties": {
+          "distance": "30"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w49",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w50",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w51",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "TRIG"
+        },
+        "color": "orange",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w52",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "10"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "ECHO"
+        },
+        "color": "green",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l38",
+    "num": 38,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Parking Sensor",
+    "tagline": "Beep faster as an object gets closer.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "How car parking sensors work",
+        "content": "A parking sensor measures distance and turns it into a beep rate:\n• Far (over 100 cm) → silence\n• Medium → slow beeps\n• Very close (under 10 cm) → continuous tone\n\nint gap = map(cm, 10, 100, 50, 600);\n\nA small distance gives a short gap between beeps."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "HC-SR04: VCC → 5V, GND → GND, TRIG → pin 9, ECHO → pin 10\nBuzzer: pin 1 → Arduino pin 8, pin 2 → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Reverse the car",
+        "content": "Press ▶ Run. Lower the sensor's distance slider from 150 cm to 5 cm and listen to the beeps speed up."
+      },
+      {
+        "type": "quiz",
+        "heading": "Closest beep",
+        "content": "Question: What does the buzzer do when the object is closer than 10 cm?\n\nType your answer.",
+        "keywords": [
+          "continuous",
+          "constant",
+          "solid",
+          "non-stop",
+          "always",
+          "steady"
+        ]
+      }
+    ],
+    "code": "#define TRIG 9\n#define ECHO 10\n#define BUZ 8\n\nlong readCm() {\n  digitalWrite(TRIG, LOW);  delayMicroseconds(2);\n  digitalWrite(TRIG, HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  return pulseIn(ECHO, HIGH, 30000UL) * 0.0343 / 2;\n}\n\nvoid setup() {\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO, INPUT);\n  pinMode(BUZ, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  long cm = readCm();\n  Serial.println(cm);\n  if (cm == 0 || cm > 100) {\n    noTone(BUZ);\n    delay(200);\n  } else if (cm < 10) {\n    tone(BUZ, 1500);\n    delay(100);\n  } else {\n    int gap = map(cm, 10, 100, 50, 600);\n    tone(BUZ, 1500, 60);\n    delay(gap);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-hc-sr04",
+        "id": "sr1",
+        "x": 320,
+        "y": 180,
+        "properties": {
+          "distance": "80"
+        }
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 340,
+        "y": 40,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w53",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w54",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w55",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "TRIG"
+        },
+        "color": "orange",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w56",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "10"
+        },
+        "end": {
+          "componentId": "sr1",
+          "pinName": "ECHO"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w57",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "8"
+        },
+        "end": {
+          "componentId": "buz1",
+          "pinName": "1"
+        },
+        "color": "orange",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w58",
+        "start": {
+          "componentId": "buz1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l39",
+    "num": 39,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Motion Alarm (PIR)",
+    "tagline": "Detect a person walking past and raise the alarm.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What is a PIR sensor?",
+        "content": "A PIR (Passive InfraRed) sensor detects the heat that people and animals give off. When something warm moves in front of it, its OUT pin goes HIGH for a few seconds.\n\n\"Passive\" means it only listens; it sends nothing out.\n\nPIR sensors switch on corridor lights and trigger burglar alarms."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "PIR: VCC → 5V, GND → GND, OUT → pin 4\nLED: pin 13 → 220Ω → LED A, LED C → GND\nBuzzer: pin 1 → pin 8, pin 2 → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Walk past",
+        "content": "Press ▶ Run. Click the PIR sensor to simulate motion. The LED lights, the buzzer sounds and the Serial Monitor prints \"MOTION!\"."
+      },
+      {
+        "type": "quiz",
+        "heading": "Passive?",
+        "content": "Question: What does a PIR sensor detect?\n\nType your answer.",
+        "keywords": [
+          "heat",
+          "infrared",
+          "ir",
+          "warm",
+          "body",
+          "motion"
+        ]
+      }
+    ],
+    "code": "#define PIR 4\n#define LED 13\n#define BUZ 8\n\nbool wasMoving = false;\n\nvoid setup() {\n  pinMode(PIR, INPUT);\n  pinMode(LED, OUTPUT);\n  pinMode(BUZ, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  bool moving = digitalRead(PIR) == HIGH;\n  if (moving && !wasMoving) Serial.println(\"MOTION!\");\n  digitalWrite(LED, moving ? HIGH : LOW);\n  if (moving) tone(BUZ, 1000); else noTone(BUZ);\n  wasMoving = moving;\n  delay(100);\n}",
+    "components": [
+      {
+        "type": "wokwi-pir-motion-sensor",
+        "id": "pir1",
+        "x": 300,
+        "y": 200,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 520,
+        "y": 60,
+        "properties": {}
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w59",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w60",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w61",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "4"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "OUT"
+        },
+        "color": "yellow",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w62",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "13"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w63",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w64",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w65",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "8"
+        },
+        "end": {
+          "componentId": "buz1",
+          "pinName": "1"
+        },
+        "color": "orange",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w66",
+        "start": {
+          "componentId": "buz1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l40",
+    "num": 40,
+    "level": 4,
+    "board": "arduino-nano",
+    "title": "Weather Station (DHT22)",
+    "tagline": "Read temperature and humidity from one digital sensor.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "A digital sensor",
+        "content": "The DHT22 measures temperature AND humidity and sends both as digital data on ONE wire.\n\nUnlike the NTC, you do not do the maths yourself. The DHT library decodes the data:\n\n#include <DHT.h>\nDHT dht(7, DHT22);\nfloat h = dht.readHumidity();\nfloat t = dht.readTemperature();\n\nIt can only be read once every 2 seconds."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "DHT22 VCC → 5V\nDHT22 GND → GND\nDHT22 SDA (data) → pin 7"
+      },
+      {
+        "type": "run",
+        "heading": "Check the weather",
+        "content": "Press ▶ Run. Velxio installs the DHT library the first time, which can take a moment.\n\nClick the sensor and change its temperature and humidity. Readings appear every 2 seconds.\n\nLevel 4 complete!"
+      },
+      {
+        "type": "quiz",
+        "heading": "Two readings",
+        "content": "Question: Which two things does the DHT22 measure?\n\nType your answer.",
+        "keywords": [
+          "temperature",
+          "humidity"
+        ]
+      }
+    ],
+    "code": "#include <DHT.h>\n\nDHT dht(7, DHT22);\n\nvoid setup() {\n  Serial.begin(9600);\n  dht.begin();\n}\n\nvoid loop() {\n  delay(2000);\n  float h = dht.readHumidity();\n  float t = dht.readTemperature();\n  if (isnan(h) || isnan(t)) {\n    Serial.println(\"Sensor error - check the wiring\");\n    return;\n  }\n  Serial.print(\"Temp: \");\n  Serial.print(t, 1);\n  Serial.print(\" C   Humidity: \");\n  Serial.print(h, 1);\n  Serial.println(\" %\");\n}",
+    "components": [
+      {
+        "type": "wokwi-dht22",
+        "id": "dht1",
+        "x": 340,
+        "y": 140,
+        "properties": {
+          "temperature": "28",
+          "humidity": "65"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w67",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "dht1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w68",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "end": {
+          "componentId": "dht1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w69",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "7"
+        },
+        "end": {
+          "componentId": "dht1",
+          "pinName": "SDA"
+        },
+        "color": "blue",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l41",
+    "num": 41,
+    "level": 5,
+    "board": "arduino-uno",
+    "title": "Plan the Doorbell",
+    "tagline": "Plan before you build: inputs, outputs, states.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Engineering design process",
+        "content": "Real products are designed, not guessed.\n\n1. DEFINE: What should it do?\n2. INPUTS: What sensors/buttons?\n3. OUTPUTS: What LEDs/buzzers/displays?\n4. STATES: What modes can it be in?\n5. TRANSITIONS: What triggers state changes?\n\nFor our doorbell:\n• Input: button on pin 2\n• Output: LED on 13, buzzer on 8\n• States: IDLE, RINGING\n• Transition: button press → RINGING; melody end → IDLE"
+      },
+      {
+        "type": "explain",
+        "heading": "The chime design",
+        "content": "Classic 2-note doorbell: D5 then A4\n\nvoid chime() {\n  tone(8, 587); // D5\n  delay(150);\n  noTone(8);\n  delay(50);\n  tone(8, 440); // A4\n  delay(400);\n  noTone(8);\n}\n\nThe ring() function:\n  1. LED on\n  2. Play chime()\n  3. LED off"
+      },
+      {
+        "type": "quiz",
+        "heading": "Why plan first?",
+        "content": "Question: Why should you create a state diagram BEFORE writing code?\n\nType your answer.",
+        "keywords": [
+          "design",
+          "understand",
+          "plan",
+          "clear",
+          "structure",
+          "know what",
+          "prevent"
+        ]
+      }
+    ],
+    "code": "// Doorbell plan:\n// Input: button pin 2 (INPUT_PULLUP)\n// Output: LED pin 13, buzzer pin 8\n// States: IDLE, RINGING\n// Transition: falling edge → RINGING; end of chime → IDLE\nvoid setup() {}\nvoid loop() {}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 300,
+        "y": 80,
+        "properties": {}
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l42",
+    "num": 42,
+    "level": 5,
+    "board": "arduino-uno",
+    "title": "Build the Doorbell",
+    "tagline": "Wire and code the complete doorbell.",
+    "steps": [
+      {
+        "type": "wire",
+        "heading": "Wire the doorbell",
+        "content": "Wire all 3 components:\n1. Button: pin 1 → Arduino pin 2, pin 2 → GND\n2. LED: pin 13 → 220Ω → LED A, LED C → GND\n3. Buzzer: + → pin 8, − → GND"
+      },
+      {
+        "type": "code",
+        "heading": "Complete doorbell sketch",
+        "content": "Read the sketch. It uses edge detection, a chime() function, and a ring() function.\n\nPress Run. Click the button.\n\nHear the two-note chime! LED flashes.\n\nTry changing the notes in chime(): 587→523 (C5), 440→349 (F4)"
+      },
+      {
+        "type": "run",
+        "heading": "Make it your own",
+        "content": "Customise your doorbell:\n• Add more notes to chime()\n• Change timing in ring()\n• Add a second button for a different sound\n• Make the LED blink during the chime instead of solid on"
+      },
+      {
+        "type": "quiz",
+        "heading": "Describe the flow",
+        "content": "Question: Describe what happens from when the button is pressed to when the LED turns off.\n\nType your answer.",
+        "keywords": [
+          "edge",
+          "press",
+          "ring",
+          "chime",
+          "melody",
+          "LED",
+          "off"
+        ]
+      }
+    ],
+    "code": "bool last = HIGH;\nvoid chime() {\n  tone(8, 587); delay(150); noTone(8); delay(50);\n  tone(8, 440); delay(400); noTone(8);\n}\nvoid ring() {\n  digitalWrite(13, HIGH);\n  chime();\n  digitalWrite(13, LOW);\n}\nvoid setup() {\n  pinMode(2, INPUT_PULLUP);\n  pinMode(8, OUTPUT);\n  pinMode(13, OUTPUT);\n  Serial.begin(9600);\n  Serial.println(\"Doorbell ready!\");\n}\nvoid loop() {\n  bool cur = digitalRead(2);\n  if (cur == LOW && last == HIGH) {\n    Serial.println(\"DING DONG!\");\n    ring();\n  }\n  last = cur;\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 290,
+        "y": 70,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-buzzer",
+        "id": "buz1",
+        "x": 300,
+        "y": 80,
+        "properties": {}
+      }
+    ],
+    "wires": []
+  },
+  {
+    "id": "l43",
+    "num": 43,
+    "level": 5,
+    "board": "arduino-uno",
+    "title": "Upload to Real Arduino",
+    "tagline": "Flash your sketch to a physical Arduino Uno board.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "What you need",
+        "content": "To run on real hardware:\n• Arduino Uno board\n• USB Type-B cable (square connector)\n• Arduino IDE (free, arduino.cc)\n• 220Ω resistor, LED, jumper wires\n• A breadboard (helpful)"
+      },
+      {
+        "type": "explain",
+        "heading": "Upload steps",
+        "content": "1. Connect Arduino to computer via USB\n2. Open Arduino IDE\n3. Paste your sketch\n4. Tools → Board → Arduino Uno\n5. Tools → Port → select your COM port\n6. Click Upload (→ arrow button)\n\nThe IDE compiles and uploads. You'll see the built-in TX/RX LEDs flash during upload."
+      },
+      {
+        "type": "explain",
+        "heading": "Breadboard wiring",
+        "content": "On a real breadboard:\n• Rows connect horizontally\n• Power rails run vertically\n\nWiring for blink:\n• Arduino pin 13 → 220Ω resistor\n• Other resistor leg → LED longer leg (anode)\n• LED shorter leg (cathode) → GND rail\n• GND rail → Arduino GND"
+      },
+      {
+        "type": "quiz",
+        "heading": "What USB connector?",
+        "content": "Question: What type of USB connector does the Arduino Uno use?\n\nType your answer.",
+        "keywords": [
+          "type b",
+          "usb b",
+          "square",
+          "usb-b",
+          "b type"
+        ]
+      }
+    ],
+    "code": "// Works on a REAL Arduino Uno!\n// 1. Wire: pin 13 → 220Ω → LED long leg → LED short leg → GND\n// 2. Open Arduino IDE\n// 3. Tools → Board → Arduino Uno\n// 4. Tools → Port → your COM port\n// 5. Click the Upload button (→)\n\nvoid setup() {\n  pinMode(13, OUTPUT);\n}\nvoid loop() {\n  digitalWrite(13, HIGH);\n  delay(500);\n  digitalWrite(13, LOW);\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-arduino-uno",
+        "id": "arduino-uno",
+        "x": 0,
+        "y": 0,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "13"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "w2",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "w3",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l44",
+    "num": 44,
+    "level": 5,
+    "board": "arduino-mega",
+    "title": "Meet the Arduino Mega",
+    "tagline": "54 pins for big projects. Build a 6-LED running light.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Arduino Mega 2560",
+        "content": "When the Uno runs out of pins, engineers use the Mega:\n• ATmega2560 chip, 256 KB flash (8× the Uno)\n• 54 digital pins, 15 with PWM\n• 16 analog inputs\n• 4 hardware serial ports\n\nThe code is the same Arduino C++. 3D printers often run on a Mega."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Pins 22, 24, 26, 28, 30, 32 each go through a 220Ω resistor to an LED anode. All cathodes go to GND.\n\nThose pins do not exist on an Uno."
+      },
+      {
+        "type": "code",
+        "heading": "Arrays of pins",
+        "content": "Instead of six variables we store the pins in an array and use a for loop:\n\nint pins[] = {22, 24, 26, 28, 30, 32};\n\nPress ▶ Run to see the light run back and forth."
+      },
+      {
+        "type": "quiz",
+        "heading": "Mega pins",
+        "content": "Question: How many digital pins does the Arduino Mega have?\n\nType your answer.",
+        "keywords": [
+          "54"
+        ]
+      }
+    ],
+    "code": "int pins[] = {22, 24, 26, 28, 30, 32};\nconst int N = 6;\n\nvoid setup() {\n  for (int i = 0; i < N; i++) pinMode(pins[i], OUTPUT);\n}\n\nvoid loop() {\n  for (int i = 0; i < N; i++) {\n    digitalWrite(pins[i], HIGH);\n    delay(120);\n    digitalWrite(pins[i], LOW);\n  }\n  for (int i = N - 2; i > 0; i--) {\n    digitalWrite(pins[i], HIGH);\n    delay(120);\n    digitalWrite(pins[i], LOW);\n  }\n}",
+    "components": [
+      {
+        "type": "wokwi-resistor",
+        "id": "r0",
+        "x": 420,
+        "y": 40,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led0",
+        "x": 540,
+        "y": 20,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 420,
+        "y": 90,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 540,
+        "y": 70,
+        "properties": {
+          "color": "orange"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r2",
+        "x": 420,
+        "y": 140,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led2",
+        "x": 540,
+        "y": 120,
+        "properties": {
+          "color": "yellow"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r3",
+        "x": 420,
+        "y": 190,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led3",
+        "x": 540,
+        "y": 170,
+        "properties": {
+          "color": "green"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r4",
+        "x": 420,
+        "y": 240,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led4",
+        "x": 540,
+        "y": 220,
+        "properties": {
+          "color": "blue"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r5",
+        "x": 420,
+        "y": 290,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led5",
+        "x": 540,
+        "y": 270,
+        "properties": {
+          "color": "purple"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w70",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "22"
+        },
+        "end": {
+          "componentId": "r0",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w71",
+        "start": {
+          "componentId": "r0",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led0",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w72",
+        "start": {
+          "componentId": "led0",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w73",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "24"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w74",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w75",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w76",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "26"
+        },
+        "end": {
+          "componentId": "r2",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w77",
+        "start": {
+          "componentId": "r2",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led2",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w78",
+        "start": {
+          "componentId": "led2",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w79",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "28"
+        },
+        "end": {
+          "componentId": "r3",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w80",
+        "start": {
+          "componentId": "r3",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led3",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w81",
+        "start": {
+          "componentId": "led3",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w82",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "30"
+        },
+        "end": {
+          "componentId": "r4",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w83",
+        "start": {
+          "componentId": "r4",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led4",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w84",
+        "start": {
+          "componentId": "led4",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w85",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "32"
+        },
+        "end": {
+          "componentId": "r5",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w86",
+        "start": {
+          "componentId": "r5",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led5",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w87",
+        "start": {
+          "componentId": "led5",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l45",
+    "num": 45,
+    "level": 5,
+    "board": "arduino-mega",
+    "title": "Traffic Light Controller",
+    "tagline": "Program a real traffic-light sequence with timing.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "A sequence of states",
+        "content": "An Indian road signal cycles through states:\n1. GREEN  — go (5 s)\n2. YELLOW — slow down (2 s)\n3. RED    — stop (5 s)\n\nEach state sets the three lights, then waits. This is a finite state machine, the same idea you used for the doorbell."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Pin 22 → 220Ω → red LED\nPin 24 → 220Ω → yellow LED\nPin 26 → 220Ω → green LED\nAll cathodes → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Run the junction",
+        "content": "Press ▶ Run. Watch the cycle and the state names in the Serial Monitor.\n\nTry: add a pedestrian button on pin 2 that shortens the green phase."
+      },
+      {
+        "type": "quiz",
+        "heading": "After yellow",
+        "content": "Question: Which light comes right after yellow in this sequence?\n\nType your answer.",
+        "keywords": [
+          "red"
+        ]
+      }
+    ],
+    "code": "const int RED = 22, YELLOW = 24, GREEN = 26;\n\nvoid lights(int r, int y, int g) {\n  digitalWrite(RED, r);\n  digitalWrite(YELLOW, y);\n  digitalWrite(GREEN, g);\n}\n\nvoid setup() {\n  pinMode(RED, OUTPUT);\n  pinMode(YELLOW, OUTPUT);\n  pinMode(GREEN, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  Serial.println(\"GREEN\");  lights(LOW, LOW, HIGH); delay(5000);\n  Serial.println(\"YELLOW\"); lights(LOW, HIGH, LOW); delay(2000);\n  Serial.println(\"RED\");    lights(HIGH, LOW, LOW); delay(5000);\n}",
+    "components": [
+      {
+        "type": "wokwi-resistor",
+        "id": "rr",
+        "x": 420,
+        "y": 60,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "ledr",
+        "x": 540,
+        "y": 40,
+        "properties": {
+          "color": "red"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "ry",
+        "x": 420,
+        "y": 130,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "ledy",
+        "x": 540,
+        "y": 110,
+        "properties": {
+          "color": "yellow"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "rg",
+        "x": 420,
+        "y": 200,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "ledg",
+        "x": 540,
+        "y": 180,
+        "properties": {
+          "color": "green"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w88",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "22"
+        },
+        "end": {
+          "componentId": "rr",
+          "pinName": "1"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w89",
+        "start": {
+          "componentId": "rr",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "ledr",
+          "pinName": "A"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w90",
+        "start": {
+          "componentId": "ledr",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w91",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "24"
+        },
+        "end": {
+          "componentId": "ry",
+          "pinName": "1"
+        },
+        "color": "yellow",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w92",
+        "start": {
+          "componentId": "ry",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "ledy",
+          "pinName": "A"
+        },
+        "color": "yellow",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w93",
+        "start": {
+          "componentId": "ledy",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w94",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "26"
+        },
+        "end": {
+          "componentId": "rg",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w95",
+        "start": {
+          "componentId": "rg",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "ledg",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w96",
+        "start": {
+          "componentId": "ledg",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l46",
+    "num": 46,
+    "level": 5,
+    "board": "esp32",
+    "title": "Meet the ESP32",
+    "tagline": "A 240 MHz board with built-in Wi-Fi and Bluetooth.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Why ESP32?",
+        "content": "The ESP32 is the most popular board for Internet-of-Things projects:\n• Dual-core 240 MHz CPU (15× faster than the Uno)\n• Built-in Wi-Fi and Bluetooth\n• Runs at 3.3V, NOT 5V\n\nYou still write Arduino code: setup(), loop(), pinMode(), digitalWrite().\n\nPins are called GPIO numbers. The on-board LED is usually on GPIO 2."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "GPIO 2 → 220Ω → LED anode\nLED cathode → GND\n\nAt 3.3V the LED is a little dimmer than on an Uno, and that is normal."
+      },
+      {
+        "type": "run",
+        "heading": "Blink on ESP32",
+        "content": "Press ▶ Run. The first ESP32 compile takes longer than an Uno compile because the toolchain is bigger.\n\nThe Serial Monitor prints the chip speed."
+      },
+      {
+        "type": "quiz",
+        "heading": "ESP32 voltage",
+        "content": "Question: At what voltage do the ESP32 pins work?\n\nType your answer.",
+        "keywords": [
+          "3.3",
+          "3v3",
+          "3.3v"
+        ]
+      }
+    ],
+    "code": "const int LED = 2;\n\nvoid setup() {\n  pinMode(LED, OUTPUT);\n  Serial.begin(115200);\n  Serial.print(\"ESP32 running at \");\n  Serial.print(getCpuFrequencyMhz());\n  Serial.println(\" MHz\");\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  delay(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 360,
+        "y": 120,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 470,
+        "y": 100,
+        "properties": {
+          "color": "green"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w97",
+        "start": {
+          "componentId": "esp32",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w98",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w99",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "esp32",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l47",
+    "num": 47,
+    "level": 5,
+    "board": "esp32",
+    "title": "ESP32 Touch-free Button",
+    "tagline": "Read a button on the ESP32 and count the presses.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Same code, new board",
+        "content": "Everything you learned in Level 2 works on the ESP32:\n• INPUT_PULLUP keeps the pin HIGH until pressed\n• Edge detection counts each press once\n\nThe only differences are the pin numbers (GPIO 4 and GPIO 2) and the faster serial speed (115200 baud)."
+      },
+      {
+        "type": "wire",
+        "heading": "Trace the wires",
+        "content": "Button: one side → GPIO 4, other side → GND\nLED: GPIO 2 → 220Ω → LED A, LED C → GND"
+      },
+      {
+        "type": "run",
+        "heading": "Count presses",
+        "content": "Press ▶ Run, then click the button several times. The LED toggles and the Serial Monitor shows the count."
+      },
+      {
+        "type": "quiz",
+        "heading": "Pull-up",
+        "content": "Question: With INPUT_PULLUP, what does digitalRead() return while the button is pressed?\n\nType your answer.",
+        "keywords": [
+          "low",
+          "0"
+        ]
+      }
+    ],
+    "code": "const int BTN = 4;\nconst int LED = 2;\nbool last = HIGH;\nbool ledOn = false;\nint presses = 0;\n\nvoid setup() {\n  pinMode(BTN, INPUT_PULLUP);\n  pinMode(LED, OUTPUT);\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  bool now = digitalRead(BTN);\n  if (now == LOW && last == HIGH) {\n    presses++;\n    ledOn = !ledOn;\n    digitalWrite(LED, ledOn);\n    Serial.print(\"Presses: \");\n    Serial.println(presses);\n    delay(30);   // debounce\n  }\n  last = now;\n}",
+    "components": [
+      {
+        "type": "wokwi-pushbutton",
+        "id": "btn1",
+        "x": 360,
+        "y": 220,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 360,
+        "y": 120,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 470,
+        "y": 100,
+        "properties": {
+          "color": "blue"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w100",
+        "start": {
+          "componentId": "esp32",
+          "pinName": "4"
+        },
+        "end": {
+          "componentId": "btn1",
+          "pinName": "1.l"
+        },
+        "color": "yellow",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w101",
+        "start": {
+          "componentId": "btn1",
+          "pinName": "2.l"
+        },
+        "end": {
+          "componentId": "esp32",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w102",
+        "start": {
+          "componentId": "esp32",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w103",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w104",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "esp32",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l48",
+    "num": 48,
+    "level": 5,
+    "board": "arduino-uno",
+    "title": "Learn from Mistakes: Debugging",
+    "tagline": "This sketch has 3 bugs. Find and fix them with the AI teacher.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "Every engineer debugs",
+        "content": "Most of an engineer's time goes into finding mistakes. There are two kinds:\n\n1. COMPILE errors — the code is not valid C++ (missing ; or a misspelt name). The compiler tells you the line.\n2. LOGIC errors — the code compiles but does the wrong thing (forgot pinMode, wrong pin).\n\nRead the error message from the top. The first error often causes the others."
+      },
+      {
+        "type": "code",
+        "heading": "Press Run and read the error",
+        "content": "The sketch on the left has 3 bugs:\n• a missing semicolon\n• a misspelt function name\n• a missing pinMode()\n\nPress ▶ Run. When the compile error appears, click \"Explain error\" in the Ustaad panel and the AI explains it in your language."
+      },
+      {
+        "type": "run",
+        "heading": "Fix them one by one",
+        "content": "Fix one error, then press Run again.\n\nAfter the compile errors are gone the LED still does not light. That is the logic bug. Ask the AI: \"Why is my LED not blinking?\""
+      },
+      {
+        "type": "quiz",
+        "heading": "Which error first?",
+        "content": "Question: When the compiler shows many errors, which one should you fix first?\n\nType your answer.",
+        "keywords": [
+          "first",
+          "top",
+          "earliest"
+        ]
+      }
+    ],
+    "code": "// This sketch has 3 bugs. Find them!\nconst int LED = 13\n\nvoid setup() {\n  // Bug hint: something is missing here\n}\n\nvoid loop() {\n  digitalWrite(LED, HIGH);\n  dealy(500);\n  digitalWrite(LED, LOW);\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 320,
+        "y": 100,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 430,
+        "y": 80,
+        "properties": {
+          "color": "red"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w105",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "13"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w106",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w107",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l49",
+    "num": 49,
+    "level": 5,
+    "board": "arduino-uno",
+    "title": "Capstone Part 1: Smart Home Plan",
+    "tagline": "Design a room that reacts to light, motion and temperature.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "The brief",
+        "content": "Your capstone is a smart room controller:\n• When someone enters (PIR) and it is dark (LDR) → light on\n• When it is hot (NTC above 30°C) → fan LED on\n• Status printed to the Serial Monitor\n\nThree inputs, two outputs, one sketch."
+      },
+      {
+        "type": "explain",
+        "heading": "Plan the pins",
+        "content": "Inputs:\n• PIR OUT → pin 4\n• LDR AO → A0\n• NTC OUT → A1\n\nOutputs:\n• Room light LED → pin 13\n• Fan LED → pin 9 (PWM)\n\nWrite this table down before you wire anything. A pin plan prevents two parts fighting for one pin."
+      },
+      {
+        "type": "wire",
+        "heading": "Inspect the parts",
+        "content": "All parts are on the canvas and wired according to the pin plan. Trace every wire against the table.\n\nThe sketch only prints the sensor readings so you can check each input works before writing the logic."
+      },
+      {
+        "type": "quiz",
+        "heading": "Combine conditions",
+        "content": "Question: Which C++ operator means \"both conditions must be true\" (motion AND dark)?\n\nType your answer.",
+        "keywords": [
+          "&&",
+          "and"
+        ]
+      }
+    ],
+    "code": "// NTC thermistor temperature (10k, B = 3950)\n#define NTC_PIN A1\nconst float VCC = 5.0;\nconst float SERIES_R = 10000.0;\nconst float NOM_R = 10000.0;\nconst float B_COEFF = 3950.0;\nconst float NOM_TEMP_K = 298.15;\n\nfloat readTempC() {\n  int raw = analogRead(NTC_PIN);\n  float v = raw * (VCC / 1023.0);\n  float r = SERIES_R * v / (VCC - v);\n  float st = log(r / NOM_R) / B_COEFF + 1.0 / NOM_TEMP_K;\n  return (1.0 / st) - 273.15;\n}\n\nvoid setup() {\n  pinMode(4, INPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  bool motion = digitalRead(4) == HIGH;\n  int light = map(analogRead(A0), 0, 1023, 100, 0);\n  float t = readTempC();\n  Serial.print(\"motion=\"); Serial.print(motion);\n  Serial.print(\"  light=\"); Serial.print(light);\n  Serial.print(\"%  temp=\"); Serial.println(t, 1);\n  delay(500);\n}",
+    "components": [
+      {
+        "type": "wokwi-pir-motion-sensor",
+        "id": "pir1",
+        "x": 300,
+        "y": 230,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-photoresistor-sensor",
+        "id": "ldr1",
+        "x": 420,
+        "y": 250,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-ntc-temperature-sensor",
+        "id": "ntc1",
+        "x": 560,
+        "y": 250,
+        "properties": {
+          "temperature": "25"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 360,
+        "y": 60,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 470,
+        "y": 40,
+        "properties": {
+          "color": "white"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r2",
+        "x": 360,
+        "y": 130,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led2",
+        "x": 470,
+        "y": 110,
+        "properties": {
+          "color": "blue"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w108",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w109",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w110",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "4"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "OUT"
+        },
+        "color": "yellow",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w111",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w112",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w113",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "AO"
+        },
+        "color": "purple",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w114",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w115",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w116",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A1"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "OUT"
+        },
+        "color": "purple",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w117",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "13"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w118",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w119",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w120",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "r2",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w121",
+        "start": {
+          "componentId": "r2",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led2",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w122",
+        "start": {
+          "componentId": "led2",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  },
+  {
+    "id": "l50",
+    "num": 50,
+    "level": 5,
+    "board": "arduino-uno",
+    "title": "Capstone Part 2: Smart Home Build",
+    "tagline": "Finish the controller and graduate from Ustaad.",
+    "steps": [
+      {
+        "type": "explain",
+        "heading": "The logic",
+        "content": "Now add the decisions:\n\nif (motion && light < 30) roomLight ON\nelse roomLight OFF\n\nfan = map(temp, 25, 35, 0, 255), constrained to 0–255\n\nThis uses inputs (Level 2), analog (Level 3), sensors (Level 4) and planning (Level 5)."
+      },
+      {
+        "type": "run",
+        "heading": "Test every case",
+        "content": "Press ▶ Run and test each situation:\n1. Motion + dark → white LED on\n2. Motion + bright → white LED off\n3. No motion + dark → white LED off\n4. Raise temperature to 35°C → blue fan LED at full\n\nTesting every combination is how engineers know a product works."
+      },
+      {
+        "type": "explain",
+        "heading": "You graduated!",
+        "content": "You have completed all 50 Ustaad lessons.\n\nNext steps:\n• Build this on a real Arduino (see Lesson 43)\n• Add Wi-Fi with an ESP32 and control the room from your phone\n• Teach a friend — explaining is the best way to learn"
+      },
+      {
+        "type": "quiz",
+        "heading": "Final question",
+        "content": "Question: In your own words, why do we test every combination of inputs?\n\nType your answer.",
+        "keywords": [
+          "all",
+          "every",
+          "case",
+          "bug",
+          "work",
+          "sure",
+          "combination",
+          "correct"
+        ]
+      }
+    ],
+    "code": "// NTC thermistor temperature (10k, B = 3950)\n#define NTC_PIN A1\nconst float VCC = 5.0;\nconst float SERIES_R = 10000.0;\nconst float NOM_R = 10000.0;\nconst float B_COEFF = 3950.0;\nconst float NOM_TEMP_K = 298.15;\n\nfloat readTempC() {\n  int raw = analogRead(NTC_PIN);\n  float v = raw * (VCC / 1023.0);\n  float r = SERIES_R * v / (VCC - v);\n  float st = log(r / NOM_R) / B_COEFF + 1.0 / NOM_TEMP_K;\n  return (1.0 / st) - 273.15;\n}\n\nconst int PIR = 4, ROOM = 13, FAN = 9;\n\nvoid setup() {\n  pinMode(PIR, INPUT);\n  pinMode(ROOM, OUTPUT);\n  pinMode(FAN, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  bool motion = digitalRead(PIR) == HIGH;\n  int light = map(analogRead(A0), 0, 1023, 100, 0);\n  float t = readTempC();\n\n  digitalWrite(ROOM, (motion && light < 30) ? HIGH : LOW);\n\n  int fan = constrain(map((int)t, 25, 35, 0, 255), 0, 255);\n  analogWrite(FAN, fan);\n\n  Serial.print(\"motion=\"); Serial.print(motion);\n  Serial.print(\" light=\"); Serial.print(light);\n  Serial.print(\"% temp=\"); Serial.print(t, 1);\n  Serial.print(\" fan=\"); Serial.println(fan);\n  delay(300);\n}",
+    "components": [
+      {
+        "type": "wokwi-pir-motion-sensor",
+        "id": "pir1",
+        "x": 300,
+        "y": 230,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-photoresistor-sensor",
+        "id": "ldr1",
+        "x": 420,
+        "y": 250,
+        "properties": {}
+      },
+      {
+        "type": "wokwi-ntc-temperature-sensor",
+        "id": "ntc1",
+        "x": 560,
+        "y": 250,
+        "properties": {
+          "temperature": "25"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r1",
+        "x": 360,
+        "y": 60,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led1",
+        "x": 470,
+        "y": 40,
+        "properties": {
+          "color": "white"
+        }
+      },
+      {
+        "type": "wokwi-resistor",
+        "id": "r2",
+        "x": 360,
+        "y": 130,
+        "properties": {
+          "value": "220"
+        }
+      },
+      {
+        "type": "wokwi-led",
+        "id": "led2",
+        "x": 470,
+        "y": 110,
+        "properties": {
+          "color": "blue"
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "ux-w123",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w124",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w125",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "4"
+        },
+        "end": {
+          "componentId": "pir1",
+          "pinName": "OUT"
+        },
+        "color": "yellow",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w126",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w127",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w128",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A0"
+        },
+        "end": {
+          "componentId": "ldr1",
+          "pinName": "AO"
+        },
+        "color": "purple",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w129",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "5V"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "VCC"
+        },
+        "color": "red",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w130",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.2"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "GND"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w131",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "A1"
+        },
+        "end": {
+          "componentId": "ntc1",
+          "pinName": "OUT"
+        },
+        "color": "purple",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w132",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "13"
+        },
+        "end": {
+          "componentId": "r1",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w133",
+        "start": {
+          "componentId": "r1",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led1",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w134",
+        "start": {
+          "componentId": "led1",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w135",
+        "start": {
+          "componentId": "arduino-uno",
+          "pinName": "9"
+        },
+        "end": {
+          "componentId": "r2",
+          "pinName": "1"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w136",
+        "start": {
+          "componentId": "r2",
+          "pinName": "2"
+        },
+        "end": {
+          "componentId": "led2",
+          "pinName": "A"
+        },
+        "color": "green",
+        "waypoints": []
+      },
+      {
+        "id": "ux-w137",
+        "start": {
+          "componentId": "led2",
+          "pinName": "C"
+        },
+        "end": {
+          "componentId": "arduino-uno",
+          "pinName": "GND.1"
+        },
+        "color": "black",
+        "waypoints": []
+      }
+    ]
+  }
+]

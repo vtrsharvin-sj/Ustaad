@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import { loader } from '@monaco-editor/react';
 import './index.css';
+import './ustaad/design/index.css';
 // Side-effect import: initialises i18next BEFORE any component renders so
 // useTranslation() always resolves against a live instance. Must come
 // before App.
@@ -36,7 +37,6 @@ import './components/velxio-components/Ds3231Element';
 import './components/velxio-components/GpsNeo6mElement';
 import './components/velxio-components/EPaperElement';
 import App from './App.tsx';
-import { UstaadMount } from './components/ustaad/UstaadPanel.tsx';
 
 // Configure monaco-editor for offline use via local static assets
 const monacoVsPath = `${import.meta.env.BASE_URL}monaco/vs`;
@@ -53,12 +53,6 @@ reloadOnStaleChunk('/editor/', workingInTheApp());
 
 createRoot(document.getElementById('root')!).render(<App />);
 
-// Mount Ustaad AI teacher panel alongside the main app.
-// Uses a separate React root so it never touches Velxio's component tree.
-const ustaadContainer = document.createElement('div');
-ustaadContainer.id = 'ustaad-root';
-document.body.appendChild(ustaadContainer);
-createRoot(ustaadContainer).render(<UstaadMount />);
 
 // Tear down the Tauri-only splash now that React has mounted. Wait
 // two animation frames so React's first paint commits before we

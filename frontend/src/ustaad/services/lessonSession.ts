@@ -1,0 +1,263 @@
+// Lesson session controller: owns the active lesson and step outside React so a panel that
+// mounts late (or remounts after an error) always finds the right lesson. It drives the pure
+// reducer in core/lessonMachine.ts and does the side effects the reducer must not do:
+//   persist lastLesson (synchronously, before anything loads), abort in-flight AI requests,
+//   stop narration, flush unsaved personal work, load the circuit, ignore stale loads.
+import {
+  reduce,
+  initialLessonState,
+  type LessonEvent,
+  type LessonState,
+  type ProgressEvent as MachineProgressEvent,
+} from '../core/lessonMachine';
+import type { LessonV2 } from '../core/types';
+import { getLesson } from '../lessons';
+import { loadPrefs, updatePrefs } from './storage/prefs';
+import { loadLessonIntoWorkspace } from './lessonLauncher';
+import { progressStore } from './progressStore';
+
+/** Kept for compatibility with the pre-session panel (per-tab resume). */
+export const CURRENT_LESSON_KEY = 'ustaad-current-lesson';
+
+export interface SessionSnapshot {
+  lesson: LessonV2 | null;
+  /** Step index; equals lesson.steps.length once the learner has finished the lesson. */
+  step: number;
+  finished: boolean;
+  status: 'idle' | 'loading' | 'ready';
+  machine: LessonState;
+  /** Increments on every start/goto/restore; effects key on it. */
+  seq: number;
+  /** Increments only when a new lesson is started. */
+  startId: number;
+  /** 'user' for start/goto (narration may auto-play), 'restore' after a reload (it must not). */
+  origin: 'user' | 'restore';
+  loadError: string | null;
+}
+
+export interface SessionDeps {
+  getLesson(id: string): LessonV2 | undefined;
+  loadWorkspace(lesson: LessonV2): Promise<boolean>;
+  /** Save unsaved personal-project edits before the canvas is replaced. */
+  flushIfDirty(): Promise<void>;
+  readSaved(): { id: string; step: number } | null;
+  writeSaved(v: { id: string; step: number }): void;
+}
+
+type Flusher = () => Promise<void>;
+let projectFlusher: Flusher | null = null;
+/**
+ * Personal projects do not exist yet (My Projects arrives in Phase 7), so nothing is
+ * registered today and flushIfDirty is a no-op. The projects workspace will register its
+ * autosave flush here so starting a lesson can never discard unsaved project edits.
+ */
+export function registerProjectFlusher(fn: Flusher | null): void {
+  projectFlusher = fn;
+}
+
+export const realDeps: SessionDeps = {
+  getLesson,
+  loadWorkspace: loadLessonIntoWorkspace,
+  flushIfDirty: async () => {
+    if (projectFlusher) await projectFlusher();
+  },
+  readSaved() {
+    const p = loadPrefs().lastLesson;
+    if (p) return p;
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(CURRENT_LESSON_KEY) || 'null') as { id?: unknown; step?: unknown } | null;
+      if (raw && typeof raw.id === 'string' && typeof raw.step === 'number' && raw.step >= 0) {
+        return { id: raw.id, step: Math.floor(raw.step) };
+      }
+    } catch {
+      /* nothing saved */
+    }
+    return null;
+  },
+  writeSaved(v) {
+    updatePrefs({ lastLesson: v }); // synchronous localStorage write
+    try {
+      sessionStorage.setItem(CURRENT_LESSON_KEY, JSON.stringify(v));
+    } catch {
+      /* private mode */
+    }
+  },
+};
+
+export function createLessonSession(deps: SessionDeps) {
+  let machine: LessonState = initialLessonState;
+  let finished = false;
+  let requestCounter = 0;
+  let seq = 0;
+  let startId = 0;
+  let origin: 'user' | 'restore' = 'restore';
+  let loadError: string | null = null;
+  let controller = new AbortController();
+  let snap: SessionSnapshot = build();
+  const listeners = new Set<() => void>();
+  const stoppers = new Set<() => void>();
+  const progressListeners = new Set<(events: MachineProgressEvent[]) => void>();
+
+  /** Run the reducer and forward any progress events it emits to the progress listeners. */
+  function run(event: LessonEvent): void {
+    const r = reduce(machine, event);
+    machine = r.state;
+    if (r.emitted.length) progressListeners.forEach((l) => l(r.emitted));
+  }
+
+  function lessonNow(): LessonV2 | null {
+    return machine.activeLessonId ? deps.getLesson(machine.activeLessonId) ?? null : null;
+  }
+  function build(): SessionSnapshot {
+    const lesson = lessonNow();
+    return {
+      lesson,
+      step: finished && lesson ? lesson.steps.length : machine.step,
+      finished,
+      status: machine.status,
+      machine,
+      seq,
+      startId,
+      origin,
+      loadError,
+    };
+  }
+  function publish(): void {
+    snap = build();
+    listeners.forEach((l) => l());
+  }
+  function interrupt(): void {
+    controller.abort();
+    controller = new AbortController();
+    stoppers.forEach((s) => s());
+  }
+
+  /** Start a lesson. Resolves when its circuit is loaded (or the start was superseded). */
+  async function start(lessonId: string, step = 0): Promise<void> {
+    const lesson = deps.getLesson(lessonId);
+    if (!lesson) return;
+    const requestId = ++requestCounter;
+    interrupt();
+    // Persist first: if the load is slow or the page reloads, the next load resumes this lesson.
+    deps.writeSaved({ id: lesson.id, step });
+    machine = reduce(machine, {
+      t: 'start',
+      lessonId: lesson.id,
+      requestId,
+      stepTypes: lesson.steps.map((s) => s.type),
+      step,
+    }).state;
+    finished = false;
+    origin = 'user';
+    loadError = null;
+    seq++;
+    startId++;
+    publish();
+    // A lesson being picked brings the panel back, even if it was hidden or not yet mounted.
+    window.dispatchEvent(new CustomEvent('ustaad:lesson-loaded', { detail: lesson }));
+    try {
+      await deps.flushIfDirty();
+      if (requestId !== requestCounter) return;
+      const ok = await deps.loadWorkspace(lesson);
+      if (requestId !== requestCounter) return; // a newer start owns the canvas now
+      if (!ok) throw new Error('The workspace was replaced while the topic was loading.');
+      run({ t: 'loaded', requestId });
+      publish();
+    } catch (e) {
+      if (requestId !== requestCounter) return;
+      loadError = e instanceof Error ? e.message : 'The topic could not be loaded.';
+      publish();
+    }
+  }
+
+  /** Move to a step; `index === steps.length` marks the lesson finished. */
+  function goto(index: number): void {
+    const lesson = lessonNow();
+    if (!lesson || !Number.isInteger(index) || index < 0 || index > lesson.steps.length) return;
+    interrupt();
+    if (index >= lesson.steps.length) {
+      finished = true;
+    } else {
+      finished = false;
+      run({ t: 'goto', step: index });
+    }
+    origin = 'user';
+    seq++;
+    deps.writeSaved({ id: lesson.id, step: index });
+    publish();
+  }
+
+  /** Resume the saved lesson and step after a reload. The canvas is not touched. */
+  function restore(): void {
+    if (machine.activeLessonId) return;
+    const saved = deps.readSaved();
+    const lesson = saved && deps.getLesson(saved.id);
+    if (!saved || !lesson) return;
+    const requestId = ++requestCounter;
+    const n = lesson.steps.length;
+    machine = reduce(machine, {
+      t: 'start',
+      lessonId: lesson.id,
+      requestId,
+      stepTypes: lesson.steps.map((s) => s.type),
+      step: Math.min(saved.step, Math.max(n - 1, 0)),
+    }).state;
+    machine = reduce(machine, { t: 'loaded', requestId }).state;
+    finished = saved.step >= n;
+    origin = 'restore';
+    seq++;
+    startId++;
+    publish();
+  }
+
+  return {
+    start,
+    goto,
+    restore,
+    getSnapshot: () => snap,
+    subscribe(l: () => void) {
+      listeners.add(l);
+      return () => {
+        listeners.delete(l);
+      };
+    },
+    /** Signal aborted on the next step or lesson change. Grab it when you issue a request. */
+    getSignal: () => controller.signal,
+    /** Register a callback that stops audio; called on every start and goto. */
+    onStopNarration(cb: () => void) {
+      stoppers.add(cb);
+      return () => {
+        stoppers.delete(cb);
+      };
+    },
+    /** Tell the session the learner changed language/left: abort and stop without moving. */
+    interrupt,
+    /**
+     * Feed an objective event (circuitStatus, compiled, runStarted, quizGraded, ...) to the
+     * reducer. Progress events it emits go to onProgress listeners; the snapshot is republished.
+     */
+    dispatch(event: LessonEvent): void {
+      run(event);
+      publish();
+    },
+    /** Subscribe to progress events (step, quiz, lesson) emitted by the reducer. */
+    onProgress(cb: (events: MachineProgressEvent[]) => void) {
+      progressListeners.add(cb);
+      return () => {
+        progressListeners.delete(cb);
+      };
+    },
+  };
+}
+
+export const lessonSession = createLessonSession(realDeps);
+lessonSession.restore();
+// Real progress: events the reducer emits (a step objective met, quiz correct, lesson done) are recorded.
+lessonSession.onProgress((events) => {
+  void progressStore.recordEvents(events);
+});
+
+/** Start a lesson through the shared session (used by the picker and the panel). */
+export function startLesson(lesson: LessonV2, step = 0): Promise<void> {
+  return lessonSession.start(lesson.id, step);
+}

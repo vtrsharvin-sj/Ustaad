@@ -1,0 +1,200 @@
+﻿/* Learning path roadmap (task 5.12). Tokens only.
+   Metaphor: a circuit trace runs down the left rail and links one level node (a solder pad) to the next.
+   The trace is dashed until lessons are completed, then fills with solid colour, with a glowing head
+   (like current flowing) at the current level. States differ by shape and icon as well as colour:
+   completed = filled pad + check, current = double ring + spark, unlocked = plain ring, locked = dashed ring + lock. */
+
+.u-rm { min-width: 0; font-family: var(--u-font-sans, system-ui, sans-serif); color: var(--u-text); }
+.u-rm__levels { display: flex; flex-direction: column; }
+
+/* ---------- Compact header (dashboard) ---------- */
+.u-rm__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--u-space-3); margin-bottom: var(--u-space-4); }
+.u-rm__bar-title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.u-rm__viewall {
+  display: inline-flex; align-items: center; gap: var(--u-space-1);
+  min-height: 44px; padding: 0 var(--u-space-2);
+  font-size: 15px; font-weight: 600; color: var(--u-accent); text-decoration: none; border-radius: var(--u-radius-sm);
+}
+.u-rm__viewall:hover { text-decoration: underline; }
+.u-rm__viewall:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }
+
+/* ---------- Level jump navigation ---------- */
+.u-rm__jump { margin-bottom: var(--u-space-5); }
+.u-rm__jump ol { display: flex; flex-wrap: wrap; gap: var(--u-space-2); margin: 0; padding: 0; list-style: none; }
+.u-rm__jump-btn {
+  display: inline-flex; align-items: center; gap: var(--u-space-2);
+  min-height: 44px; padding: 0 var(--u-space-4) 0 var(--u-space-2); white-space: nowrap;
+  font: inherit; font-size: 14px; font-weight: 600; color: var(--u-text);
+  background: var(--u-surface); border: 1px solid var(--u-border); border-radius: 999px; cursor: pointer;
+  transition: background var(--u-dur-fast) var(--u-ease), border-color var(--u-dur-fast) var(--u-ease);
+}
+.u-rm__jump-btn:hover { background: var(--u-surface-2); }
+.u-rm__jump-btn:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }
+.u-rm__jump-num {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--u-surface-2); border: 1px solid var(--u-border);
+}
+.u-rm__jump-btn--completed { border-color: var(--u-success); }
+.u-rm__jump-btn--completed .u-rm__jump-num { background: var(--u-success); border-color: var(--u-success); color: var(--u-bg); }
+.u-rm__jump-btn--current { border-color: var(--u-accent); box-shadow: 0 0 0 1px var(--u-accent); }
+.u-rm__jump-btn--current .u-rm__jump-num { border: 2px double var(--u-accent); color: var(--u-accent); }
+.u-rm__jump-btn--locked { border-style: dashed; color: var(--u-text-muted); }
+.u-rm__jump-btn--locked .u-rm__jump-num { border-style: dashed; }
+
+/* ---------- Level section ---------- */
+.u-rm__level {
+  --rm-c: var(--u-primary);
+  display: grid; grid-template-columns: 48px minmax(0, 1fr); column-gap: var(--u-space-4);
+  padding-bottom: var(--u-space-6);
+}
+.u-rm__level:last-child { padding-bottom: 0; }
+.u-rm__level--completed { --rm-c: var(--u-success); }
+.u-rm__level--current { --rm-c: var(--u-accent); }
+.u-rm__level--unlocked { --rm-c: var(--u-primary); }
+.u-rm__level--locked { --rm-c: var(--u-text-muted); }
+
+.u-rm__rail { display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.u-rm__node {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%;
+  color: var(--rm-c); background: var(--u-surface); border: 2px solid var(--rm-c);
+  box-shadow: var(--u-shadow-1);
+}
+.u-rm__node-num { font-size: 17px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.u-rm__node-mark {
+  position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  color: var(--u-bg); background: var(--rm-c); border: 2px solid var(--u-bg);
+}
+.u-rm__level--completed .u-rm__node { background: color-mix(in srgb, var(--u-success) 16%, var(--u-surface)); }
+.u-rm__level--current .u-rm__node {
+  border-style: double; border-width: 5px; width: 48px; height: 48px; margin: -2px 0;
+  background: color-mix(in srgb, var(--u-accent) 14%, var(--u-surface));
+  animation: u-rm-pulse 2.2s ease-out infinite;
+}
+.u-rm__level--locked .u-rm__node { border-style: dashed; color: var(--u-text-muted); background: var(--u-surface-2); box-shadow: none; }
+.u-rm__level--locked .u-rm__node-mark { background: var(--u-text-muted); }
+
+@keyframes u-rm-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--u-accent) 50%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 12px transparent; }
+}
+
+/* The trace: dashed base, solid fill up to --rm-fill (this level's completion). */
+.u-rm__trace { position: relative; flex: 1; width: 2px; min-height: 28px; margin-top: var(--u-space-2); }
+.u-rm__trace::before, .u-rm__trace::after { content: ''; position: absolute; left: 0; top: 0; width: 2px; }
+.u-rm__trace::before {
+  bottom: 0;
+  background: repeating-linear-gradient(to bottom, var(--u-border) 0 6px, transparent 6px 11px);
+}
+.u-rm__trace::after { height: var(--rm-fill, 0%); background: var(--rm-c); border-radius: 2px; }
+.u-rm__level--completed .u-rm__trace::before { display: none; }
+.u-rm__level--completed .u-rm__trace::after { height: 100%; }
+/* Glowing head where the current has reached. */
+.u-rm__level--current .u-rm__trace::after { box-shadow: 0 0 8px 1px color-mix(in srgb, var(--u-accent) 70%, transparent); }
+
+/* ---------- Header ---------- */
+.u-rm__main { min-width: 0; }
+.u-rm__head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(160px, 220px) auto; align-items: center; column-gap: var(--u-space-5); row-gap: var(--u-space-3); }
+.u-rm__titles { display: flex; flex-direction: column; gap: var(--u-space-1); min-width: 0; }
+.u-rm__eyebrow { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--u-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+:lang(hi) .u-rm__eyebrow, :lang(ta) .u-rm__eyebrow { text-transform: none; letter-spacing: 0; }
+.u-rm__title { margin: 0; font-size: 20px; line-height: 28px; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.u-rm__title:focus { outline: none; }
+.u-rm__title:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 4px; border-radius: 4px; }
+.u-rm__level--locked .u-rm__title { color: var(--u-text-muted); }
+.u-rm__chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--u-space-2); margin-top: var(--u-space-1); }
+.u-rm__meter { display: flex; flex-direction: column; gap: var(--u-space-1); min-width: 0; }
+.u-rm__count { font-size: 13px; line-height: 20px; color: var(--u-text-muted); font-variant-numeric: tabular-nums; }
+.u-rm__count strong { font-size: 15px; color: var(--u-text); font-weight: 700; }
+.u-rm__level--completed .uc-progress__bar { background: var(--u-success); }
+.u-rm__toggle.is-open .u-rm__chev { transform: rotate(180deg); }
+.u-rm__chev { transition: transform var(--u-dur) var(--u-ease); }
+
+/* ---------- Unlock guidance ---------- */
+.u-rm__lock {
+  display: flex; gap: var(--u-space-3); margin-top: var(--u-space-4);
+  padding: var(--u-space-4); border-radius: var(--u-radius);
+  border: 1px dashed var(--u-text-muted); background: var(--u-surface-2);
+}
+.u-rm__lock-icon { flex: none; margin-top: 2px; color: var(--u-text-muted); }
+.u-rm__lock-body { min-width: 0; }
+.u-rm__lock-title { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--u-text-muted); }
+.u-rm__lock-text { margin: var(--u-space-1) 0 0; font-size: 15px; line-height: 24px; font-weight: 500; }
+.u-rm__reqs { display: flex; flex-wrap: wrap; gap: var(--u-space-2) var(--u-space-4); margin: var(--u-space-3) 0 0; padding: 0; list-style: none; }
+.u-rm__reqs li { display: inline-flex; align-items: center; gap: var(--u-space-2); font-size: 14px; line-height: 20px; color: var(--u-text-muted); }
+.u-rm__reqs li.is-done { color: var(--u-success); font-weight: 600; }
+.u-rm__req-state { padding: 0 var(--u-space-2); border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid currentColor; }
+
+/* ---------- Lesson cards ---------- */
+.u-rm__body { margin-top: var(--u-space-3); }
+.u-rm__body[hidden] { display: none; }
+.u-rm__scroller { position: relative; }
+.u-rm__cards { margin: 0; padding: 16px 0 4px; list-style: none; }
+.u-rm__cards:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; border-radius: var(--u-radius); }
+.u-rm__item { position: relative; min-width: 0; }
+.u-rm__item > .ulc { height: 100%; }
+
+.u-rm__cards--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: var(--u-space-4); }
+
+.u-rm__cards--scroll {
+  display: flex; gap: var(--u-space-4); overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scroll-padding-inline: var(--u-space-2);
+  padding-inline: 2px; padding-bottom: var(--u-space-3); scrollbar-width: thin;
+}
+.u-rm__cards--scroll > .u-rm__item { flex: 0 0 288px; scroll-snap-align: start; }
+.u-rm__arrows { display: flex; justify-content: flex-end; gap: var(--u-space-2); margin-bottom: calc(var(--u-space-2) * -1); }
+
+/* Recommended lesson: accent frame plus a tag, which is text so it never relies on colour alone. */
+.u-rm__item.is-recommended > .ulc {
+  border-color: var(--u-accent);
+  box-shadow: 0 0 0 1px var(--u-accent), 0 0 28px color-mix(in srgb, var(--u-accent) 22%, transparent);
+}
+.u-rm__rec-tag {
+  position: absolute; z-index: 2; top: -12px; left: var(--u-space-4);
+  display: inline-flex; align-items: center; gap: var(--u-space-1);
+  padding: 2px var(--u-space-3); border-radius: 999px;
+  white-space: nowrap; max-width: calc(100% - var(--u-space-6));
+  font-size: 12px; line-height: 20px; font-weight: 700; letter-spacing: 0.02em;
+  color: var(--u-bg); background: var(--u-accent);
+}
+
+/* ---------- Summary (next level preview) ---------- */
+.u-rm__level--summary .u-rm__head { grid-template-columns: minmax(0, 1fr) minmax(160px, 220px); }
+.u-rm__level--summary { padding-bottom: 0; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1023px) {
+  .u-rm__head { grid-template-columns: minmax(0, 1fr) auto; }
+  .u-rm__meter { grid-column: 1 / -1; grid-row: 2; max-width: 360px; }
+  .u-rm__level--summary .u-rm__head { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Mobile: slimmer rail, horizontally scrolling cards ---------- */
+@media (max-width: 767px) {
+  .u-rm__level { grid-template-columns: 36px minmax(0, 1fr); column-gap: var(--u-space-3); padding-bottom: var(--u-space-5); }
+  .u-rm__node { width: 36px; height: 36px; }
+  .u-rm__level--current .u-rm__node { width: 40px; height: 40px; border-width: 4px; }
+  .u-rm__node-num { font-size: 15px; }
+  .u-rm__node-mark { width: 18px; height: 18px; right: -5px; bottom: -5px; }
+  .u-rm__title { font-size: 18px; line-height: 26px; }
+  .u-rm__meter { max-width: none; }
+  .u-rm__lock { padding: var(--u-space-3); }
+  .u-rm__arrows { display: none; }
+  /* Cards scroll sideways, and bleed to the page edge so more of the next card hints at scrolling. */
+  .u-rm__cards--grid, .u-rm__cards--scroll {
+    display: flex; gap: var(--u-space-3); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scrollbar-width: thin;
+    margin-right: calc(var(--u-space-4) * -1); padding-right: var(--u-space-4); padding-bottom: var(--u-space-3);
+  }
+  .u-rm__cards--grid > .u-rm__item, .u-rm__cards--scroll > .u-rm__item { flex: 0 0 min(272px, 78%); scroll-snap-align: start; }
+  .u-rm__jump ol { flex-wrap: nowrap; overflow-x: auto; margin-right: calc(var(--u-space-4) * -1); padding: 2px var(--u-space-4) var(--u-space-2) 2px; scrollbar-width: thin; }
+  .u-rm__jump-btn { flex: none; }
+  .u-rm__bar-title { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u-rm__level--current .u-rm__node { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--u-accent) 25%, transparent); }
+  .u-rm__chev { transition: none; }
+}

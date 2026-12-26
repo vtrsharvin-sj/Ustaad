@@ -1,0 +1,51 @@
+/* Ustaad base styles. Scoped to .u-root so Velxio's editor is not restyled.
+ * Apply `u-root` to the Ustaad shell/page wrapper.
+ *
+ * .u-workspace maps Ustaad tokens onto Velxio's --color-* variables so the
+ * embedded Velxio editor (lesson/project workspaces) joins the Ustaad look.
+ * Because --u-* switch with <html data-theme>, the mapping follows the theme.
+ */
+
+.u-root {
+  background: var(--u-bg);
+  color: var(--u-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.u-root :focus-visible {
+  outline: 2px solid var(--u-focus);
+  outline-offset: 2px;
+}
+
+.u-root ::selection {
+  background: color-mix(in srgb, var(--u-primary) 35%, transparent);
+  color: var(--u-text);
+}
+
+/* Velxio variable mapping, workspace routes only. */
+.u-workspace {
+  --color-bg-canvas: var(--u-bg);
+  --color-bg-surface-1: var(--u-surface);
+  --color-bg-surface-2: var(--u-surface-2);
+  --color-bg-input: var(--u-surface-2);
+  --color-fg-default: var(--u-text);
+  --color-fg-muted: var(--u-text-muted);
+  --color-fg-on-action: var(--u-on-primary);
+  --color-border-default: var(--u-border);
+  --color-action-primary: var(--u-primary);
+  --color-action-primary-fg: var(--u-on-primary);
+  --color-accent-fg: var(--u-accent);
+  --color-feedback-error: var(--u-danger);
+  --color-feedback-success: var(--u-success);
+  --color-feedback-warning: var(--u-xp);
+  --color-focus-ring: 0 0 0 2px var(--u-focus);
+
+  background: var(--u-bg);
+  color: var(--u-text);
+}
+
+.u-workspace :where(*):focus-visible {
+  outline-color: var(--u-focus);
+}

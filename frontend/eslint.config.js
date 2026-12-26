@@ -41,4 +41,23 @@ export default defineConfig([
       'prefer-const': 'warn',
     },
   },
+  {
+    // createPortal is exported by 'react-dom', not 'react'. Importing it from 'react' gives
+    // undefined at runtime: "TypeError: createPortal is not a function" (docs/ustaad-baseline.md).
+    files: ['src/ustaad/**/*.{ts,tsx}', 'src/components/ustaad/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react',
+              importNames: ['createPortal'],
+              message: "createPortal is exported by 'react-dom', not 'react'.",
+            },
+          ],
+        },
+      ],
+    },
+  },
 ])
