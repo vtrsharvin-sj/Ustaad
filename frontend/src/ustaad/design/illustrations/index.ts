@@ -14,6 +14,9 @@ import { ServoIllustration } from './Servo';
 import { UltrasonicIllustration } from './Ultrasonic';
 import { UnoIllustration } from './Uno';
 
+import { BreadboardCircuitIllustration, ButtonPullupIllustration, LedArrayIllustration, TrafficLightIllustration } from './circuits';
+import { CodeSerialIllustration, DebugIllustration, ForLoopIllustration, FunctionsIllustration, LoopTimingIllustration, StateMachineIllustration, VariablesIllustration } from './code';
+import { AnalogDialIllustration, PwmWaveIllustration, ServoArmIllustration, SmartHomeIllustration, SonarIllustration, SoundWaveIllustration, TempLightSensorIllustration } from './signals';
 export type { IllustrationProps } from './frame';
 
 export const ILLUSTRATIONS: Record<IllustrationId, ComponentType<IllustrationProps>> = {
@@ -29,6 +32,24 @@ export const ILLUSTRATIONS: Record<IllustrationId, ComponentType<IllustrationPro
   uno: UnoIllustration,
   'nano-mega': NanoMegaIllustration,
   esp32: Esp32Illustration,
+  'breadboard-circuit': BreadboardCircuitIllustration,
+  'code-serial': CodeSerialIllustration,
+  'loop-timing': LoopTimingIllustration,
+  'button-pullup': ButtonPullupIllustration,
+  'sound-wave': SoundWaveIllustration,
+  'analog-dial': AnalogDialIllustration,
+  'pwm-wave': PwmWaveIllustration,
+  'servo-arm': ServoArmIllustration,
+  'temp-light-sensor': TempLightSensorIllustration,
+  sonar: SonarIllustration,
+  debug: DebugIllustration,
+  'smart-home': SmartHomeIllustration,
+  variables: VariablesIllustration,
+  functions: FunctionsIllustration,
+  'for-loop': ForLoopIllustration,
+  'led-array': LedArrayIllustration,
+  'state-machine': StateMachineIllustration,
+  'traffic-light': TrafficLightIllustration,
 };
 
 export function Illustration({ id, ...rest }: IllustrationProps & { id: IllustrationId }) {

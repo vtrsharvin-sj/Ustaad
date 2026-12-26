@@ -80,3 +80,5 @@
 :lang(hi) .ulc__lock, :lang(ta) .ulc__lock { line-height: 1.7; }
 
 .ulc--skeleton { pointer-events: none; }
+
+.ulc__english { align-self: flex-start; }

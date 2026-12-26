@@ -7,6 +7,8 @@ import { estimateMinutes } from '../../core/duration';
 import type { LessonState, UnlockRequirements } from '../../core/progression';
 import type { LessonV2 } from '../../core/types';
 import { useUstaadT } from '../../i18n/useUstaadT';
+import { useLocalizedLesson } from '../../lessons/localize';
+import { EnglishMarker } from '../EnglishMarker';
 import { unlockText } from './unlockText';
 import './lessonCard.css';
 
@@ -41,6 +43,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
   lesson, state, resumeStep, unlockInfo, headingLevel = 3, className,
 }) => {
   const { t } = useUstaadT();
+  const loc = useLocalizedLesson(lesson);
   const uid = useId();
   const titleId = `${uid}-title`;
   const condId = `${uid}-cond`;
@@ -95,8 +98,9 @@ export const LessonCard: React.FC<LessonCardProps> = ({
         )}
       </div>
 
-      <Heading id={titleId} className="ulc__title">{lesson.title}</Heading>
-      <p className="ulc__tagline">{lesson.tagline}</p>
+      <Heading id={titleId} className="ulc__title">{loc.title}</Heading>
+      <p className="ulc__tagline">{loc.tagline}</p>
+      {loc.fallback && <EnglishMarker className="ulc__english" />}
 
       {state === 'active' && (
         <ProgressBar
@@ -123,7 +127,7 @@ export const LessonCard: React.FC<LessonCardProps> = ({
           <Link
             to={`/learn/${lesson.id}?step=${step}`}
             className={`uc uc-btn ${state === 'completed' ? 'uc-btn--secondary' : 'uc-btn--primary'} ulc__action`}
-            aria-label={t('lesson.actionLabel', { action: actionText, title: lesson.title })}
+            aria-label={t('lesson.actionLabel', { action: actionText, title: loc.title })}
           >
             <span className="uc-btn__icon" aria-hidden="true"><ActionIcon size={16} /></span>
             <span>{actionText}</span>

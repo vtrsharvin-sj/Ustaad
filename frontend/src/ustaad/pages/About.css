@@ -1,4 +1,4 @@
-.u-about { max-width: 960px; }
+﻿.u-about { max-width: 960px; }
 .u-about__section { margin-top: var(--u-space-6); }
 .u-about__section h2 {
   display: flex; align-items: center; gap: var(--u-space-2);
@@ -31,6 +31,7 @@
   display: inline-flex; align-items: center; gap: 6px; margin-top: auto;
   color: var(--u-accent); font-size: 14px; font-weight: 500; text-decoration: underline;
   text-underline-offset: 3px; overflow-wrap: anywhere; min-height: 24px;
+  padding-block: 0;
 }
 .u-about__link:hover { text-decoration-thickness: 2px; }
 .u-about .u-page__actions { margin-top: var(--u-space-6); }
@@ -40,3 +41,5 @@
 }
 [data-theme='light'] .u-about__link { color: var(--u-primary); }
 .u-about .u-page__actions .uc-btn { max-width: 100%; height: auto; min-height: 48px; padding-block: 8px; white-space: normal; text-align: center; }
+
+@media (max-width: 767px), (pointer: coarse) { .u-about__link { min-height: 44px; } }

@@ -23,6 +23,9 @@ import { useLessonSession } from '../../ustaad/hooks/useLessonSession';
 import { ErrorBoundary } from '../../ustaad/components/ErrorBoundary';
 import { InterimLessonPickerHost } from '../../ustaad/components/InterimLessonPicker';
 import type { LessonV2 as UstaadLesson, StepV2 as LessonStep } from '../../ustaad/core/types';
+import { localizeLesson } from '../../ustaad/lessons/localize';
+import { toLng } from '../../ustaad/i18n/instance';
+import { EnglishMarker } from '../../ustaad/components/EnglishMarker';
 import { completeLesson } from './progress';
 import { useProgressSnapshot } from '../../ustaad/hooks/useProgress';
 import { xp as totalXp } from '../../ustaad/core/progression';
@@ -384,6 +387,8 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   // ── Render ──────────────────────────────────────────────────────────────────
   const cur = lesson?.steps[step];
   const nextLesson = lesson ? LESSONS.find(l => l.num === lesson.num + 1) : undefined;
+  const locLesson = lesson ? localizeLesson(lesson, toLng(lang)) : null;
+  const locNext = nextLesson ? localizeLesson(nextLesson, toLng(lang)) : null;
   const canAdvance = cur && (cur.type !== 'quiz' || quiz.status === 'right' || quiz.tries >= 2);
 
   return (
@@ -408,7 +413,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
       {lesson && (
         <div className="ustaad-lesson-bar">
           <div className="ustaad-lesson-title">
-            <span>Topic {lesson.num} · {lesson.title}</span>
+            <span>Topic {lesson.num} · {locLesson?.title ?? lesson.title}{locLesson?.fallback && <> <EnglishMarker /></>}</span>
             <button className="ustaad-link-btn" onClick={openLessonPicker}>All topics</button>
           </div>
           <div style={{ display: 'flex', gap: 3 }}>
@@ -498,7 +503,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
             <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
               {nextLesson && (
                 <button className="ustaad-primary-btn" onClick={() => void startLesson(nextLesson)}>
-                  Next: Topic {nextLesson.num} {nextLesson.title} →
+                  Next: Topic {nextLesson.num} {locNext?.title ?? nextLesson.title} →
                 </button>
               )}
               <button className="ustaad-chip-btn" onClick={openLessonPicker}>All topics</button>
@@ -533,7 +538,7 @@ const UstaadAIPanel: React.FC<{ onClose: () => void }> = ({ onClose }) => {
 
         <div className="ustaad-quick-btns">
           {(lesson
-            ? ['My circuit does not work', 'Check my wiring', 'Explain the code line by line', 'Give me a challenge']
+            ? ['My circuit does not work', 'Check my wiring', 'Explain the code line by line', 'Give me a practice task']
             : ['What is an LED?', 'What is Arduino?', 'How do I start?']
           ).map(q => (
             <button key={q} className="ustaad-quick-btn" onClick={() => ask(q)} disabled={busy}>{q}</button>

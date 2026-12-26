@@ -358,3 +358,12 @@
 }
 
 .u-teacher-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--u-radius-sm); border: 1px solid var(--u-xp); color: var(--u-xp); font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+/* Touch targets: 44px minimum for the top bar controls and nav rows on phones and touch screens. */
+@media (max-width: 767px), (pointer: coarse) {
+  .u-top .uc-iconbtn, .u-top__menu { width: 44px; height: 44px; }
+  .u-chip, .u-profile { height: 44px; min-width: 44px; justify-content: center; }
+  .u-top__brand { min-height: 44px; align-items: center; }
+  .u-nav__item { min-height: 44px; }
+  .u-banner__action { min-height: 44px; }
+}

@@ -30,6 +30,9 @@ export const SKILL_IDS: readonly SkillId[] = [
 export const ILLUSTRATION_IDS: readonly IllustrationId[] = [
   'led', 'resistor', 'button', 'buzzer', 'potentiometer', 'servo',
   'sensor', 'ultrasonic', 'rgb', 'uno', 'nano-mega', 'esp32',
+  'breadboard-circuit', 'code-serial', 'loop-timing', 'button-pullup', 'sound-wave', 'analog-dial',
+  'pwm-wave', 'servo-arm', 'temp-light-sensor', 'sonar', 'debug', 'smart-home', 'variables',
+  'functions', 'for-loop', 'led-array', 'state-machine', 'traffic-light',
 ];
 
 export const CHALLENGE_NUMS: readonly number[] = [10, 20, 30, 40, 50];

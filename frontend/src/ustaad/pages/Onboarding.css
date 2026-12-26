@@ -264,6 +264,7 @@
 .u-onb__nav .uc-btn--primary { margin-left: auto; min-width: 160px; }
 
 @media (max-width: 767px) {
+  .u-onb__welcome svg { width: 88px; height: 88px; }
   .u-onb__top { padding: var(--u-space-3) var(--u-space-4); }
   .u-onb__main { padding: var(--u-space-3) var(--u-space-4) 0; }
   .u-onb__progress { margin-bottom: var(--u-space-5); }

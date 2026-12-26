@@ -10,6 +10,8 @@ import type { LessonV2 } from '../core/types';
 import { useTeacherMode } from '../services/teacherMode';
 import { startLesson } from '../services/lessonSession';
 import { useProgress } from '../hooks/useProgress';
+import { useLocalizedLesson } from '../lessons/localize';
+import { EnglishMarker } from './EnglishMarker';
 
 interface InterimLessonPickerProps { isOpen: boolean; onClose: () => void; }
 const LEVEL_INFO: Record<number,{label:string;color:string;desc:string}> = {
@@ -33,12 +35,13 @@ const useTeacher: () => [boolean, (on: boolean) => void, boolean] = import.meta.
 
 function LessonCard({lesson,onSelect,disabled,done,locked}:{lesson:LessonV2;onSelect:(l:LessonV2)=>void;disabled:boolean;done:boolean;locked:boolean}) {
   const [hov,setHov]=React.useState(false);
+  const loc = useLocalizedLesson(lesson);
   const color = LEVEL_INFO[lesson.level].color;
   const active = hov && !locked && !disabled;
   return (
     <button disabled={disabled||locked} onClick={()=>onSelect(lesson)}
       onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
-      title={locked ? `Finish 7 topics and the assessment of the previous module to unlock ${LEVEL_INFO[lesson.level].label}` : lesson.tagline}
+      title={locked ? `Finish 7 topics and the assessment of the previous module to unlock ${LEVEL_INFO[lesson.level].label}` : loc.tagline}
       style={{display:'flex',flexDirection:'column',gap:6,padding:'14px 16px',textAlign:'left',position:'relative',
         background:active?`color-mix(in srgb,${color} 10%,var(--color-bg-inset))`:'var(--color-bg-inset)',
         border:`1px solid ${active?color:done?`${color}80`:'var(--color-border-default)'}`,
@@ -56,8 +59,9 @@ function LessonCard({lesson,onSelect,disabled,done,locked}:{lesson:LessonV2;onSe
           {locked ? '🔒' : done ? '✓ Done' : `${lesson.steps.length} steps`}
         </span>
       </div>
-      <span style={{fontSize:13,fontWeight:700,color:'var(--color-fg-default)',lineHeight:1.3}}>{lesson.title}</span>
-      <span style={{fontSize:11,color:'var(--wb-8)',lineHeight:1.4}}>{lesson.tagline}</span>
+      <span style={{fontSize:13,fontWeight:700,color:'var(--color-fg-default)',lineHeight:1.3}}>{loc.title}</span>
+      <span style={{fontSize:11,color:'var(--wb-8)',lineHeight:1.4}}>{loc.tagline}</span>
+      {loc.fallback && <EnglishMarker />}
     </button>
   );
 }

@@ -10,13 +10,15 @@ import { useProgress } from '../../ustaad/hooks/useProgress';
 import { setUstaadLanguage } from '../../ustaad/i18n/instance';
 import { getLesson } from '../../ustaad/lessons';
 import { progressStore } from '../../ustaad/services/progressStore';
+import { updatePrefs } from '../../ustaad/services/storage/prefs';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 let host: HTMLDivElement;
 let root: Root;
 const text = () => host.textContent ?? '';
-const tiles = () => [...host.querySelectorAll('.u-stat')].map((n) => n.textContent ?? '');
+const tile = (label: string) =>
+  [...host.querySelectorAll('.u-stat')].map((n) => n.textContent ?? '').find((x) => x.includes(label)) ?? '';
 const cta = () => host.querySelector<HTMLAnchorElement>('.u-hero__go');
 
 async function render(ui: React.ReactNode) {
@@ -47,13 +49,12 @@ describe('Dashboard', () => {
     await act(async () => {
       await progressStore.init();
     });
-    const t = tiles();
-    expect(t).toHaveLength(5);
-    expect(t[0]).toMatch(/^0Total XP/);
-    expect(t[1]).toContain('0/ 50');
-    expect(t[2]).toMatch(/^0Day streak/);
-    expect(t[3]).toContain('0/ 10');
-    expect(t[4]).toContain('0%');
+    expect(host.querySelectorAll('.u-stat')).toHaveLength(5);
+    expect(tile('Total XP')).toMatch(/Total XP0/);
+    expect(tile('Topics completed')).toContain('0/ 50');
+    expect(tile('Day streak')).toMatch(/Day streak0/);
+    expect(tile('Skills mastered')).toContain('0/ 10');
+    expect(tile('Course progress')).toContain('0%');
     expect(text()).toContain('You have not started yet');
     expect(text()).toContain('Good');
     expect(text()).toContain('Learner');
@@ -71,14 +72,49 @@ describe('Dashboard', () => {
         { k: 'lesson', key: 'l1' },
       ]);
     });
-    const t = tiles();
-    expect(t[0]).toMatch(new RegExp(`^${5 * l1.steps.length + 20}Total XP`));
-    expect(t[1]).toContain('1/ 50');
-    expect(t[2]).toMatch(/^1Day streak/);
-    expect(t[4]).toContain('2%');
+    expect(tile('Total XP')).toMatch(new RegExp(`Total XP${5 * l1.steps.length + 20}`));
+    expect(tile('Topics completed')).toContain('1/ 50');
+    expect(tile('Day streak')).toMatch(/Day streak1/);
+    expect(tile('Course progress')).toContain('2%');
     expect(text()).not.toContain('You have not started yet');
     expect(text()).toContain('Topic 2');
     expect(cta()?.getAttribute('href')).toBe('/learn/l2');
+  });
+
+  it('shows the course name, current module with 9 topics + assessment, and the other four modules', async () => {
+    await render(<Dashboard />);
+    await act(async () => {
+      await progressStore.init();
+    });
+    expect(host.querySelector('h1')?.textContent).toBe('Electronics & Arduino');
+    expect(text()).toContain('Module 1 · First Circuit');
+    const rows = [...host.querySelectorAll('.u-cm__row')];
+    expect(rows).toHaveLength(10);
+    expect(host.querySelectorAll('.u-cm__assess .u-cm__row--assessment')).toHaveLength(1);
+    const target = cta()?.getAttribute('href')?.split('?')[0].replace('/learn/', '');
+    expect(host.querySelector('.u-cm__row--current')?.getAttribute('data-lesson-id')).toBe(target);
+    // Module 2 is locked for a new learner: it names the real condition and is not a link.
+    const m2 = host.querySelector('.u-am__tile[data-module="2"]')!;
+    expect(m2.tagName).not.toBe('A');
+    expect(m2.textContent).toContain('Module 1 topics');
+    expect(host.querySelectorAll('.u-am__tile')).toHaveLength(4);
+    // Section order: continue, current module, other modules, progress, projects, XP.
+    const order = ['.u-hero', '.u-cm', '.u-am', '.u-sum', '.u-recent', '.u-xps'].map((sel) => host.querySelector(sel));
+    order.forEach((el) => expect(el).toBeTruthy());
+    for (let i = 1; i < order.length; i++) {
+      expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
+  it('active topic shows Resume and its step in the hero', async () => {
+    await render(<Dashboard />);
+    await act(async () => {
+      await progressStore.init();
+      await progressStore.recordEvents([{ k: 'step', key: 'l2#0', assisted: false }]);
+      updatePrefs({ lastLesson: { id: 'l2', step: 1 } });
+    });
+    expect(host.querySelector('.u-hero__resume')?.textContent).toMatch(/Resume at step \d+ of \d+/);
+    expect(cta()?.textContent).toContain('Continue learning');
   });
 
   it('shows a loading skeleton, not zeros, while progress loads', async () => {

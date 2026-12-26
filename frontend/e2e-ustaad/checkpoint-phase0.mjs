@@ -53,7 +53,7 @@ for (const num of [1, 44]) {
   await page.getByRole('button', { name: new RegExp(`^Module ${level}`) }).click();
   const cb = page.getByRole('checkbox', { name: /Unlock all/ });
   if (!(await cb.isChecked())) await cb.check();
-  await page.locator('button', { hasText: new RegExp(`^L${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first().click();
+  await page.locator('button', { hasText: new RegExp(`^T${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first().click();
   await page.waitForSelector('.ustaad-step-card', { timeout: 60000 });
   await page.waitForTimeout(2000);
   if (!(await runAndCheck(`lesson ${num}`))) failed = true;

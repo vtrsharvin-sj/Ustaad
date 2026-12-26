@@ -65,14 +65,14 @@ describe('Learning Path page', () => {
 
   it('new learner: 50 topic cards in 5 modules, module 1 recommended, modules 2-5 locked with exact text', async () => {
     await render(<LearningPath />);
-    expect(host.querySelectorAll('article.ulc')).toHaveLength(50);
+    expect(host.querySelectorAll('li[data-topic-id]')).toHaveLength(50);
     expect(host.querySelectorAll('section[data-level]')).toHaveLength(5);
     expect(host.querySelector('h1')?.textContent).toBe('Learning path');
 
     const rec = host.querySelectorAll('[data-recommended="true"]');
     expect(rec).toHaveLength(1);
-    expect(rec[0].getAttribute('data-lesson-id')).toBe('l1');
-    expect(rec[0].textContent).toContain('Recommended next');
+    expect(rec[0].getAttribute('data-topic-id')).toBe('l1');
+    expect(rec[0].textContent).toContain('Current');
 
     expect(levelEl(1).getAttribute('data-status')).toBe('current');
     expect(guidance(1)).toBeNull();
@@ -106,7 +106,7 @@ describe('Learning Path page', () => {
     expect(guidance(2)).toBe('Complete 4 more Module 1 topics and the Module 1 assessment (Topic 10)');
     expect(levelEl(2).querySelector('.u-rm__reqs')?.textContent).toContain('3 of 7 Module 1 topics');
     // Next lesson is l4, and it is the one highlighted.
-    expect(host.querySelector('[data-recommended="true"]')?.getAttribute('data-lesson-id')).toBe('l4');
+    expect(host.querySelector('[data-recommended="true"]')?.getAttribute('data-topic-id')).toBe('l4');
 
     await complete(['l4', 'l5', 'l6', 'l7']);
     expect(guidance(2)).toBe('Complete the Module 1 assessment (Topic 10)');
@@ -124,6 +124,6 @@ describe('Learning Path page', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     await act(async () => toggle.click());
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(levelEl(1).querySelector('.u-rm__body')?.hasAttribute('hidden')).toBe(false);
+    expect(levelEl(1).querySelector('.u-mc__body')?.hasAttribute('hidden')).toBe(false);
   });
 });

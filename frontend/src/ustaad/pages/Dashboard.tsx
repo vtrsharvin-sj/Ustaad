@@ -2,8 +2,9 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Hero } from '../components/Dashboard/Hero';
 import { RecentProjects } from '../components/Dashboard/RecentProjects';
-import { Roadmap } from '../components/Roadmap/Roadmap';
-import { StatTiles } from '../components/Dashboard/StatTiles';
+import { AvailableModules } from '../components/Dashboard/AvailableModules';
+import { CurrentModule } from '../components/Dashboard/CurrentModule';
+import { ProgressSummary, XpStreak } from '../components/Dashboard/ProgressSummary';
 import { ErrorCard, Skeleton } from '../design/components';
 import { useProgress, type ProgressView } from '../hooks/useProgress';
 import { useUstaadT } from '../i18n/useUstaadT';
@@ -23,10 +24,10 @@ function greetingKey(hour: number): 'morning' | 'afternoon' | 'evening' {
 function DashboardSkeleton() {
   return (
     <div className="u-dash__skeleton" role="status" aria-busy="true">
-      <Skeleton height={300} className="u-dash__skel-hero" />
+      <Skeleton height={240} className="u-dash__skel-hero" />
       <div className="u-stats">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Skeleton key={i} height={116} className="u-stat u-stat--skeleton" />
+        {[0, 1, 2].map((i) => (
+          <Skeleton key={i} height={72} className="u-stat u-stat--skeleton" />
         ))}
       </div>
     </div>
@@ -69,6 +70,7 @@ export function DashboardView({ progress }: { progress: ProgressView }) {
   const step = rec && lesson ? Math.min(Math.max(rec.step, 0), lesson.steps.length - 1) : 0;
   const resuming = !!lesson && (step > 0 || progress.lessonState(lesson) === 'active');
   const isNew = progress.doc.events.length === 0;
+  const currentModule = lesson?.level ?? progress.stats.currentLevel;
 
   // The learning path and certificate pages arrive in later tasks; link only to what exists.
   const doneLink = isShellPath('/certificate')
@@ -81,7 +83,7 @@ export function DashboardView({ progress }: { progress: ProgressView }) {
     <div className="u-dash">
       <Hero
         greeting={greeting}
-        level={progress.stats.currentLevel}
+        level={currentModule}
         lesson={lesson}
         step={step}
         resuming={resuming}
@@ -89,11 +91,11 @@ export function DashboardView({ progress }: { progress: ProgressView }) {
         doneLink={doneLink}
         onReviewFirst={() => navigate('/learn/l1')}
       />
-      <section aria-label={t('dashboard.statsLabel')}>
-        <StatTiles stats={progress.stats} skillsTotal={SKILLS_TOTAL} />
-      </section>
-      <Roadmap progress={progress} variant="compact" />
+      <CurrentModule progress={progress} module={currentModule} currentTopicId={lesson?.id ?? null} />
+      <AvailableModules progress={progress} excludeModule={currentModule} showPathLink={isShellPath('/learn')} />
+      <ProgressSummary stats={progress.stats} skillsTotal={SKILLS_TOTAL} />
       <RecentProjects />
+      <XpStreak stats={progress.stats} />
     </div>
   );
 }

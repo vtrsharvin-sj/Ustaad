@@ -1,4 +1,4 @@
-import { ChevronDown, CircuitBoard, Info, Settings } from 'lucide-react';
+import { ChevronDown, CircuitBoard, Info, RotateCcw, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { NAV_ITEMS, SIMULATOR_ITEM } from './navConfig';
@@ -33,6 +33,12 @@ export function ProfileMenu({ displayName }: ProfileMenuProps) {
   if (avail('about')) {
     items.push({ id: 'about', label: t('nav.about'), icon: <Info size={16} />, onSelect: () => navigate('/about') });
   }
+  items.push({
+    id: 'replay-onboarding',
+    label: t('profile.replayOnboarding'),
+    icon: <RotateCcw size={16} />,
+    onSelect: () => navigate('/onboarding?replay=1'),
+  });
   items.push({
     id: 'simulator',
     label: t(SIMULATOR_ITEM.labelKey),

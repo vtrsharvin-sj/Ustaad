@@ -21,7 +21,7 @@ for (const [num, expectBoardText] of [[1, 'What is an LED?'], [44, null]]) {
   const level = num <= 10 ? 1 : num <= 20 ? 2 : num <= 30 ? 3 : num <= 40 ? 4 : 5;
   await page.getByRole('button', { name: new RegExp(`^Module ${level}`) }).click();
   await page.getByRole('checkbox').check();
-  const card = page.locator('button', { hasText: new RegExp(`^L${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first();
+  const card = page.locator('button', { hasText: new RegExp(`^T${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first();
   await card.waitFor({ timeout: 10000 });
   const title = (await card.innerText()).split('\n').slice(-2)[0];
   await card.click();

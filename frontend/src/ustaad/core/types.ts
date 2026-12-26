@@ -29,7 +29,25 @@ export type IllustrationId =
   | 'rgb'
   | 'uno'
   | 'nano-mega'
-  | 'esp32';
+  | 'esp32'
+  | 'breadboard-circuit'
+  | 'code-serial'
+  | 'loop-timing'
+  | 'button-pullup'
+  | 'sound-wave'
+  | 'analog-dial'
+  | 'pwm-wave'
+  | 'servo-arm'
+  | 'temp-light-sensor'
+  | 'sonar'
+  | 'debug'
+  | 'smart-home'
+  | 'variables'
+  | 'functions'
+  | 'for-loop'
+  | 'led-array'
+  | 'state-machine'
+  | 'traffic-light';
 
 export interface PinRef { componentId: string; pin: string }
 export interface PinGroup { anyOf: PinRef[]; label: string }

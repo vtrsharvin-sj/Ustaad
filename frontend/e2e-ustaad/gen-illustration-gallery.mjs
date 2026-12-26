@@ -21,7 +21,7 @@ const states = ['idle', 'thinking', 'happy', 'concerned'];
 
 function panel(theme) {
   const ills = ids
-    .map((id) => `<figure>${renderToStaticMarkup(createElement(ILLUSTRATIONS[id], { size: 120 }))}<figcaption>${id}</figcaption></figure>`)
+    .map((id) => `<figure>${renderToStaticMarkup(createElement(ILLUSTRATIONS[id], { size: 160 }))}<figcaption>${id}</figcaption></figure>`)
     .join('');
   const small = ids.map((id) => renderToStaticMarkup(createElement(ILLUSTRATIONS[id], { size: 40 }))).join('');
   const av = states
@@ -35,8 +35,8 @@ const html = `<!doctype html><meta charset="utf-8"><style>
 ${scoped}
 ${avatarCss}
 body{margin:0;display:flex;font-family:Inter,system-ui,sans-serif}
-section{padding:20px;width:640px;background:var(--u-surface);color:var(--u-text)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+section{padding:20px;width:1000px;background:var(--u-surface);color:var(--u-text)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:14px}
 figure{margin:0;text-align:center;background:var(--u-bg);border:1px solid var(--u-border);border-radius:16px;padding:10px}
 figcaption{font-size:12px;color:var(--u-text-muted)}
 .row{display:flex;gap:10px;margin-bottom:14px}
@@ -45,9 +45,13 @@ figcaption{font-size:12px;color:var(--u-text-muted)}
 mkdirSync('public/ustaad-dev', { recursive: true });
 writeFileSync('public/ustaad-dev/illustrations.html', html);
 const browser = await chromium.launch(config.launchOptions);
-const page = await browser.newPage({ viewport: { width: 1320, height: 900 }, deviceScaleFactor: 1.5 });
+const page = await browser.newPage({ viewport: { width: 2100, height: 900 }, deviceScaleFactor: 1.5 });
 await page.setContent(html);
-await page.screenshot({ path: 'e2e-ustaad/out-illustrations.png', fullPage: true });
+mkdirSync('e2e-ustaad/review/refinement', { recursive: true });
+await page.screenshot({ path: 'e2e-ustaad/review/refinement/illustrations-gallery.png', fullPage: true });
+for (const theme of ['dark', 'light']) {
+  await page.locator('section.' + theme).screenshot({ path: `e2e-ustaad/review/refinement/illustrations-${theme}.png` });
+}
 await browser.close();
 await vite.close();
 console.log('ok');

@@ -7,7 +7,9 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { ProgressView } from '../../hooks/useProgress';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { LESSONS } from '../../lessons';
+import { MODULES } from '../../lessons/modules';
 import { LevelSection, type LevelStatus } from './LevelSection';
+import { ModuleCard } from './ModuleCard';
 import './roadmap.css';
 
 export interface RoadmapProps {
@@ -56,7 +58,7 @@ export function Roadmap({ progress, variant, lessons = LESSONS }: RoadmapProps) 
 
   const defaultOpen = (level: number): boolean => {
     const s = statusOf(level);
-    return s === 'current' || s === 'unlocked';
+    return s === 'current';
   };
   const isOpen = (level: number) => overrides[level] ?? defaultOpen(level);
   const toggle = (level: number) => setOverrides((o) => ({ ...o, [level]: !isOpen(level) }));
@@ -77,7 +79,7 @@ export function Roadmap({ progress, variant, lessons = LESSONS }: RoadmapProps) 
       requestAnimationFrame(() => {
         const section = rootRef.current?.querySelector<HTMLElement>(`#level-${level}`);
         section?.scrollIntoView?.({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
-        section?.querySelector<HTMLElement>('.u-rm__title')?.focus({ preventScroll: true });
+        section?.querySelector<HTMLElement>('.u-mc__title')?.focus({ preventScroll: true });
       });
     },
     [reduced],
@@ -148,19 +150,17 @@ export function Roadmap({ progress, variant, lessons = LESSONS }: RoadmapProps) 
         </ol>
       </nav>
       <div className="u-rm__levels">
-        {LEVELS.map((level, i) => (
-          <LevelSection
-            key={level}
-            level={level}
-            lessons={byLevel.get(level) ?? []}
+        {MODULES.map((module) => (
+          <ModuleCard
+            key={module.number}
+            module={module}
+            lessons={byLevel.get(module.number) ?? []}
             progress={progress}
-            status={statusOf(level)}
-            isLast={i === LEVELS.length - 1}
+            status={statusOf(module.number)}
             recommendedId={recommendedId}
             recommendedStep={recommendedStep}
-            expanded={isOpen(level)}
-            onToggle={() => toggle(level)}
-            layout="grid"
+            expanded={isOpen(module.number)}
+            onToggle={() => toggle(module.number)}
             headingLevel={2}
           />
         ))}

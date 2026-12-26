@@ -29,7 +29,8 @@
     "learner": "Learner",
     "menu": "Profile menu",
     "storedOnDevice": "Progress is saved on this device",
-    "initialsLabel": "{{name}}"
+    "initialsLabel": "{{name}}",
+    "replayOnboarding": "Replay onboarding"
   },
   "offline": {
     "banner": "You are offline. Topics, circuit checks and saved projects still work. The AI tutor needs an internet connection."
@@ -112,7 +113,11 @@
     },
     "welcome": "Welcome to Ustaad",
     "progressLabel": "Setup progress",
-    "skipSetup": "Skip setup"
+    "skipSetup": "Skip setup",
+    "replay": {
+      "cancel": "Cancel",
+      "save": "Save changes"
+    }
   },
   "dashboard": {
     "greeting": {
@@ -155,7 +160,19 @@
       "emptyTitle": "No projects yet",
       "title": "Recent projects",
       "openSimulator": "Open the simulator"
-    }
+    },
+    "currentModule": {
+      "eyebrow": "Current module",
+      "progress": "{{done}} of {{total}} topics done"
+    },
+    "modules": {
+      "title": "Other modules",
+      "label": "Module {{n}}",
+      "percent": "{{percent}}% complete",
+      "open": "Open Module {{n}}: {{title}}"
+    },
+    "progressTitle": "Learning progress",
+    "xpTitle": "XP and streak"
   },
   "path": {
     "title": "Learning path",
@@ -186,7 +203,35 @@
     },
     "scrollLeft": "Scroll topics left",
     "scrollRight": "Scroll topics right",
-    "lessonsIn": "Topics in module {{level}}"
+    "lessonsIn": "Topics in module {{level}}",
+    "mod": {
+      "label": "Module {{n}}",
+      "topics_one": "{{count}} topic",
+      "topics_other": "{{count}} topics",
+      "complete": "{{pct}}% complete",
+      "build": "You will build",
+      "skills": "Skills you will learn",
+      "assessment": "Module assessment",
+      "assessmentStatus": "Assessment: {{status}}",
+      "assess": {
+        "notStarted": "Not started",
+        "available": "Available",
+        "passed": "Passed"
+      },
+      "start": "Start module",
+      "continue": "Continue module",
+      "review": "Review module",
+      "actionLabel": "{{action}}: Module {{n}}, {{title}}",
+      "topicsHeading": "Topics in module {{n}}",
+      "state": {
+        "completed": "Completed",
+        "current": "Current",
+        "available": "Available",
+        "locked": "Locked"
+      },
+      "open": "Open topic {{num}}: {{title}}",
+      "lockedTopic": "Topic {{num}}: {{title}} (locked)"
+    }
   },
   "levels": {
     "1": "First Circuit",
@@ -228,7 +273,8 @@
       "resume": "Resume",
       "review": "Review"
     },
-    "actionLabel": "{{action}}: {{title}}"
+    "actionLabel": "{{action}}: {{title}}",
+    "englishMarker": "English"
   },
   "projects": {
     "recent": "Recent projects",
@@ -283,5 +329,69 @@
   },
   "course": {
     "name": "Electronics & Arduino"
+  },
+  "module": {
+    "1": {
+      "objectives": [
+        "Explain what an LED is, why it has a polarity and why it needs a resistor.",
+        "Write a sketch with setup() and loop() that blinks an LED using digitalWrite and delay.",
+        "Store values in variables and reuse code with for loops and functions.",
+        "Fade an LED with analogWrite (PWM) and print messages to the Serial Monitor."
+      ],
+      "build": "A blinking and fading LED on an Arduino Uno, built from memory in the Module 1 assessment.",
+      "outcome": "You can wire an LED with a resistor and write a sketch that blinks it, fades it and reports to the Serial Monitor."
+    },
+    "2": {
+      "objectives": [
+        "Wire a push button and read it with digitalRead and INPUT_PULLUP.",
+        "Detect a single press (edge detection) and build a toggle switch.",
+        "Time events with millis() instead of blocking the program with delay().",
+        "Control several LEDs with arrays and while loops, organise code with state machines and read a potentiometer with map()."
+      ],
+      "build": "A 3-LED traffic light with correct timing, controlled by your own state machine.",
+      "outcome": "You can read inputs, react to exactly one press and run several timed outputs without blocking."
+    },
+    "3": {
+      "objectives": [
+        "Make sound with a passive buzzer using tone() and play a melody.",
+        "Read a knob with analogRead() and scale it with map().",
+        "Dim an LED and mix RGB colours with PWM.",
+        "Move a servo to an exact angle and steer it with a potentiometer."
+      ],
+      "build": "A knob-controlled theremin and a knob-steered servo, finished in the Module 3 assessment.",
+      "outcome": "You can turn analog input into sound, light and motion."
+    },
+    "4": {
+      "objectives": [
+        "Meet the Arduino Nano and read an NTC thermistor to measure temperature.",
+        "Measure light with an LDR and switch an LED on automatically in the dark.",
+        "Measure distance with the HC-SR04 ultrasonic sensor.",
+        "Detect motion with a PIR sensor and read temperature and humidity from a DHT22."
+      ],
+      "build": "A temperature alarm, a night light, a parking sensor and a motion alarm.",
+      "outcome": "You can read real-world sensors and make the board respond when a threshold is crossed."
+    },
+    "5": {
+      "objectives": [
+        "Plan a project before building it: inputs, outputs and states.",
+        "Build the complete doorbell and upload a sketch to a real Arduino Uno.",
+        "Use more pins on the Arduino Mega and try the ESP32.",
+        "Find and fix bugs in a sketch, then finish the Smart Home capstone."
+      ],
+      "build": "A doorbell, a traffic-light controller and the Smart Home capstone.",
+      "outcome": "You can plan, build, debug and finish a multi-part project on different boards."
+    }
+  },
+  "skills": {
+    "leds": "LEDs",
+    "digital-output": "Digital output",
+    "digital-input": "Digital input",
+    "analog-input": "Analog input",
+    "pwm": "PWM",
+    "sound": "Sound",
+    "sensors": "Sensors",
+    "motors": "Motors & servos",
+    "debugging": "Debugging",
+    "planning": "Project planning"
   }
 }

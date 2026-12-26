@@ -11,9 +11,13 @@ export default async function routes({ chromium, config }) {
 
   try {
     await page.goto(`${BASE}/`);
-    await page.getByRole('heading', { name: /learn electronics/i }).waitFor({ timeout: 30000 });
+    // A first visit goes to onboarding (task 5.9); skipping saves the defaults and shows the dashboard.
+    await page.waitForURL('**/onboarding', { timeout: 30000 });
+    await page.locator('.u-onb__top button').click();
+    await page.waitForURL((u) => u.pathname === '/', { timeout: 30000 });
+    await page.locator('a:visible, button:visible').filter({ hasText: /start topic 1/i }).first().waitFor({ timeout: 30000 });
     await page.goto(`${BASE}/about`);
-    await page.getByRole('heading', { name: /about and credits/i }).waitFor({ timeout: 30000 });
+    await page.getByRole('heading', { name: /about & credits/i }).waitFor({ timeout: 30000 });
     await page.goto(`${BASE}/definitely-not-a-page`);
     await page.getByRole('heading', { name: /page not found/i }).waitFor({ timeout: 30000 });
 
@@ -26,10 +30,13 @@ export default async function routes({ chromium, config }) {
 
     // Start Lesson 1 from home: lands in the editor with the tutor showing lesson 1.
     await page.goto(`${BASE}/`);
-    await page.getByRole('button', { name: /start topic 1/i }).click();
+    await page.locator('a:visible, button:visible').filter({ hasText: /start topic 1/i }).first().click();
     await page.waitForURL('**/editor', { timeout: 30000 });
   } finally {
     await browser.close();
   }
   assert(errors.length === 0, `page errors: ${errors.join(' | ')}`);
 }
+
+
+

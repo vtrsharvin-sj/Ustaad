@@ -113,3 +113,18 @@ button, [role='button'] { overflow: visible; }
 :is(.u-display, .u-h1, .u-h2, .u-body, .u-small):lang(ta) {
   line-height: 1.7;
 }
+
+/* Wrapping for Devanagari and Tamil: break between words, and only inside a word when that word is
+ * wider than its box. `overflow-wrap: anywhere` (used on some headings) would split words at any
+ * character, which reads badly in these scripts. */
+:lang(hi) :is(h1, h2, h3, h4, p, li, span, a, button, label, dt, dd),
+:lang(ta) :is(h1, h2, h3, h4, p, li, span, a, button, label, dt, dd) {
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+  line-break: auto;
+}
+:lang(hi) :is(h1, h2, h3),
+:lang(ta) :is(h1, h2, h3) {
+  text-wrap: balance;
+}

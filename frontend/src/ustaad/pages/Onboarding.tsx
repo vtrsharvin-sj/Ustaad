@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Code2, HardDrive, Headphones, Sprout, Wrench, Zap } from 'lucide-react';
 import { Avatar } from '../design/Avatar';
 import { Logo } from '../design/brand/Logo';
@@ -9,6 +9,7 @@ import { UstaadProviders } from '../components/UstaadProviders';
 import { useUstaadT } from '../i18n/useUstaadT';
 import { setUstaadLanguage } from '../i18n/instance';
 import { usePrefs } from '../hooks/usePrefs';
+import { useProgressSnapshot } from '../hooks/useProgress';
 import { progressStore } from '../services/progressStore';
 import { loadPrefs, updatePrefs, type PrefLang } from '../services/storage/prefs';
 import {
@@ -50,6 +51,21 @@ async function saveAnswers(a: OnboardingAnswers): Promise<void> {
     experience: a.experience,
     preference: a.preference,
     ...(displayName ? { displayName } : {}),
+  });
+  const prefs = loadPrefs();
+  updatePrefs({
+    narration: { ...prefs.narration, auto: autoNarrationFor(a.preference) },
+    wiringDifficulty: difficultyFor(a.experience),
+  });
+  await progressStore.flush();
+}
+
+/** Replay: profile and preferences only. onboardedAt, events, unlocks and lastLesson stay as they are. */
+async function saveReplayAnswers(a: OnboardingAnswers): Promise<void> {
+  await progressStore.updateProfile({
+    experience: a.experience,
+    preference: a.preference,
+    displayName: cleanName(a.displayName),
   });
   const prefs = loadPrefs();
   updatePrefs({
@@ -133,6 +149,11 @@ function OnboardingFlow() {
   const { t } = useUstaadT();
   const navigate = useNavigate();
   const [prefs] = usePrefs();
+  const [params] = useSearchParams();
+  const replay = params.get('replay') === '1';
+  const { doc, loading } = useProgressSnapshot();
+  const originalLang = useRef<PrefLang>(prefs.lang);
+  const prefilled = useRef(false);
   const [step, setStep] = useState(1);
   const [lang, setLang] = useState<PrefLang>(prefs.lang);
   const [experience, setExperience] = useState<Experience>('beginner');
@@ -145,6 +166,15 @@ function OnboardingFlow() {
   const headingId = `${uid}-h`;
   const nameId = `${uid}-name`;
   const nameHintId = `${uid}-name-hint`;
+
+  // Replay: pre-fill the saved answers once progress has loaded.
+  useEffect(() => {
+    if (!replay || loading || prefilled.current) return;
+    prefilled.current = true;
+    setExperience(doc.profile.experience ?? 'beginner');
+    setPreference(doc.profile.preference ?? 'text');
+    setName(doc.profile.displayName ?? '');
+  }, [replay, loading, doc.profile]);
 
   // Move focus to the new step's heading so keyboard and screen-reader users start there.
   useEffect(() => {
@@ -165,18 +195,28 @@ function OnboardingFlow() {
     if (busy) return;
     setBusy(true);
     try {
-      await saveAnswers(answers);
+      await (replay ? saveReplayAnswers(answers) : saveAnswers(answers));
     } finally {
       navigate(to, { replace: true });
     }
   };
 
   const skip = async () => {
+    if (replay) {
+      // Leave everything as it was, including a language previewed on step 1.
+      if (busy) return;
+      setBusy(true);
+      await setUstaadLanguage(originalLang.current);
+      navigate('/', { replace: true });
+      return;
+    }
     await setUstaadLanguage(SKIP_ANSWERS.lang);
     await finish(SKIP_ANSWERS, '/');
   };
 
-  const start = () => finish({ lang, experience, preference, displayName: name }, '/learn/l1');
+  const answers = { lang, experience, preference, displayName: name };
+  const start = () => finish(answers, replay ? '/' : '/learn/l1');
+  const startTopicOne = () => finish(answers, '/learn/l1');
 
   const titleKey = ['onboarding.language.title', 'onboarding.experience.title', 'onboarding.preference.title', 'onboarding.start.title'][step - 1];
   const stepText = t('onboarding.stepOf', { current: step, total: TOTAL });
@@ -187,7 +227,7 @@ function OnboardingFlow() {
       <header className="u-onb__top">
         <Logo size={30} />
         <Button variant="ghost" onClick={skip} disabled={busy}>
-          {t('onboarding.skipSetup')}
+          {replay ? t('onboarding.replay.cancel') : t('onboarding.skipSetup')}
         </Button>
       </header>
 
@@ -200,7 +240,7 @@ function OnboardingFlow() {
         <section key={step} className="u-onb__step u-rise-in" aria-labelledby={headingId}>
           {step === 1 && (
             <div className="u-onb__welcome">
-              <Avatar size={72} state="happy" />
+              <Avatar size={112} state="happy" />
               <p className="u-onb__eyebrow">{t('onboarding.welcome')}</p>
             </div>
           )}
@@ -284,6 +324,11 @@ function OnboardingFlow() {
                 />
                 <p id={nameHintId} className="u-onb__hintline">{t('onboarding.start.nameHint')}</p>
               </div>
+              {replay && (
+                <Button variant="secondary" onClick={startTopicOne} disabled={busy}>
+                  {t('onboarding.start.cta')}
+                </Button>
+              )}
               <p className="u-onb__notice">
                 <HardDrive size={18} aria-hidden="true" />
                 <span>{t('onboarding.start.deviceNotice')}</span>
@@ -306,7 +351,7 @@ function OnboardingFlow() {
             </Button>
           ) : (
             <Button variant="primary" size="lg" trailingIcon={<ArrowRight size={18} />} loading={busy} onClick={start}>
-              {t('onboarding.start.cta')}
+              {replay ? t('onboarding.replay.save') : t('onboarding.start.cta')}
             </Button>
           )}
         </div>

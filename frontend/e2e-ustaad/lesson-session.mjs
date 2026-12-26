@@ -25,7 +25,7 @@ async function pickLesson(num) {
   await page.getByRole('button', { name: new RegExp(`^Module ${level}`) }).click();
   const cb = page.getByRole('checkbox');
   if (!(await cb.isChecked())) await cb.check();
-  await page.locator('button', { hasText: new RegExp(`^L${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first().click();
+  await page.locator('button', { hasText: new RegExp(`^T${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first().click();
 }
 const titleText = () => page.locator('.ustaad-lesson-title').first().innerText();
 const stepCount = () => page.locator('.ustaad-step-count').first().innerText();

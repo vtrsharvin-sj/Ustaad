@@ -1,4 +1,4 @@
-﻿// @vitest-environment jsdom
+// @vitest-environment jsdom
 // Task 3.9: Ustaad routes are registered and every Velxio route still resolves.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createRoot, type Root } from 'react-dom/client';
@@ -49,7 +49,8 @@ describe('route table', () => {
     for (let i = 0; i < 50 && !host.querySelector('.u-hero__go'); i++) {
       await act(async () => { await new Promise((r) => setTimeout(r, 40)); });
     }
-    expect(host.querySelector('h1')?.textContent).toMatch(/good (morning|afternoon|evening)/i);
+    expect(host.querySelector('.u-hero__greeting')?.textContent).toMatch(/good (morning|afternoon|evening)/i);
+    expect(host.querySelector('h1')?.textContent).toBe('Electronics & Arduino');
     expect(host.querySelector('a[href="/editor"]')).toBeTruthy();
     expect(host.querySelector('a.u-hero__go')?.getAttribute('href')).toBe('/learn/l1');
   });

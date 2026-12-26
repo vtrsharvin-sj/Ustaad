@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import en from '../../ustaad/i18n/en.json';
 import hi from '../../ustaad/i18n/hi.json';
 import ta from '../../ustaad/i18n/ta.json';
+import hiLessons from '../../ustaad/lessons/i18n/hi.json';
+import taLessons from '../../ustaad/lessons/i18n/ta.json';
 
 /**
  * Learner-facing terminology: the course is built from Modules, Topics and Module Assessments.
@@ -39,6 +41,20 @@ describe.each(OLD_TERMS)('learner-facing terminology: %s', (_lang, res, re) => {
   });
 });
 
+// Localised topic titles and taglines (task 19.3) follow the same rule.
+const LESSON_TEXT: Array<[string, Record<string, unknown>, RegExp]> = [
+  ['hi', hiLessons, OLD_TERMS[1][2]],
+  ['ta', taLessons, OLD_TERMS[2][2]],
+];
+describe.each(LESSON_TEXT)('learner-facing terminology in topic titles: %s', (_lang, res, re) => {
+  it('does not use the old Level / Lesson / Challenge words', () => {
+    const offenders = Object.entries(flatten(res))
+      .filter(([k]) => !k.endsWith('.v'))
+      .filter(([, v]) => re.test(v))
+      .map(([k, v]) => `${k}: ${v}`);
+    expect(offenders).toEqual([]);
+  });
+});
 describe('course name', () => {
   it('is defined in every language', () => {
     expect(en.course.name).toBe('Electronics & Arduino');
