@@ -1,0 +1,332 @@
+{
+  "header": {
+    "skipToContent": "Aller au contenu",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "nav": {
+      "home": "Accueil",
+      "documentation": "Documentation",
+      "examples": "Exemples",
+      "editor": "Éditeur",
+      "about": "À propos",
+      "pricing": "Tarifs",
+      "blog": "Blog",
+      "github": "GitHub",
+      "discord": "Discord",
+      "classroom": "Pour les écoles"
+    },
+    "auth": {
+      "signIn": "Connexion",
+      "signUp": "Inscription",
+      "myProjects": "Mes projets",
+      "signOut": "Déconnexion"
+    },
+    "language": "Langue",
+    "search": "Rechercher",
+    "shareProject": "Partager le projet"
+  },
+  "profile": {
+    "newProject": "Nouveau projet",
+    "loading": "Chargement…",
+    "empty": "Aucun projet public pour l'instant.",
+    "private": "Privé",
+    "copyLink": "Copier le lien partageable",
+    "notFound": "Utilisateur introuvable."
+  },
+  "admin": {
+    "loading": "Chargement…",
+    "panel": "Panneau d'administration",
+    "logout": "Déconnexion",
+    "tabs": {
+      "dashboard": "Tableau de bord",
+      "users": "Utilisateurs",
+      "projects": "Projets",
+      "boards": "Cartes"
+    },
+    "errors": {
+      "save": "Échec de l'enregistrement."
+    },
+    "editUser": {
+      "title": "Modifier l'utilisateur",
+      "username": "Nom d'utilisateur",
+      "email": "Email",
+      "newPassword": "Nouveau mot de passe (laisser vide pour conserver)",
+      "passwordPlaceholder": "Min. 8 caractères",
+      "admin": "Admin",
+      "active": "Actif",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement…"
+    },
+    "setup": {
+      "title": "Configuration administrateur",
+      "body": "Aucun compte administrateur n'existe encore. Créez le premier utilisateur administrateur pour continuer.",
+      "password": "Mot de passe",
+      "confirmPassword": "Confirmer le mot de passe",
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "creating": "Création…",
+      "createAdmin": "Créer l'administrateur",
+      "failed": "Échec de la création de l'administrateur."
+    },
+    "notAdmin": {
+      "title": "Accès administrateur requis",
+      "body": "Vous devez être connecté en tant qu'administrateur pour accéder à ce panneau.",
+      "goLogin": "Aller à la connexion"
+    },
+    "users": {
+      "loadFailed": "Échec du chargement des utilisateurs.",
+      "deleteFailed": "Échec de la suppression de l'utilisateur.",
+      "confirmDelete": "Supprimer l'utilisateur \"{{username}}\" et tous ses projets ? Cette action est irréversible.",
+      "searchPlaceholder": "Rechercher par nom d'utilisateur ou email…",
+      "count_one": "{{count}} utilisateur",
+      "count_other": "{{count}} utilisateurs",
+      "noResults": "Aucun utilisateur trouvé.",
+      "col": {
+        "username": "Nom d'utilisateur",
+        "email": "Email",
+        "role": "Rôle",
+        "status": "Statut",
+        "projects": "Projets",
+        "compiles": "Compilations",
+        "runs": "Exécutions",
+        "boards": "Cartes",
+        "country": "Pays",
+        "lastActive": "Dernière activité",
+        "joined": "Inscrit",
+        "actions": "Actions"
+      },
+      "actions": {
+        "activity": "Activité",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "resetAgentUsage": "Réinitialiser l'agent",
+        "resetAgentUsageTooltip": "Effacer l'utilisation du jour pour que l'utilisateur puisse continuer."
+      },
+      "confirmResetAgentUsage": "Réinitialiser le quota de l'agent pour « {{username}} » (aujourd'hui, UTC) ?",
+      "resetAgentUsageDone": "Quota réinitialisé pour {{username}} — {{cycles}} cycle(s) libérés sur {{rows}} événement(s).",
+      "resetAgentUsageFailed": "Échec de la réinitialisation de l'utilisation de l'agent."
+    },
+    "boards": {
+      "loadFailed": "Échec du chargement des métriques des cartes.",
+      "range": "Plage :",
+      "byFamily": "Par famille de cartes",
+      "byFqbn": "Par FQBN exact",
+      "noData": "Aucune donnée.",
+      "col": {
+        "family": "Famille",
+        "fqbn": "FQBN",
+        "compiles": "Compilations",
+        "errors": "Erreurs",
+        "successRate": "Taux de succès",
+        "runs": "Exécutions",
+        "distinctUsers": "Utilisateurs distincts",
+        "distinctProjects": "Projets distincts"
+      }
+    },
+    "dashboard": {
+      "loadFailed": "Échec du chargement des métriques.",
+      "loadingMetrics": "Chargement des métriques…",
+      "unknown": "Inconnu",
+      "kpi": {
+        "totalUsers": "Utilisateurs totaux",
+        "totalProjects": "Projets totaux",
+        "compilesAllTime": "Compilations (total)",
+        "runsAllTime": "Exécutions (total)",
+        "newIn30d": "+{{count}} en 30j",
+        "successPct": "{{pct}}% de succès",
+        "dau": "actifs dans les dernières 24h",
+        "wau": "actifs dans les 7 derniers jours",
+        "mau": "actifs dans les 30 derniers jours",
+        "publicPrivate": "Public / Privé"
+      },
+      "charts": {
+        "activityOverTime": "Activité dans le temps",
+        "noActivity": "Aucune activité dans cette plage.",
+        "compilesByFamily": "Compilations par famille de cartes ({{days}}j)",
+        "diversityTitle": "Nombre de familles de cartes par utilisateur",
+        "diversitySubtitle": "Signal de tarification — les utilisateurs multi-cartes justifient probablement des niveaux payants.",
+        "boardCount_one": "{{count}} carte",
+        "boardCount_other": "{{count}} cartes",
+        "noDataYet": "Pas encore de données.",
+        "topFqbn": "Meilleures cartes par FQBN ({{days}}j)",
+        "topCountries": "Meilleurs pays ({{days}}j)",
+        "countriesSubtitle": "D'après l'en-tête CF-IPCountry de Cloudflare. \"Utilisateurs\" = pays d'origine actuel, \"Inscriptions\" = lieu d'inscription, \"Actifs\" = utilisateurs distincts avec activité dans cette plage.",
+        "noCountryData": "Pas encore de données pays (probablement exécuté en dehors de Cloudflare).",
+        "topUsers": "Meilleurs utilisateurs par compilations",
+        "topProjects": "Meilleurs projets par compilations"
+      },
+      "col": {
+        "country": "Pays",
+        "users": "Utilisateurs",
+        "signups": "Inscriptions",
+        "activeRange": "Actifs ({{days}}j)",
+        "user": "Utilisateur"
+      }
+    },
+    "activity": {
+      "loadFailed": "Échec du chargement de l'activité.",
+      "title": "Activité quotidienne — {{username}}",
+      "subtitle": "Comptes de compilations et d'exécutions par jour et par projet pour cet utilisateur.",
+      "noActivity": "Aucune activité dans la plage sélectionnée.",
+      "projectCount_one": "{{count}} projet",
+      "projectCount_other": "{{count}} projets",
+      "deletedProject": "(projet supprimé)",
+      "noProject": "(aucun projet)",
+      "col": {
+        "date": "Date",
+        "saves": "Sauvegardes"
+      }
+    },
+    "projects": {
+      "loadFailed": "Échec du chargement des projets.",
+      "deleteFailed": "Échec de la suppression du projet.",
+      "confirmDelete": "Supprimer le projet \"{{name}}\" ? Cette action est irréversible.",
+      "searchPlaceholder": "Rechercher par nom ou propriétaire…",
+      "count_one": "{{count}} projet",
+      "count_other": "{{count}} projets",
+      "noResults": "Aucun projet trouvé.",
+      "private": "privé",
+      "public": "public",
+      "privateTitle": "Projet privé (vue administrateur)",
+      "col": {
+        "name": "Nom",
+        "owner": "Propriétaire",
+        "board": "Carte",
+        "visibility": "Visibilité",
+        "compiles": "Compilations",
+        "runs": "Exécutions",
+        "updates": "Mises à jour",
+        "lastCompile": "Dernière compilation",
+        "updated": "Mis à jour"
+      }
+    }
+  },
+  "examples": {
+    "heading": "Projets en vedette",
+    "subtitle": "Explorez et exécutez des exemples de projets, organisés par carte",
+    "searchPlaceholder": "Rechercher des exemples : essayez 'esp32 oled', 'blink', 'dht'…",
+    "searchLabel": "Rechercher des exemples",
+    "clearSearch": "Effacer la recherche",
+    "clear": "Effacer",
+    "matchCount_one": "{{count}} résultat",
+    "matchCount_other": "{{count}} résultats",
+    "filters": {
+      "categoryLabel": "Catégorie :",
+      "difficultyLabel": "Difficulté :",
+      "category": {
+        "all": "Toutes",
+        "basics": "Bases",
+        "sensors": "Capteurs",
+        "displays": "Afficheurs",
+        "communication": "Communication",
+        "games": "Jeux",
+        "robotics": "Robotique",
+        "circuits": "Circuits"
+      },
+      "difficulty": {
+        "all": "Toutes",
+        "beginner": "Débutant",
+        "intermediate": "Intermédiaire",
+        "advanced": "Avancé"
+      },
+      "boardLabel": "Carte",
+      "allBoards": "Toutes les cartes"
+    },
+    "copyLink": "Copier le lien partageable",
+    "empty": "Aucun exemple trouvé avec les filtres sélectionnés",
+    "emptyForQuery": "Aucun exemple trouvé pour \"{{query}}\" avec les filtres sélectionnés",
+    "resetFilters": "Réinitialiser les filtres",
+    "installing": "Installation des bibliothèques ({{done}}/{{total}})",
+    "loadingExample": "Chargement de l'exemple...",
+    "notFound": "Exemple \"{{id}}\" introuvable.",
+    "browseAll": "Parcourir tous les exemples",
+    "detail": {
+      "examples": "Exemples",
+      "open": "Ouvrir dans le simulateur",
+      "noInstall": "Fonctionne dans le navigateur, rien à installer.",
+      "parts": "Composants de ce circuit",
+      "code": "Code",
+      "moreLines_one": "Encore {{count}} ligne. Ouvrez l'exemple pour voir le fichier complet.",
+      "moreLines_other": "Encore {{count}} lignes. Ouvrez l'exemple pour voir le fichier complet.",
+      "moreFiles": "Autres fichiers de ce projet : {{files}}",
+      "libraries": "Bibliothèques",
+      "librariesNote": "Installées automatiquement à l'ouverture de l'exemple.",
+      "related": "Exemples similaires",
+      "boardPage": "À propos du simulateur {{board}}"
+    }
+  },
+  "starBanner": {
+    "ariaLabel": "Mettre une étoile à Velxio sur GitHub",
+    "title": "Vous appréciez Velxio ?",
+    "body": "Une ⭐ sur GitHub aide plus de développeurs à découvrir le projet — cela ne prend que 2 secondes !",
+    "title2": "Un petit service ?",
+    "body2": "Velxio est gratuit et open source. Une étoile sur GitHub est le moyen le plus simple de le soutenir et d'aider davantage de personnes à le découvrir.",
+    "cta": "Mettre une étoile sur GitHub",
+    "dismiss": "Ignorer"
+  },
+  "auth": {
+    "login": {
+      "title": "Connexion",
+      "subtitle": "pour continuer sur Velxio",
+      "email": "Email",
+      "password": "Mot de passe",
+      "signIn": "Se connecter",
+      "signingIn": "Connexion en cours…",
+      "or": "ou",
+      "continueGoogle": "Continuer avec Google",
+      "noAccount": "Pas encore de compte ?",
+      "failed": "Échec de la connexion."
+    },
+    "register": {
+      "title": "Créer un compte",
+      "subtitle": "Commencez à construire gratuitement",
+      "username": "Nom d'utilisateur",
+      "usernamePlaceholder": "ex. alice",
+      "passwordPlaceholder": "Au moins 8 caractères",
+      "create": "Créer un compte",
+      "creating": "Création du compte…",
+      "haveAccount": "Déjà un compte ?",
+      "errors": {
+        "reserved": "Ce nom d'utilisateur est réservé.",
+        "usernameRules": "Le nom d'utilisateur doit faire 3 à 30 caractères (a-z, 0-9, _, -)",
+        "passwordTooShort": "Le mot de passe doit comporter au moins 8 caractères.",
+        "failed": "Échec de l'inscription."
+      }
+    }
+  },
+  "quotaModal": {
+    "titleFree": "Vous avez atteint la limite gratuite d'aujourd'hui",
+    "titlePaid": "Vous avez atteint votre limite quotidienne",
+    "bodyFree": "Les comptes gratuits reçoivent {{cap}} messages IA par jour. Pro (15$/mois) vous donne {{proCap}}/jour — {{multiplier}}× la limite. Ou attendez la réinitialisation de votre quota.",
+    "bodyPaid": "Votre forfait {{plan}} permet {{cap}} messages par jour. Passez à un niveau supérieur ou attendez la réinitialisation.",
+    "today": "Aujourd'hui",
+    "thisMonth": "Ce mois-ci",
+    "resets": "Réinitialisation",
+    "ctaUpgrade": "Passer à Pro — 15$/mois",
+    "ctaSeePlans": "Voir les forfaits",
+    "ctaWait": "Attendre la réinitialisation"
+  },
+  "editor": {
+    "share": {
+      "updateFailed": "Impossible de mettre à jour la visibilité — veuillez réessayer.",
+      "visibility": {
+        "publicLabel": "Public",
+        "publicHint": "Tout le monde peut trouver ce projet sur velxio.dev.",
+        "unlistedLabel": "Non listé",
+        "unlistedHint": "Caché de la recherche et de la galerie — accessible uniquement via le lien de partage.",
+        "privateLabel": "Privé",
+        "privateHint": "Seul vous pouvez voir ce projet."
+      }
+    },
+    "about": {
+      "title": "Éditeur du simulateur Arduino, ESP32 et Raspberry Pi Pico",
+      "body": "Placez une carte, câblez les composants, écrivez le code et lancez la simulation. Le sketch est compilé et s’exécute sur une puce émulée, avec le moniteur série et le circuit à côté."
+    }
+  },
+  "news": {
+    "kicker": "Nouveautés",
+    "readMore": "En savoir plus",
+    "gotIt": "Compris",
+    "close": "Fermer"
+  }
+}

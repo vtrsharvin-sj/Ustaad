@@ -1,0 +1,332 @@
+{
+  "header": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "nav": {
+      "home": "Home",
+      "documentation": "Documentation",
+      "examples": "Examples",
+      "editor": "Editor",
+      "about": "About",
+      "pricing": "Pricing",
+      "blog": "Blog",
+      "github": "GitHub",
+      "discord": "Discord",
+      "classroom": "For schools"
+    },
+    "auth": {
+      "signIn": "Sign in",
+      "signUp": "Sign up",
+      "myProjects": "My projects",
+      "signOut": "Sign out"
+    },
+    "language": "Language",
+    "search": "Search",
+    "shareProject": "Share project"
+  },
+  "profile": {
+    "newProject": "New project",
+    "loading": "Loading…",
+    "empty": "No public projects yet.",
+    "private": "Private",
+    "copyLink": "Copy shareable link",
+    "notFound": "User not found."
+  },
+  "admin": {
+    "loading": "Loading…",
+    "panel": "Admin panel",
+    "logout": "Logout",
+    "tabs": {
+      "dashboard": "Dashboard",
+      "users": "Users",
+      "projects": "Projects",
+      "boards": "Boards"
+    },
+    "errors": {
+      "save": "Failed to save."
+    },
+    "editUser": {
+      "title": "Edit user",
+      "username": "Username",
+      "email": "Email",
+      "newPassword": "New password (leave blank to keep)",
+      "passwordPlaceholder": "Min. 8 characters",
+      "admin": "Admin",
+      "active": "Active",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving…"
+    },
+    "setup": {
+      "title": "Admin setup",
+      "body": "No admin account exists yet. Create the first admin user to proceed.",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "passwordMismatch": "Passwords do not match.",
+      "creating": "Creating…",
+      "createAdmin": "Create admin",
+      "failed": "Failed to create admin."
+    },
+    "notAdmin": {
+      "title": "Admin access required",
+      "body": "You must be logged in as an admin to access this panel.",
+      "goLogin": "Go to login"
+    },
+    "users": {
+      "loadFailed": "Failed to load users.",
+      "deleteFailed": "Failed to delete user.",
+      "confirmDelete": "Delete user \"{{username}}\" and all their projects? This cannot be undone.",
+      "searchPlaceholder": "Search by username or email…",
+      "count_one": "{{count}} user",
+      "count_other": "{{count}} users",
+      "noResults": "No users found.",
+      "col": {
+        "username": "Username",
+        "email": "Email",
+        "role": "Role",
+        "status": "Status",
+        "projects": "Projects",
+        "compiles": "Compiles",
+        "runs": "Runs",
+        "boards": "Boards",
+        "country": "Country",
+        "lastActive": "Last active",
+        "joined": "Joined",
+        "actions": "Actions"
+      },
+      "actions": {
+        "activity": "Activity",
+        "edit": "Edit",
+        "delete": "Delete",
+        "resetAgentUsage": "Reset agent",
+        "resetAgentUsageTooltip": "Clear today's agent usage so the user can continue using the agent."
+      },
+      "confirmResetAgentUsage": "Reset agent quota for \"{{username}}\" (today, UTC)?",
+      "resetAgentUsageDone": "Reset agent quota for {{username}} — freed {{cycles}} cycle(s) across {{rows}} event row(s).",
+      "resetAgentUsageFailed": "Failed to reset agent usage."
+    },
+    "boards": {
+      "loadFailed": "Failed to load board metrics.",
+      "range": "Range:",
+      "byFamily": "By board family",
+      "byFqbn": "By exact FQBN",
+      "noData": "No data.",
+      "col": {
+        "family": "Family",
+        "fqbn": "FQBN",
+        "compiles": "Compiles",
+        "errors": "Errors",
+        "successRate": "Success rate",
+        "runs": "Runs",
+        "distinctUsers": "Distinct users",
+        "distinctProjects": "Distinct projects"
+      }
+    },
+    "dashboard": {
+      "loadFailed": "Failed to load metrics.",
+      "loadingMetrics": "Loading metrics…",
+      "unknown": "Unknown",
+      "kpi": {
+        "totalUsers": "Total users",
+        "totalProjects": "Total projects",
+        "compilesAllTime": "Compiles (all-time)",
+        "runsAllTime": "Runs (all-time)",
+        "newIn30d": "+{{count}} in 30d",
+        "successPct": "{{pct}}% success",
+        "dau": "active in last 24h",
+        "wau": "active in last 7d",
+        "mau": "active in last 30d",
+        "publicPrivate": "Public / Private"
+      },
+      "charts": {
+        "activityOverTime": "Activity over time",
+        "noActivity": "No activity yet in this range.",
+        "compilesByFamily": "Compiles by board family ({{days}}d)",
+        "diversityTitle": "How many board families per user",
+        "diversitySubtitle": "Pricing signal — multi-board users likely warrant paid tiers.",
+        "boardCount_one": "{{count}} board",
+        "boardCount_other": "{{count}} boards",
+        "noDataYet": "No data yet.",
+        "topFqbn": "Top boards by FQBN ({{days}}d)",
+        "topCountries": "Top countries ({{days}}d)",
+        "countriesSubtitle": "From Cloudflare's CF-IPCountry header. \"Users\" = current home country, \"Signups\" = where they registered, \"Active\" = distinct users with activity in this range.",
+        "noCountryData": "No country data yet (likely running outside Cloudflare).",
+        "topUsers": "Top users by compiles",
+        "topProjects": "Top projects by compiles"
+      },
+      "col": {
+        "country": "Country",
+        "users": "Users",
+        "signups": "Signups",
+        "activeRange": "Active ({{days}}d)",
+        "user": "User"
+      }
+    },
+    "activity": {
+      "loadFailed": "Failed to load activity.",
+      "title": "Daily activity — {{username}}",
+      "subtitle": "Per-day, per-project compile and run counts for this user.",
+      "noActivity": "No activity in the selected range.",
+      "projectCount_one": "{{count}} project",
+      "projectCount_other": "{{count}} projects",
+      "deletedProject": "(deleted project)",
+      "noProject": "(no project)",
+      "col": {
+        "date": "Date",
+        "saves": "Saves"
+      }
+    },
+    "projects": {
+      "loadFailed": "Failed to load projects.",
+      "deleteFailed": "Failed to delete project.",
+      "confirmDelete": "Delete project \"{{name}}\"? This cannot be undone.",
+      "searchPlaceholder": "Search by name or owner…",
+      "count_one": "{{count}} project",
+      "count_other": "{{count}} projects",
+      "noResults": "No projects found.",
+      "private": "private",
+      "public": "public",
+      "privateTitle": "Private project (admin view)",
+      "col": {
+        "name": "Name",
+        "owner": "Owner",
+        "board": "Board",
+        "visibility": "Visibility",
+        "compiles": "Compiles",
+        "runs": "Runs",
+        "updates": "Updates",
+        "lastCompile": "Last compile",
+        "updated": "Updated"
+      }
+    }
+  },
+  "examples": {
+    "heading": "Featured Projects",
+    "subtitle": "Explore and run example projects, organized by board",
+    "searchPlaceholder": "Search examples: try 'esp32 oled', 'blink', 'dht'…",
+    "searchLabel": "Search examples",
+    "clearSearch": "Clear search",
+    "clear": "Clear",
+    "matchCount_one": "{{count}} match",
+    "matchCount_other": "{{count}} matches",
+    "filters": {
+      "categoryLabel": "Category:",
+      "difficultyLabel": "Difficulty:",
+      "category": {
+        "all": "All",
+        "basics": "Basics",
+        "sensors": "Sensors",
+        "displays": "Displays",
+        "communication": "Communication",
+        "games": "Games",
+        "robotics": "Robotics",
+        "circuits": "Circuits"
+      },
+      "difficulty": {
+        "all": "All",
+        "beginner": "Beginner",
+        "intermediate": "Intermediate",
+        "advanced": "Advanced"
+      },
+      "boardLabel": "Board",
+      "allBoards": "All boards"
+    },
+    "copyLink": "Copy shareable link",
+    "empty": "No examples found with the selected filters",
+    "emptyForQuery": "No examples found for \"{{query}}\" with the selected filters",
+    "resetFilters": "Reset filters",
+    "installing": "Installing libraries ({{done}}/{{total}})",
+    "loadingExample": "Loading example...",
+    "notFound": "Example \"{{id}}\" not found.",
+    "browseAll": "Browse all examples",
+    "detail": {
+      "examples": "Examples",
+      "open": "Open in the simulator",
+      "noInstall": "Runs in your browser, nothing to install.",
+      "parts": "Parts in this circuit",
+      "code": "Code",
+      "moreLines_one": "{{count}} more line. Open the example to see the whole file.",
+      "moreLines_other": "{{count}} more lines. Open the example to see the whole file.",
+      "moreFiles": "More files in this project: {{files}}",
+      "libraries": "Libraries",
+      "librariesNote": "Installed for you when you open the example.",
+      "related": "Related examples",
+      "boardPage": "About the {{board}} simulator"
+    }
+  },
+  "starBanner": {
+    "ariaLabel": "Star Velxio on GitHub",
+    "title": "Enjoying Velxio?",
+    "body": "A ⭐ on GitHub helps more developers discover the project — it only takes 2 seconds!",
+    "title2": "One quick favor?",
+    "body2": "Velxio is free and open-source. A star on GitHub is the simplest way to support it and help more people find the project.",
+    "cta": "Star on GitHub",
+    "dismiss": "Dismiss"
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "to continue to Velxio",
+      "email": "Email",
+      "password": "Password",
+      "signIn": "Sign in",
+      "signingIn": "Signing in…",
+      "or": "or",
+      "continueGoogle": "Continue with Google",
+      "noAccount": "Don't have an account?",
+      "failed": "Login failed."
+    },
+    "register": {
+      "title": "Create account",
+      "subtitle": "Start building for free",
+      "username": "Username",
+      "usernamePlaceholder": "e.g. alice",
+      "passwordPlaceholder": "At least 8 characters",
+      "create": "Create account",
+      "creating": "Creating account…",
+      "haveAccount": "Already have an account?",
+      "errors": {
+        "reserved": "That username is reserved.",
+        "usernameRules": "Username must be 3-30 chars (a-z, 0-9, _, -)",
+        "passwordTooShort": "Password must be at least 8 characters.",
+        "failed": "Registration failed."
+      }
+    }
+  },
+  "quotaModal": {
+    "titleFree": "You've hit today's free limit",
+    "titlePaid": "You've reached your daily limit",
+    "bodyFree": "Free accounts get {{cap}} AI messages a day. Pro ($15/mo) gives you {{proCap}}/day — {{multiplier}}× the cap. Or wait until your quota resets.",
+    "bodyPaid": "Your {{plan}} plan allows {{cap}} messages per day. Upgrade to a higher tier or wait for the reset.",
+    "today": "Today",
+    "thisMonth": "This month",
+    "resets": "Resets",
+    "ctaUpgrade": "Upgrade to Pro — $15/mo",
+    "ctaSeePlans": "See plans",
+    "ctaWait": "Wait until reset"
+  },
+  "editor": {
+    "share": {
+      "updateFailed": "Could not update visibility — please try again.",
+      "visibility": {
+        "publicLabel": "Public",
+        "publicHint": "Anyone can find this project on velxio.dev.",
+        "unlistedLabel": "Unlisted",
+        "unlistedHint": "Hidden from search and the gallery — only accessible via the share link.",
+        "privateLabel": "Private",
+        "privateHint": "Only you can see this project."
+      }
+    },
+    "about": {
+      "title": "Arduino, ESP32 and Raspberry Pi Pico simulator editor",
+      "body": "Place a board, wire the parts, write the code and press Run. The sketch is compiled and runs on an emulated chip, with the Serial Monitor and the circuit next to it."
+    }
+  },
+  "news": {
+    "kicker": "What's new",
+    "readMore": "Read more",
+    "gotIt": "Got it",
+    "close": "Close"
+  }
+}
