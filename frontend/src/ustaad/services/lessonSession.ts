@@ -8,10 +8,12 @@ import {
   initialLessonState,
   type LessonEvent,
   type LessonState,
+  type WireMode,
   type ProgressEvent as MachineProgressEvent,
 } from '../core/lessonMachine';
 import type { LessonV2 } from '../core/types';
 import { getLesson } from '../lessons';
+import { getStepCircuit } from '../lessons/circuits';
 import { loadPrefs, updatePrefs } from './storage/prefs';
 import { topicWorkspace } from './topicWorkspace';
 import { progressStore } from './progressStore';
@@ -43,6 +45,8 @@ export interface SessionDeps {
   resetWorkspace?(lesson: LessonV2): Promise<boolean>;
   /** Save unsaved personal-project edits before the canvas is replaced. */
   flushIfDirty(): Promise<void>;
+  /** Steps and completion already earned in saved progress, so reopening or reloading never re-earns or loses them. Optional (tests). */
+  readProgress?(lessonId: string, stepCount: number): Promise<{ done: boolean[]; assisted: boolean[]; review: boolean }>;
   readSaved(): { id: string; step: number } | null;
   writeSaved(v: { id: string; step: number }): void;
 }
@@ -65,6 +69,24 @@ export const realDeps: SessionDeps = {
   flushIfDirty: async () => {
     if (projectFlusher) await projectFlusher();
     await topicWorkspace.flush();
+  },
+  async readProgress(lessonId, stepCount) {
+    await progressStore.init();
+    const events = progressStore.getSnapshot().doc.events;
+    const done = new Array<boolean>(stepCount).fill(false);
+    const assisted = new Array<boolean>(stepCount).fill(false);
+    let review = false;
+    for (const e of events) {
+      if (e.k === 'lesson' && e.key === lessonId) review = true;
+      if (e.k === 'step' && e.key.startsWith(lessonId + '#')) {
+        const i = Number(e.key.slice(lessonId.length + 1));
+        if (Number.isInteger(i) && i >= 0 && i < stepCount) {
+          done[i] = true;
+          assisted[i] = e.assisted === true;
+        }
+      }
+    }
+    return { done, assisted, review };
   },
   readSaved() {
     const p = loadPrefs().lastLesson;
@@ -89,6 +111,10 @@ export const realDeps: SessionDeps = {
   },
 };
 
+/** Per step: 'build' or 'inspect' for wire steps that have a circuit, otherwise null. */
+export function wireModesFor(lesson: LessonV2): WireMode[] {
+  return lesson.steps.map((s, i) => (s.type === 'wire' ? getStepCircuit(lesson.id, i)?.mode ?? null : null));
+}
 export function createLessonSession(deps: SessionDeps) {
   let machine: LessonState = initialLessonState;
   let finished = false;
@@ -108,6 +134,19 @@ export function createLessonSession(deps: SessionDeps) {
     const r = reduce(machine, event);
     machine = r.state;
     if (r.emitted.length) progressListeners.forEach((l) => l(r.emitted));
+  }
+
+  /** Silently apply already-earned progress. Ignored if a newer start took over meanwhile. */
+  async function hydrate(lesson: LessonV2, requestId: number): Promise<void> {
+    if (!deps.readProgress) return;
+    try {
+      const p = await deps.readProgress(lesson.id, lesson.steps.length);
+      if (requestId !== requestCounter) return;
+      run({ t: 'hydrate', lessonId: lesson.id, ...p });
+      publish();
+    } catch {
+      /* progress unreadable: the learner simply starts with nothing marked done */
+    }
   }
 
   function lessonNow(): LessonV2 | null {
@@ -150,6 +189,7 @@ export function createLessonSession(deps: SessionDeps) {
       lessonId: lesson.id,
       requestId,
       stepTypes: lesson.steps.map((s) => s.type),
+      wireModes: wireModesFor(lesson),
       step,
     }).state;
     finished = false;
@@ -168,6 +208,7 @@ export function createLessonSession(deps: SessionDeps) {
       if (!ok) throw new Error('The workspace was replaced while the topic was loading.');
       run({ t: 'loaded', requestId });
       publish();
+      await hydrate(lesson, requestId);
     } catch (e) {
       if (requestId !== requestCounter) return;
       loadError = e instanceof Error ? e.message : 'The topic could not be loaded.';
@@ -225,6 +266,7 @@ export function createLessonSession(deps: SessionDeps) {
       lessonId: lesson.id,
       requestId,
       stepTypes: lesson.steps.map((s) => s.type),
+      wireModes: wireModesFor(lesson),
       step: Math.min(saved.step, Math.max(n - 1, 0)),
     }).state;
     machine = reduce(machine, { t: 'loaded', requestId }).state;
@@ -233,6 +275,7 @@ export function createLessonSession(deps: SessionDeps) {
     seq++;
     startId++;
     publish();
+    void hydrate(lesson, requestId);
   }
 
   return {
@@ -266,6 +309,11 @@ export function createLessonSession(deps: SessionDeps) {
       run(event);
       publish();
     },
+    /** The learner explicitly confirmed they understood the current explain step. */
+    acknowledge(): void {
+      run({ t: 'acknowledge' });
+      publish();
+    },
     /** Subscribe to progress events (step, quiz, lesson) emitted by the reducer. */
     onProgress(cb: (events: MachineProgressEvent[]) => void) {
       progressListeners.add(cb);
@@ -278,6 +326,10 @@ export function createLessonSession(deps: SessionDeps) {
 
 export const lessonSession = createLessonSession(realDeps);
 lessonSession.restore();
+// Dev-only handle so browser tests can feed objective events (wire/compile/run sources arrive in Phase 4).
+if (import.meta.env.DEV && typeof window !== 'undefined') {
+  (window as unknown as { __ustaadSession?: typeof lessonSession }).__ustaadSession = lessonSession;
+}
 // Real progress: events the reducer emits (a step objective met, quiz correct, lesson done) are recorded.
 lessonSession.onProgress((events) => {
   void progressStore.recordEvents(events);

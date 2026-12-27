@@ -80,9 +80,10 @@ describe('breadcrumb', () => {
 });
 
 describe('step progress and activity line', () => {
-  it('shows "Step x of y" and the activity for the current and next step', async () => {
+  it('shows the activity for the current step and leaves step progress to the tutor panel', async () => {
     await renderBar({ lesson, step: 1 });
-    expect(host.textContent).toContain(`Step 2 of ${lesson.steps.length}`);
+    expect(host.textContent).not.toContain(`Step 2 of ${lesson.steps.length}`);
+    expect(host.querySelector('[role="progressbar"]')).toBeNull();
     const now = ustaadI18n.t(`workspace.activity.${activityAt(lesson, 1)}`);
     expect(host.querySelector('.u-ws__meta')!.textContent).toContain(now);
   });

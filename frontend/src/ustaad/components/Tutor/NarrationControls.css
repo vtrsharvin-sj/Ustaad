@@ -1,0 +1,10 @@
+.ustaad-narration { display: flex; flex-direction: column; gap: 6px; }
+.ustaad-narration__row, .ustaad-narration__speeds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ustaad-narration .ustaad-chip-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ustaad-narration__status { font-size: 13px; color: var(--u-text-muted, var(--color-text-secondary)); }
+.ustaad-narration__speed { min-width: 44px; justify-content: center; font-variant-numeric: tabular-nums; }
+.ustaad-narration .ustaad-chip-btn.on { border-color: var(--color-action-primary); color: var(--color-action-primary); }
+.ustaad-narration__spin { animation: ustaad-narration-spin 1s linear infinite; }
+@keyframes ustaad-narration-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ustaad-narration__spin { animation: none; } }
+.ustaad-narration__provider { font-weight: 600; }

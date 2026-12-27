@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Link, useNavigate } from 'react-router-dom';
 import { getLesson } from '../lessons';
 import { useUstaadT } from '../i18n/useUstaadT';
@@ -9,6 +10,7 @@ import { useUstaadT } from '../i18n/useUstaadT';
 export function Home() {
   const navigate = useNavigate();
   const { t } = useUstaadT();
+  useDocumentTitle(t('nav.dashboard'));
   const lesson = getLesson('l1');
   const start = () => {
     if (!lesson) return;

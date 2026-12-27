@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../../design/brand/Logo';
 import { Button } from '../../design/components/Button';
 import { IconButton } from '../../design/components/IconButton';
-import { ProgressBar } from '../../design/components/Progress';
 import { subscribeEditorCommands } from '../../../lib/editorCommands';
 import { useSimulatorStore } from '../../../store/useSimulatorStore';
 import type { LessonV2 } from '../../core/types';
@@ -29,8 +28,7 @@ export interface WorkspaceTopBarProps {
   /** Topic and step to show. Defaults to the active lesson session. */
   lesson?: LessonV2 | null;
   step?: number;
-  /** Completed steps for the progress bar when `lesson` is given explicitly. Defaults to `step`. */
-  doneCount?: number;
+
   /** Where Back goes. Defaults to the dashboard. */
   backTo?: string;
   /** Mode switch (built in task 7.6). Nothing is rendered when absent. */
@@ -101,17 +99,12 @@ function WorkspaceSettings({ includeHelp, onHelp, onResetTopic }: { includeHelp:
 }
 
 /** Workspace header: where you are, what to do now and next, step progress, Run/Stop, language, help, settings. */
-export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, doneCount, backTo = '/', modeSlot, panelsSlot, hideRun, onResetTopic }: WorkspaceTopBarProps) {
+export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '/', modeSlot, panelsSlot, hideRun, onResetTopic }: WorkspaceTopBarProps) {
   const { t, lng } = useUstaadT();
   const session = useLessonSession();
   const explicit = lessonProp !== undefined;
   const lesson = explicit ? lessonProp : session.lesson;
   const step = explicit ? (stepProp ?? 0) : session.step;
-  const total = lesson?.steps.length ?? 0;
-  const completed = explicit
-    ? Math.min(doneCount ?? step, total)
-    : session.machine.done.filter(Boolean).length;
-  const current = Math.min(step + 1, total);
   const loading = !explicit && session.status === 'loading';
 
   const running = useSimulatorStore((s) => s.running);
@@ -125,7 +118,6 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, doneCount,
   const activity = lesson ? activityAt(lesson, step) : null;
   const next = lesson ? nextActivity(lesson, step) : null;
   const tagline = lesson ? localizeLesson(lesson, lng).tagline : '';
-  const stepText = t('lesson.stepProgress', { current, total });
 
   const runButton = running ? (
     <Button
@@ -166,23 +158,11 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, doneCount,
         <div className="u-ws__crumb">
           {loading ? <span className="u-ws__loading">{t('workspace.loading')}</span> : <Breadcrumb lesson={lesson} compact={phone} />}
         </div>
+        {phone && !hideRun && runButton}
         <div className="u-ws__actions">
-        {lesson && !phone && (
-          <div className="u-ws__progress">
-            <ProgressBar
-              size="sm"
-              tone="accent"
-              value={completed}
-              max={Math.max(total, 1)}
-              label={stepText}
-              valueText={stepText}
-            />
-            <span className="u-ws__progress-text">{stepText}</span>
-          </div>
-        )}
         <SaveStatus />
-        {!hideRun && runButton}
-        {modeSlot && !phone && <div className="u-ws__mode" aria-label={t('workspace.modeSlot')}>{modeSlot}</div>}
+        {!phone && !hideRun && runButton}
+        {modeSlot && !(phone && focusMode) && <div className="u-ws__mode" aria-label={t('workspace.modeSlot')}>{modeSlot}</div>}
         <LanguageSelect />
         {!phone && <FocusModeToggle />}
         {!phone && <FullscreenToggle />}
@@ -193,14 +173,10 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, doneCount,
         </div>
       </div>
 
-      {lesson && !focusMode && (
-        <div className={phone ? 'u-ws__meta u-ws__meta--phone' : 'u-ws__meta'}>
-          {phone ? (
-            <>
-              <span className="u-ws__meta-step">{stepText}</span>
-              {activity && <span className="u-ws__meta-now">{t(`workspace.activity.${activity}`)}</span>}
-            </>
-          ) : null}
+      {/* On a phone the second line is dropped: the tutor's status row already says what the learner is doing,
+          and the mode switch sits with the other controls so the tutor keeps its height. */}
+      {lesson && !focusMode && !phone && (
+        <div className="u-ws__meta">
           {showMeta && (
             <>
               <span className="u-ws__meta-learning" title={tagline}>
@@ -219,12 +195,6 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, doneCount,
             </>
           )}
           {!phone && panelsSlot && <div className="u-ws__panels">{panelsSlot}</div>}
-          {phone && modeSlot && <div className="u-ws__mode u-ws__mode--m" aria-label={t('workspace.modeSlot')}>{modeSlot}</div>}
-          {phone && lesson && (
-            <span className="u-ws__bar-m" aria-hidden="true">
-              <span style={{ width: `${total ? (completed / total) * 100 : 0}%` }} />
-            </span>
-          )}
         </div>
       )}
 

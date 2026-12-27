@@ -2,6 +2,8 @@ import { clearWorkspaceForStarter } from '../../components/editor/NewProjectDial
 import { loadExample } from '../../utils/loadExample';
 import type { ExampleProject } from '../../data/examples';
 import type { LessonV2 } from '../core/types';
+import { localizeLesson } from '../lessons/localize';
+import { starterFor } from '../lessons/circuits';
 
 /**
  * Loads a lesson's board, parts, wires and sketch into Velxio's stores.
@@ -12,16 +14,18 @@ import type { LessonV2 } from '../core/types';
  */
 export async function loadLessonIntoWorkspace(lesson: LessonV2): Promise<boolean> {
   clearWorkspaceForStarter();
+  // Parts and Support wires only: wires the learner draws in a wire step are never preloaded.
+  const starter = starterFor(lesson, 0);
   return loadExample({
     id: `ustaad-${lesson.id}`,
-    title: lesson.title,
+    title: localizeLesson(lesson, 'en').title, // presentation title (Module N, not Level N)
     description: lesson.tagline,
     category: 'basics',
     difficulty: 'beginner',
     boardType: lesson.board as ExampleProject['boardType'],
     code: lesson.code,
-    components: lesson.components as ExampleProject['components'],
-    wires: lesson.wires as ExampleProject['wires'],
+    components: starter.components as ExampleProject['components'],
+    wires: starter.wires as ExampleProject['wires'],
     // The DHT22 lesson needs this library; loadExample installs it if missing.
     libraries: lesson.code.includes('<DHT.h>') ? ['DHT sensor library'] : lesson.code.includes('<Servo.h>') ? ['Servo'] : undefined,
   });

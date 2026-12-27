@@ -26,3 +26,6 @@ wasmtime>=20.0
 # SD image ships as a .zst on the velxio.dev licence endpoint to save
 # ~75% of network transfer.
 zstandard>=0.22.0
+
+# python-multipart - Ustaad /stt upload parsing
+python-multipart>=0.0.9

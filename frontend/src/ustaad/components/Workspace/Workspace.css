@@ -207,3 +207,21 @@
   .u-ws__crumb { flex: 1 1 0; min-width: 0; }
   .u-ws__actions { flex: 1 1 100%; margin-left: 0; justify-content: space-between; }
 }
+
+/* Phase 4 review: the action group wraps instead of overflowing (768 px: Run and Beginner were cut off on the left). */
+.u-ws__actions { flex-wrap: wrap; max-width: 100%; justify-content: flex-end; row-gap: 4px; }
+/* Hindi and Tamil labels are about 1.5x wider: drop the back label and the "You are learning" line sooner. */
+@container uws-header (max-width: 1199px) {
+  :lang(ta) .u-ws__back-text, :lang(hi) .u-ws__back-text, :lang(ta) .u-ws__meta-learning, :lang(hi) .u-ws__meta-learning { display: none; }
+  :lang(ta) .u-ws__back, :lang(hi) .u-ws__back { width: 36px; padding: 0; justify-content: center; }
+  :lang(ta) .u-ws__meta-now, :lang(ta) .u-ws__meta-next, :lang(hi) .u-ws__meta-now, :lang(hi) .u-ws__meta-next { flex: 1 1 0; }
+}
+
+/* Phone (task 12): one compact header. Row 1: back, breadcrumb, Run. Row 2: mode switch, save status, language, settings. */
+@media (max-width: 767px) {
+  .u-ws__row { min-height: 0; padding: 2px 8px; row-gap: 0; }
+  .u-ws__actions { flex: 1 1 100%; flex-wrap: nowrap; justify-content: flex-end; gap: 4px; }
+  .u-ws__actions .u-ws__mode { order: -1; margin-right: auto; }
+  .u-ws__actions .u-save { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .u-ws .u-ws__actions .u-chip, .u-ws .u-ws__actions .uc-iconbtn { height: 40px; min-width: 44px; }
+}

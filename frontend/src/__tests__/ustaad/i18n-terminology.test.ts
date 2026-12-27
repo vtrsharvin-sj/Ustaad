@@ -14,7 +14,8 @@ import taLessons from '../../ustaad/lessons/i18n/ta.json';
  * Teacher mode toggle and its badge). They are exempt from the scan because learners never see them
  * in production builds (see AccessPolicy), but they currently use the new terms anyway.
  */
-const ALLOWED_PREFIXES = ['developer.', 'teacher.'];
+// `wiringMode.` and `hint.offChallenge` name the Challenge wiring difficulty (requirement 13.12), which is not a Module Assessment.
+const ALLOWED_PREFIXES = ['developer.', 'teacher.', 'wiringMode.', 'hint.offChallenge'];
 
 function flatten(o: unknown, prefix = '', out: Record<string, string> = {}): Record<string, string> {
   for (const [k, v] of Object.entries(o as Record<string, unknown>)) {

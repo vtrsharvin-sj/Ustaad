@@ -27,7 +27,7 @@ async function pickLesson(num) {
   if (!(await cb.isChecked())) await cb.check();
   await page.locator('button', { hasText: new RegExp(`^T${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first().click();
 }
-const titleText = () => page.locator('.ustaad-lesson-title').first().innerText();
+const titleText = () => page.locator('.ustaad-topic-title').first().innerText();
 const stepCount = () => page.locator('.ustaad-step-count').first().innerText();
 const welcome = () => page.locator('.ustaad-welcome').count();
 
@@ -45,7 +45,7 @@ const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ustaad-
 check('prefs.lastLesson saved', saved?.id === 'l1' && saved.step === 0, JSON.stringify(saved));
 
 // 2. Move to step 2 and reload: same step, no welcome.
-await page.locator('.ustaad-next-btn').first().click();
+await page.getByTestId('next-step').click();
 await page.waitForFunction(() => document.querySelector('.ustaad-step-count')?.textContent?.includes('Step 2'));
 await page.reload({ waitUntil: 'load' });
 await page.waitForSelector('.ustaad-dock, .ustaad-toggle-btn', { timeout: 30000 });
@@ -63,10 +63,10 @@ check('quick switch ends on lesson 2', (await titleText()).includes('Topic 2'), 
 
 // 4. Step change aborts in-flight fetches: hang the translate call, change step.
 await page.route('**/api/ustaad/translate', () => { /* never answered */ });
-await page.locator('.ustaad-lang-btn', { hasText: 'हि' }).click();
+await page.locator('.ustaad-lang-btn', { hasText: '??' }).click();
 await page.waitForTimeout(500);
 const before = aborted.length;
-await page.locator('.ustaad-next-btn').first().click().catch(async () => {
+await page.getByTestId('next-step').click().catch(async () => {
   await page.locator('.ustaad-step-dot').nth(1).click();
 });
 await page.waitForTimeout(800);
@@ -76,3 +76,4 @@ await page.screenshot({ path: 'e2e-ustaad/out-lesson-session.png' });
 console.log('page errors:', errors.length, errors.slice(0, 3));
 await browser.close();
 process.exit(results.every(Boolean) && errors.length === 0 ? 0 : 1);
+

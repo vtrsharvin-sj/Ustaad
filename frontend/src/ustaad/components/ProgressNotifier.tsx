@@ -1,29 +1,40 @@
 import { useEffect } from 'react';
-import { useToast } from '../design/components/Toast';
 import { useUstaadT } from '../i18n/useUstaadT';
+import { notifications } from '../services/notifications';
 import { progressStore } from '../services/progressStore';
+import { saveStatus } from '../services/saveStatus';
 
 /**
- * Toasts "+N XP" and "Level N unlocked" when the progress store reports a real new award.
- * Nothing is shown on load, on reload, or when an event was already recorded.
+ * Posts "+N XP" and "Module N unlocked" when the progress store reports a real new award, and an
+ * error when saving fails. Nothing is shown on load, on reload, or when an event was already
+ * recorded. Messages go through the central notification service.
  */
 export function ProgressNotifier() {
-  const toast = useToast();
   const { t } = useUstaadT();
   useEffect(() => {
     void progressStore.init();
     return progressStore.onAward((award) => {
       if (award.xp > 0) {
-        toast.show({ title: t('progress.xpEarned', { count: award.xp }), variant: 'success', duration: 3000 });
+        notifications.notify({ key: 'xp', title: t('progress.xpEarned', { count: award.xp }), severity: 'success' });
       }
       for (const level of award.levelsUnlocked) {
-        toast.show({
+        notifications.notify({
+          key: `unlock-${level}`,
           title: t('progress.levelUnlocked', { level }),
           description: t('progress.levelUnlockedHint'),
-          variant: 'success',
+          severity: 'success',
         });
       }
     });
-  }, [toast, t]);
+  }, [t]);
+
+  useEffect(() => {
+    let last = saveStatus.get();
+    return saveStatus.subscribe(() => {
+      const now = saveStatus.get();
+      if (now === 'error' && last !== 'error') notifications.saveFailed();
+      last = now;
+    });
+  }, []);
   return null;
 }

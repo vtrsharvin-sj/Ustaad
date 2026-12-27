@@ -4,14 +4,13 @@ import { reduce, initialLessonState, type LessonEvent, type LessonState } from '
 import type { StepType } from '../../ustaad/core/types';
 
 // Feature: ustaad-learning-platform, Property 4: Navigation never awards progress
-// **Validates: Requirements 3.3, 17.2**
+// **Validates: Requirements 3.3, 3.8, 17.2**
 //
-// Explain steps complete when they become current (visited via loaded/goto), by design.
-// So this property only generates practical step types (wire, code, run, quiz), whose
-// completion requires an objective event. Navigation, hint requests and wrong quiz
-// answers must then emit no progress events and leave done/assisted flags unchanged.
+// No step type completes by being visited: explain steps need an explicit acknowledge and
+// practical steps need their objective. Loading, navigation, hint requests and wrong quiz
+// answers must emit no progress events and leave done/assisted flags unchanged.
 
-const practical: StepType[] = ['wire', 'code', 'run', 'quiz'];
+const allTypes: StepType[] = ['explain', 'wire', 'code', 'run', 'quiz'];
 
 const arbNavEvent = (n: number): fc.Arbitrary<LessonEvent> =>
   fc.oneof(
@@ -25,7 +24,7 @@ describe('Property 4: Navigation never awards progress', () => {
     fc.assert(
       fc.property(
         fc
-          .array(fc.constantFrom(...practical), { minLength: 1, maxLength: 8 })
+          .array(fc.constantFrom(...allTypes), { minLength: 1, maxLength: 8 })
           .chain((stepTypes) =>
             fc.tuple(
               fc.constant(stepTypes),

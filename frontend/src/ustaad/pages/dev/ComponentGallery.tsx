@@ -171,7 +171,7 @@ const Gallery: React.FC = () => {
 
         <Section title="Topic card">
           <p className="u-small" style={{ margin: 0, color: 'var(--u-text-muted)' }}>
-            Sample states for review. Real lessons and progress are used on the Dashboard and Learning Path.
+            Sample states for review. Real topics and progress are used on the Dashboard and Learning Path.
           </p>
           <div data-testid="lessoncard-gallery" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 'var(--u-space-4)', alignItems: 'stretch' }}>
             <LessonCard lesson={SAMPLE_LESSONS.done} state="completed" />

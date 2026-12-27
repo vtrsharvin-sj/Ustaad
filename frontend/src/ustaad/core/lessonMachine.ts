@@ -7,8 +7,14 @@ export type ProgressEvent =
   | { k: 'quiz'; key: string }
   | { k: 'lesson'; key: string };
 
+/** How a wire step is completed: 'build' by drawing the wires, 'inspect' by acknowledging a pre-wired circuit. */
+export type WireMode = 'build' | 'inspect' | null;
 export type LessonEvent =
-  | { t: 'start'; lessonId: string; requestId: number; stepTypes: StepType[]; step?: number }
+  | { t: 'start'; lessonId: string; requestId: number; stepTypes: StepType[]; step?: number; wireModes?: WireMode[] }
+  /** Explicit learner acknowledgement ("Got it") of the current explain step. */
+  | { t: 'acknowledge' }
+  /** Silently marks steps already earned in saved progress. Never emits and never un-completes a step. */
+  | { t: 'hydrate'; lessonId: string; done: boolean[]; assisted: boolean[]; review: boolean }
   | { t: 'loaded'; requestId: number }
   | { t: 'goto'; step: number }
   | { t: 'circuitStatus'; complete: boolean }
@@ -25,6 +31,8 @@ export interface LessonState {
   activeLessonId: string | null;
   pendingRequestId: number | null;
   stepTypes: StepType[];
+  /** Per step: the wire mode of a wire step, otherwise null. A missing mode behaves like 'build'. */
+  wireModes: WireMode[];
   step: number;
   done: boolean[];
   assisted: boolean[];
@@ -33,6 +41,8 @@ export interface LessonState {
   /** Result of the most recent compile in this lesson. */
   lastCompileOk: boolean;
   lessonComplete: boolean;
+  /** The topic was completed before: reviewing it records nothing. */
+  review: boolean;
 }
 
 export interface ReduceResult {
@@ -45,6 +55,7 @@ export const initialLessonState: LessonState = {
   activeLessonId: null,
   pendingRequestId: null,
   stepTypes: [],
+  wireModes: [],
   step: 0,
   done: [],
   assisted: [],
@@ -52,17 +63,17 @@ export const initialLessonState: LessonState = {
   hintLevel: [],
   lastCompileOk: false,
   lessonComplete: false,
+  review: false,
 };
 
 export function isPracticalStep(type: StepType): boolean {
   return type !== 'explain';
 }
 
-/** 'next' when the current step is finished (or needs no work); 'preview' while its objective is unmet. */
+/** 'next' once the current step is done; 'preview' while its objective (or acknowledgement) is unmet. */
 export function canAdvanceLabel(state: LessonState): 'next' | 'preview' {
   const type = state.stepTypes[state.step];
   if (type === undefined) return 'preview';
-  if (!isPracticalStep(type)) return 'next';
   return state.done[state.step] ? 'next' : 'preview';
 }
 
@@ -78,16 +89,15 @@ function completeStep(state: LessonState, withQuiz: boolean): ReduceResult {
   const assisted = state.assisted.slice();
   done[i] = true;
   assisted[i] = assistedNow;
+  if (state.review) {
+    const lessonComplete = done.every(Boolean);
+    return { state: { ...state, done, assisted, lessonComplete }, emitted: [] };
+  }
   const emitted: ProgressEvent[] = [{ k: 'step', key: `${lessonId}#${i}`, assisted: assistedNow }];
   if (withQuiz) emitted.push({ k: 'quiz', key: `${lessonId}#${i}` });
   const lessonComplete = done.length > 0 && done.every(Boolean);
   if (lessonComplete && !state.lessonComplete) emitted.push({ k: 'lesson', key: lessonId });
   return { state: { ...state, done, assisted, lessonComplete }, emitted };
-}
-
-/** Visiting an explain step completes it. */
-function visit(state: LessonState): ReduceResult {
-  return state.stepTypes[state.step] === 'explain' ? completeStep(state, false) : none(state);
 }
 
 export function reduce(state: LessonState, event: LessonEvent): ReduceResult {
@@ -100,6 +110,7 @@ export function reduce(state: LessonState, event: LessonEvent): ReduceResult {
         activeLessonId: event.lessonId,
         pendingRequestId: event.requestId,
         stepTypes: event.stepTypes.slice(),
+        wireModes: Array.from({ length: n }, (_, i) => event.wireModes?.[i] ?? null),
         step,
         done: new Array<boolean>(n).fill(false),
         assisted: new Array<boolean>(n).fill(false),
@@ -107,6 +118,7 @@ export function reduce(state: LessonState, event: LessonEvent): ReduceResult {
         hintLevel: new Array<number>(n).fill(0),
         lastCompileOk: false,
         lessonComplete: false,
+        review: false,
       },
       emitted: [],
     };
@@ -114,7 +126,14 @@ export function reduce(state: LessonState, event: LessonEvent): ReduceResult {
 
   if (event.t === 'loaded') {
     if (state.status !== 'loading' || event.requestId !== state.pendingRequestId) return none(state);
-    return visit({ ...state, status: 'ready', pendingRequestId: null });
+    return none({ ...state, status: 'ready', pendingRequestId: null });
+  }
+
+  if (event.t === 'hydrate') {
+    if (state.activeLessonId !== event.lessonId || state.stepTypes.length === 0) return none(state);
+    const done = state.done.map((d, i) => d || event.review || event.done[i] === true);
+    const assisted = state.assisted.map((a, i) => a || (event.assisted[i] === true && done[i]));
+    return none({ ...state, done, assisted, review: state.review || event.review, lessonComplete: done.every(Boolean) });
   }
 
   // Everything else needs a loaded lesson.
@@ -126,10 +145,17 @@ export function reduce(state: LessonState, event: LessonEvent): ReduceResult {
       if (!Number.isInteger(event.step) || event.step < 0 || event.step >= state.stepTypes.length) {
         return none(state);
       }
-      return visit({ ...state, step: event.step });
+      return none({ ...state, step: event.step }); // navigation never completes a step
     }
+    case 'acknowledge':
+      return type === 'explain' || (type === 'wire' && state.wireModes[state.step] === 'inspect')
+        ? completeStep(state, false)
+        : none(state);
     case 'circuitStatus':
-      return event.complete && type === 'wire' ? completeStep(state, false) : none(state);
+      // A pre-wired ('inspect') step is never completed by the circuit: the learner acknowledges it.
+      return event.complete && type === 'wire' && state.wireModes[state.step] !== 'inspect'
+        ? completeStep(state, false)
+        : none(state);
     case 'compiled': {
       const next = state.lastCompileOk === event.ok ? state : { ...state, lastCompileOk: event.ok };
       return event.ok && type === 'code' ? completeStep(next, false) : none(next);

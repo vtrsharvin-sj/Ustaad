@@ -3,12 +3,14 @@
 export const PREFS_KEY = 'ustaad-prefs-v1';
 
 export type PrefLang = 'en-IN' | 'hi-IN' | 'ta-IN';
+/** 'auto' = Sarvam first, and the browser voice is offered (never forced) when Sarvam is unavailable. */
+export type NarrationProviderPref = 'auto' | 'sarvam' | 'browser';
 export type WiringDifficulty = 'guided' | 'practice' | 'challenge';
 
 export interface Prefs {
   lang: PrefLang;
   theme: 'dark' | 'light';
-  narration: { auto: boolean; speed: number };
+  narration: { auto: boolean; speed: number; provider: NarrationProviderPref };
   wiringDifficulty: WiringDifficulty;
   /** Mode for topics (lessons). */
   workspaceMode: 'beginner' | 'advanced';
@@ -22,7 +24,7 @@ export interface Prefs {
 export const DEFAULT_PREFS: Prefs = {
   lang: 'en-IN',
   theme: 'dark',
-  narration: { auto: false, speed: 1 },
+  narration: { auto: false, speed: 1, provider: 'auto' },
   wiringDifficulty: 'guided',
   workspaceMode: 'beginner',
   projectWorkspaceMode: 'advanced',
@@ -56,7 +58,11 @@ export function sanitizePrefs(raw: unknown): Prefs {
   return {
     lang: oneOf(raw.lang, ['en-IN', 'hi-IN', 'ta-IN'] as const, d.lang),
     theme: oneOf(raw.theme, ['dark', 'light'] as const, d.theme),
-    narration: { auto: typeof n.auto === 'boolean' ? n.auto : d.narration.auto, speed },
+    narration: {
+      auto: typeof n.auto === 'boolean' ? n.auto : d.narration.auto,
+      speed,
+      provider: oneOf(n.provider, ['auto', 'sarvam', 'browser'] as const, d.narration.provider),
+    },
     wiringDifficulty: oneOf(raw.wiringDifficulty, ['guided', 'practice', 'challenge'] as const, d.wiringDifficulty),
     workspaceMode: oneOf(raw.workspaceMode, ['beginner', 'advanced'] as const, d.workspaceMode),
     projectWorkspaceMode: oneOf(raw.projectWorkspaceMode, ['beginner', 'advanced'] as const, d.projectWorkspaceMode),

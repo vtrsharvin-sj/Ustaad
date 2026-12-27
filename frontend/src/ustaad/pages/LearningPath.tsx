@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { ErrorCard, ProgressBar, Skeleton } from '../design/components';
 import { Roadmap } from '../components/Roadmap/Roadmap';
 import { LessonCardSkeleton } from '../components/LessonCard/LessonCard';
@@ -8,6 +9,8 @@ import './LearningPath.css';
 
 /** /learn: every level and lesson, with unlock guidance and the recommended lesson highlighted. */
 export function LearningPath() {
+  const { t } = useUstaadT();
+  useDocumentTitle(t('nav.learningPath'));
   return <LearningPathView progress={useProgress()} />;
 }
 

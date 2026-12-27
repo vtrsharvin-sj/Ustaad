@@ -12,6 +12,7 @@ import { defineVelxioThemes, monacoThemeFor } from './monacoThemes';
 import { useResolvedTheme } from '../../hooks/useTheme';
 import { defineUstaadThemes, remeasureWhenFontReady, USTAAD_EDITOR_OPTIONS, ustaadMonacoThemeFor } from '../../ustaad/editor/ustaadMonaco';
 import { useKeyLineDecorations } from '../../ustaad/hooks/useKeyLineDecorations';
+import { useExplainSelectionAction } from '../../ustaad/hooks/useExplainSelectionAction';
 import { registerEditorCommand, setEditingPane } from '../../lib/editorCommands';
 import {
   hasDocumentFormatter,
@@ -65,6 +66,7 @@ export const CodeEditor = ({ ustaad = false }: { ustaad?: boolean }) => {
   }, [instance, language, manifestViewBoardId]);
   const monacoRef = useRef<Monaco | null>(null);
   useKeyLineDecorations(instance, ustaad);
+  useExplainSelectionAction(instance, ustaad);
   const compileLogs = useCompileLogsStore((state) => state.logs);
   useEffect(() => {
     const model = instance?.getModel();

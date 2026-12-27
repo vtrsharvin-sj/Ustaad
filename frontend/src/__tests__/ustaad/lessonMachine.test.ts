@@ -29,26 +29,57 @@ const start = (stepTypes: StepType[], requestId = 1, lessonId = 'l1'): LessonEve
 });
 
 describe('lessonMachine', () => {
-  it('explain step completes when it becomes current after loaded', () => {
-    const { state, emitted } = run([start(['explain', 'wire']), { t: 'loaded', requestId: 1 }]);
-    expect(state.done).toEqual([true, false]);
-    expect(emitted).toEqual([{ k: 'step', key: 'l1#0', assisted: false }]);
-  });
-
-  it('explain completes on goto but navigation never completes practical steps', () => {
+  it('loading and navigating never complete an explain step', () => {
     const { state, emitted } = run([
-      start(['wire', 'explain', 'code']),
+      start(['explain', 'wire', 'explain']),
       { t: 'loaded', requestId: 1 },
       { t: 'goto', step: 2 },
       { t: 'goto', step: 0 },
       { t: 'goto', step: 1 },
     ]);
-    expect(state.done).toEqual([false, true, false]);
-    expect(emitted).toEqual([{ k: 'step', key: 'l1#1', assisted: false }]);
+    expect(state.done).toEqual([false, false, false]);
+    expect(emitted).toEqual([]);
     expect(canAdvanceLabel({ ...state, step: 0 })).toBe('preview');
   });
-
-  it('wire step completes only on circuitStatus.complete', () => {
+  it('acknowledge completes only the current explain step, once', () => {
+    const a = run([start(['explain', 'wire', 'explain']), { t: 'loaded', requestId: 1 }, { t: 'acknowledge' }, { t: 'acknowledge' }]);
+    expect(a.state.done).toEqual([true, false, false]);
+    expect(a.emitted).toEqual([{ k: 'step', key: 'l1#0', assisted: false }]);
+    expect(canAdvanceLabel(a.state)).toBe('next');
+    const b = run([{ t: 'goto', step: 1 }, { t: 'acknowledge' }], a.state);
+    expect(b.state.done).toEqual([true, false, false]);
+    expect(b.emitted).toEqual([]);
+  });
+  it('acknowledge before the lesson is loaded does nothing', () => {
+    const { state, emitted } = run([start(['explain']), { t: 'acknowledge' }]);
+    expect(state.done).toEqual([false]);
+    expect(emitted).toEqual([]);
+  });
+  it('the topic event is emitted only when the last step is genuinely done', () => {
+    const a = run([start(['explain', 'explain']), { t: 'loaded', requestId: 1 }, { t: 'acknowledge' }, { t: 'goto', step: 1 }]);
+    expect(a.emitted.some((e) => e.k === 'lesson')).toBe(false);
+    const b = run([{ t: 'acknowledge' }], a.state);
+    expect(b.emitted).toEqual([
+      { k: 'step', key: 'l1#1', assisted: false },
+      { k: 'lesson', key: 'l1' },
+    ]);
+  });
+  it('hydrate silently restores earned steps and never emits', () => {
+    const s = run([start(['explain', 'explain']), { t: 'loaded', requestId: 1 }]).state;
+    const r = run([{ t: 'hydrate', lessonId: 'l1', done: [true, false], assisted: [false, false], review: false }], s);
+    expect(r.state.done).toEqual([true, false]);
+    expect(r.emitted).toEqual([]);
+    const other = run([{ t: 'hydrate', lessonId: 'zz', done: [true, true], assisted: [], review: true }], s);
+    expect(other.state.done).toEqual([false, false]);
+  });
+  it('review of a completed topic emits nothing', () => {
+    const s = run([start(['explain', 'wire']), { t: 'loaded', requestId: 1 }]).state;
+    const h = run([{ t: 'hydrate', lessonId: 'l1', done: [], assisted: [], review: true }], s);
+    expect(h.state.review).toBe(true);
+    expect(h.state.done).toEqual([true, true]);
+    const r = run([{ t: 'acknowledge' }, { t: 'circuitStatus', complete: true }], h.state);
+    expect(r.emitted).toEqual([]);
+  });  it('wire step completes only on circuitStatus.complete', () => {
     const { state, emitted } = run([
       start(['wire']),
       { t: 'loaded', requestId: 1 },

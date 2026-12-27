@@ -54,7 +54,7 @@ import { isBoardComponent, boardPinToNumber } from '../../utils/boardPinMapping'
 import { isBreadboard } from '../../utils/breadboardNets';
 import { pickDropSlot } from '../../utils/dropSlot';
 import { registerEditorCommand, setEditingPane } from '../../lib/editorCommands';
-import { registerCanvasPan } from '../../lib/canvasView';
+import { registerCanvasPan, registerCanvasView, notifyManualCanvasView } from '../../lib/canvasView';
 import { canvasMayTakeFocus } from '../../utils/canvasFocus';
 import {
   autoWireColor,
@@ -960,6 +960,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      notifyManualCanvasView();
       const rect = el.getBoundingClientRect();
       const factor = e.deltaY < 0 ? 1.1 : 0.9;
       const newZoom = Math.min(5, Math.max(0.1, zoomRef.current * factor));
@@ -1237,6 +1238,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
         const dx = e.touches[0].clientX - e.touches[1].clientX;
         const dy = e.touches[0].clientY - e.touches[1].clientY;
         const dist = Math.sqrt(dx * dx + dy * dy);
+        notifyManualCanvasView();
         const scale = dist / pinchStartDistRef.current;
         const newZoom = Math.min(5, Math.max(0.1, pinchStartZoomRef.current * scale));
 
@@ -1286,6 +1288,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
       }
 
       if (isPanningRef.current) {
+        notifyManualCanvasView();
         // ── Single finger pan ──
         const dx = touch.clientX - panStartRef.current.mouseX;
         const dy = touch.clientY - panStartRef.current.mouseY;
@@ -2098,6 +2101,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   const handleCanvasMouseMove = (e: React.MouseEvent) => {
     // Handle active panning (ref-based, no setState lag)
     if (isPanningRef.current) {
+      notifyManualCanvasView();
       const dx = e.clientX - panStartRef.current.mouseX;
       const dy = e.clientY - panStartRef.current.mouseY;
       const newPan = {
@@ -2658,6 +2662,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   // Zoom centered on cursor
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
+    notifyManualCanvasView();
     const rect = canvasRef.current?.getBoundingClientRect();
     if (!rect) return;
 
@@ -2704,6 +2709,16 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
       registerEditorCommand('view.reset', handleResetView),
       registerEditorCommand('view.zoomIn', () => viewCommandsRef.current.zoom(-100)),
       registerEditorCommand('view.zoomOut', () => viewCommandsRef.current.zoom(100)),
+      registerCanvasView({
+        get: () => ({ zoom: zoomRef.current, panX: panRef.current.x, panY: panRef.current.y }),
+        set: (v) => {
+          zoomRef.current = v.zoom;
+          panRef.current = { x: v.panX, y: v.panY };
+          setZoom(v.zoom);
+          setPan(panRef.current);
+        },
+        element: () => canvasRef.current,
+      }),
       registerCanvasPan((dx, dy) => {
         panRef.current = { x: panRef.current.x + dx, y: panRef.current.y + dy };
         setPan(panRef.current);

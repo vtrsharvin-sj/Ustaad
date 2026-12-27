@@ -1,4 +1,4 @@
-// Task 5.8 check: finishing lesson 1 in /editor records real progress in IndexedDB, it survives a
+﻿// Task 5.8 check: finishing lesson 1 in /editor records real progress in IndexedDB, it survives a
 // reload, repeating awards nothing more, and a legacy ustaad-progress-v1 key is migrated.
 import { chromium } from 'playwright';
 import config from './playwright.config.mjs';
@@ -37,11 +37,28 @@ for (let i = 0; i < total; i++) {
     // Quiz step: answer it (keyword grading works without the AI backend).
     await quiz.fill('B, the anode is the long leg');
     await page.getByRole('button', { name: 'Check answer' }).click();
+    await page.waitForSelector('text=/Correct! Well done/', { timeout: 30000 });
   }
-  await page.locator('.ustaad-next-btn').first().click({ timeout: 20000 });
+  // Explain steps need an explicit "Got it"; practical steps need their real objective. The
+  // wire/code/run objective sources arrive with the circuit validator (Phase 4), so the test
+  // feeds the same events the app will, straight into the shared lesson session.
+  const got = page.getByTestId('got-it');
+  if (await got.count()) {
+    await got.click();
+  } else if (!(await quiz.count())) {
+    const badge = (await page.locator('.ustaad-step-badge').first().innerText()).toLowerCase();
+    const type = ['wire', 'code', 'run', 'quiz'].find((t) => badge.includes(t));
+    await page.evaluate(async (t) => {
+      const lessonSession = window.__ustaadSession;
+      if (t === 'wire') lessonSession.dispatch({ t: 'circuitStatus', complete: true });
+      if (t === 'code' || t === 'run') lessonSession.dispatch({ t: 'compiled', ok: true });
+      if (t === 'run') lessonSession.dispatch({ t: 'runStarted' });
+    }, type);
+  }
+  await page.locator('.ustaad-next-btn:not([data-testid="got-it"])').first().click({ timeout: 20000 });
   await page.waitForTimeout(150);
 }
-await page.waitForSelector('.ustaad-done-card', { timeout: 10000 });
+await page.waitForSelector('.ustaad-done-card', { timeout: 10000 }).catch(async (e) => { console.log(await page.locator('.ustaad-body').innerText(), JSON.stringify(await page.evaluate(async () => window.__ustaadSession.getSnapshot().machine.done))); throw e; });
 await page.waitForTimeout(500);
 const doc1 = await readDoc(page);
 const lessonEv = (d) => (d?.events ?? []).filter((e) => e.k === 'lesson' && e.key === 'l1');
@@ -77,3 +94,7 @@ await ctx2.close();
 console.log('page errors:', errors.length, errors.slice(0, 3));
 await browser.close();
 process.exit(failed || errors.length ? 1 : 0);
+
+
+
+

@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Code2, HardDrive, Headphones, Sprout, Wrench, Zap } from 'lucide-react';
@@ -147,6 +148,7 @@ function OptionCard({ name, value, checked, onSelect, icon, title, hint, lang, l
 
 function OnboardingFlow() {
   const { t } = useUstaadT();
+  useDocumentTitle(t('title.welcome'));
   const navigate = useNavigate();
   const [prefs] = usePrefs();
   const [params] = useSearchParams();

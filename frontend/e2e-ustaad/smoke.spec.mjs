@@ -29,7 +29,7 @@ export default async function smoke({ chromium, config }) {
     if (!(await cb.isChecked())) await cb.check();
     await page.locator('button', { hasText: new RegExp(`^T${num}(?:Uno|Nano|Mega|ESP32|Pico)`) }).first().click();
   };
-  const title = () => page.locator('.ustaad-lesson-title').first().innerText();
+  const title = () => page.locator('.ustaad-topic-title').first().innerText();
   const stepCount = () => page.locator('.ustaad-step-count').first().innerText();
 
   try {
@@ -42,7 +42,8 @@ export default async function smoke({ chromium, config }) {
     assert((await title()).includes('Topic 1'), 'lesson 1 title not shown');
 
     // Move to step 2, reload, expect the same step.
-    await page.locator('.ustaad-next-btn').first().click();
+    // Previewing never completes the step; it only navigates.
+    await page.getByTestId('next-step').click();
     await page.waitForFunction(() => document.querySelector('.ustaad-step-count')?.textContent?.includes('Step 2'));
     await page.reload({ waitUntil: 'load' });
     await openPage();
@@ -55,17 +56,18 @@ export default async function smoke({ chromium, config }) {
     await pickLesson(1);
     await pickLesson(2);
     await page.waitForFunction(
-      () => document.querySelector('.ustaad-lesson-title')?.textContent?.includes('Topic 2'),
+      () => document.querySelector('.ustaad-topic-title')?.textContent?.includes('Topic 2'),
       null,
       { timeout: 30000 },
     );
     await page.waitForTimeout(3000); // a stale lesson-1 load would land here
     const t = (await title()).replace(/\s+/g, ' ');
     assert(t.includes('Topic 2') && !t.includes('Topic 1'), `fast switch ended on "${t}"`);
-    assert((await page.locator('.ustaad-lesson-title').count()) === 1, 'more than one lesson title visible');
+    assert((await page.locator('.ustaad-topic-title').count()) === 1, 'more than one lesson title visible');
 
     assert(errors.length === 0, `page errors: ${errors.slice(0, 3).join(' | ')}`);
   } finally {
     await browser.close();
   }
 }
+

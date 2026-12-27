@@ -31,7 +31,7 @@ for (const [num, expectBoardText] of [[1, 'What is an LED?'], [44, null]]) {
   const mega = num === 44 ? await page.evaluate(() => document.body.innerText.includes('Mega')) : true;
   console.log(`L${num} card="${title}" panel heading="${heading.replace(/\s+/g, ' ').trim()}" bodyLen=${body.length} mega=${mega}`);
   if (body.length < 40) failed = true;
-  if (expectBoardText && !(await page.locator('.ustaad-lesson-title').first().innerText()).includes(expectBoardText)) failed = true;
+  if (expectBoardText && !(await page.locator('.ustaad-topic-title').first().innerText()).includes(expectBoardText)) failed = true;
 }
 console.log('page errors:', errors.length, errors.slice(0, 3));
 await page.screenshot({ path: 'e2e-ustaad/out-lesson44.png' });

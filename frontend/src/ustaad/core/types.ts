@@ -52,11 +52,19 @@ export type IllustrationId =
 export interface PinRef { componentId: string; pin: string }
 export interface PinGroup { anyOf: PinRef[]; label: string }
 export interface RequiredConnection { id: string; a: PinGroup; b: PinGroup; why: string }
+/**
+ * A part whose two sides are interchangeable (resistor, push button). swap
+ * lists pin pairs exchanged together: the validator accepts the spec as written
+ * or with every pair of one entry swapped, as one consistent orientation.
+ */
+export interface PinSwap { componentId: string; swap: [string, string][] }
 export interface CircuitSpec {
   required: RequiredConnection[];
   polarized: { componentId: string; anode: string; cathode: string; towardSupply: 'anode' }[];
   seriesResistorFor: string[];
   requiredComponents: string[];
+  /** Interchangeable-side parts; see PinSwap. Absent means no swappable parts. */
+  orientations?: PinSwap[];
 }
 
 export interface Quiz {
@@ -96,6 +104,8 @@ export interface StepV2 {
   solution?: string;
   circuit?: CircuitSpec;
   learnerWires?: string[];
+  /** wire steps: 'build' = learner draws the wires; 'inspect' = circuit is pre-wired (trace and understand). */
+  wireMode?: 'build' | 'inspect';
   quiz?: Quiz;
   example?: string;
 }

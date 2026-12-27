@@ -5,3 +5,4 @@
 @media (max-width: 767px) {
   .u-mode .uc-seg__opt { padding-inline: 8px; }
 }
+@media (max-width: 767px) { .u-mode .uc-seg__opt { min-height: 40px; font-size: 13px; } }

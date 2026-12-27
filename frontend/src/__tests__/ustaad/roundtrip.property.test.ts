@@ -29,6 +29,7 @@ const arbPrefs: fc.Arbitrary<Prefs> = fc.record({
   theme: fc.constantFrom('dark', 'light') as fc.Arbitrary<Prefs['theme']>,
   narration: fc.record({
     auto: fc.boolean(),
+    provider: fc.constantFrom('auto', 'sarvam', 'browser') as fc.Arbitrary<Prefs['narration']['provider']>,
     speed: fc.double({ min: 0.5, max: 2, noNaN: true }).filter((n) => n > 0 && !Object.is(n, -0)),
   }),
   wiringDifficulty: fc.constantFrom('guided', 'practice', 'challenge') as fc.Arbitrary<Prefs['wiringDifficulty']>,

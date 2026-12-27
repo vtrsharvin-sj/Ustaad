@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Hero } from '../components/Dashboard/Hero';
@@ -39,6 +40,8 @@ function DashboardSkeleton() {
  * learner's display name; a brand-new learner sees real zeros and a prompt to start Lesson 1.
  */
 export function Dashboard() {
+  const { t } = useUstaadT();
+  useDocumentTitle(t('nav.dashboard'));
   return <DashboardView progress={useProgress()} />;
 }
 

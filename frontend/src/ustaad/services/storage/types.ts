@@ -108,5 +108,7 @@ export function translationKey(
   lang: string,
   contentVersion: number,
 ): string {
-  return `${lessonId}:${step}:${field}:${lang}:v${contentVersion}`;
+  // Free-text parts are escaped so that ':' inside an id can never shift the field boundaries.
+  const e = encodeURIComponent;
+  return `${e(lessonId)}:${step}:${e(field)}:${e(lang)}:v${contentVersion}`;
 }

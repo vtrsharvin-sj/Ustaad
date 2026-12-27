@@ -1,0 +1,60 @@
+/* Circuit-complete card and spark burst (task 9.15). Calm, brief, non-blocking. */
+.ucc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--u-space-2, 8px);
+  margin-top: var(--u-space-3, 12px);
+  padding: var(--u-space-3, 12px);
+  border: 1px solid var(--u-success, #10b981);
+  border-radius: var(--u-radius, 12px);
+  background: var(--u-surface-2, #18223a);
+  color: var(--u-text, #e8edf7);
+  font-size: 15px;
+  line-height: 24px;
+  animation: ucc-in var(--u-dur-slow, 250ms) var(--u-ease, ease-out) both;
+}
+.ucc__head { display: flex; align-items: center; gap: var(--u-space-2, 8px); }
+.ucc__check {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--u-success, #10b981); color: #04130d;
+}
+.ucc__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; flex: 1; }
+.ucc__xp {
+  padding: 0 8px; border-radius: 999px; font-size: 13px; line-height: 24px; font-weight: 600;
+  background: color-mix(in srgb, var(--u-warning, #f59e0b) 22%, transparent); color: var(--u-text, #e8edf7);
+}
+.ucc__close {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; margin: -10px -10px -10px 0; border: 0; border-radius: var(--u-radius-sm, 8px);
+  background: transparent; color: var(--u-text-muted, #a3b0c8); cursor: pointer;
+}
+.ucc__close:hover { color: var(--u-text, #e8edf7); }
+.ucc__close:focus-visible, .ucc__run:focus-visible { outline: 3px solid var(--u-focus, var(--u-accent, #22d3ee)); outline-offset: 2px; }
+.ucc__text { margin: 0; }
+.ucc__run {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--u-radius-sm, 8px);
+  background: var(--u-accent, #22d3ee); color: var(--u-on-accent, #04141a); font: inherit; font-weight: 600; cursor: pointer;
+}
+.ucc__status { margin: 0; font-weight: 600; color: var(--u-text, #e8edf7); }
+.ucc[data-stage='lit'] .ucc__status::before { content: '\2713\00a0'; color: var(--u-success, #10b981); }
+
+.ucc-burst { position: fixed; z-index: 70; pointer-events: none; overflow: visible; }
+.ucc-ray {
+  stroke: var(--u-accent, #22d3ee); stroke-width: 3; stroke-linecap: round;
+  animation: ucc-ray 600ms ease-out both;
+}
+g:nth-child(3n) > .ucc-ray { stroke: var(--u-success, #10b981); }
+@keyframes ucc-ray {
+  from { opacity: 1; transform: scale(.4); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+@keyframes ucc-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ucc { animation: none; }
+  .ucc-burst { display: none; }
+}

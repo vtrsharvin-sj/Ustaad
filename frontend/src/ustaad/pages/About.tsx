@@ -1,4 +1,5 @@
 ﻿import { Link } from 'react-router-dom';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Bot, Mic, AudioLines, Languages, ClipboardCheck, Cpu, Library, Type, Code2, ExternalLink, ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card, Badge } from '../design/components';
@@ -36,6 +37,7 @@ function ExtLink({ href, children }: { href: string; children: ReactNode }) {
 /** About and Credits: what Ustaad is, the Sarvam products it uses, and every licence and attribution. */
 export function About() {
   const { t } = useUstaadT();
+  useDocumentTitle(t('nav.about'));
   const libs = [
     { name: '@wokwi/elements', licence: 'MIT', href: URLS.wokwi, desc: t('about.wokwiDesc') },
     { name: 'avr8js', licence: 'MIT', href: URLS.avr8js, desc: t('about.avrDesc') },

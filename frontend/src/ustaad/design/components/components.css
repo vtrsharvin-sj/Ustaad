@@ -307,11 +307,13 @@
 }
 
 /* ---------- Toast ---------- */
+/* Notifications sit at the top: top-right below the top bar on desktop, top-centre below the safe
+   area on phones. Never at the bottom, where the tutor composer, Run and the mobile tab bar live. */
 .uc-toasts {
   position: fixed;
   z-index: 1100;
-  right: var(--u-space-4);
-  bottom: var(--u-space-4);
+  right: max(var(--u-space-4), env(safe-area-inset-right, 0px));
+  top: calc(var(--u-notify-top, 64px) + env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   gap: var(--u-space-2);
@@ -338,6 +340,23 @@
 .uc-toast__icon { display: inline-flex; margin-top: 2px; color: color-mix(in srgb, var(--uc-tone) 70%, var(--u-text)); }
 .uc-toast__text { flex: 1; min-width: 0; }
 .uc-toast__title { font: 600 14px/20px var(--u-font-sans, system-ui, sans-serif); }
+.uc-toast__close { flex: none; }
+@media (pointer: coarse) {
+  .uc-toast__close { width: 44px; height: 44px; margin: -6px -6px -6px 0; }
+}
+@media (max-width: 767px) {
+  .uc-toasts {
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(360px, calc(100vw - 32px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .uc-toast { animation: none; }
+}
+.uc-toast__action { margin-top: 6px; min-height: 32px; padding: 0 12px; border-radius: var(--u-radius-sm); border: 1px solid var(--u-border); background: var(--u-surface-2); color: var(--u-text); font: 600 13px/20px var(--u-font-sans, system-ui, sans-serif); cursor: pointer; }
+.uc-toast__action:hover { border-color: var(--u-primary); }
 .uc-toast__desc { margin-top: 2px; font: 400 13px/20px var(--u-font-sans, system-ui, sans-serif); color: var(--u-text-muted); }
 
 /* ---------- Skeleton ---------- */
@@ -390,4 +409,12 @@
 /* Touch targets: 44px minimum on phones and touch screens. */
 @media (max-width: 767px), (pointer: coarse) {
   .uc-btn { --uc-btn-h: 44px; }
+}
+
+/* Phone workspace (checkpoint 12): notifications are one compact line over the first header row, so they never
+   cover the tutor's header, text or composer. */
+@media (max-width: 767px) {
+  body:has([data-testid='workspace-topbar']) .uc-toasts { top: calc(4px + env(safe-area-inset-top, 0px)); }
+  body:has([data-testid='workspace-topbar']) .uc-toast { padding: 6px 4px 6px 12px; }
+  body:has([data-testid='workspace-topbar']) .uc-toast__desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

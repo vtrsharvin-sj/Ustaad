@@ -25,3 +25,13 @@
     padding-inline: 10px;
   }
 }
+
+/* Task 21.3: even control heights and one baseline; the row never wraps mid-group on desktop. */
+.ubt { min-height: 52px; align-items: center; }
+.ubt__btn { min-height: 36px; justify-content: center; }
+@media (min-width: 768px) { .ubt { flex-wrap: nowrap; overflow-x: auto; } }
+
+/* Phase 4 review: wrap rather than clip the last button (Tamil at 1366 and everything at 768 px). */
+@media (min-width: 768px) { .ubt { flex-wrap: wrap; overflow-x: visible; } }
+.ubt__btn { max-width: 100%; min-width: 0; }
+.ubt { overflow-x: clip; }

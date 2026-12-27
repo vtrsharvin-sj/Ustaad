@@ -44,3 +44,37 @@ Layout by topic type (measured in `responsive-workspace`): theory and assessment
 - Guided wiring and circuit validation are Phase 4. Quizzes and assessments are Phase 6; the l10 assessment currently opens as an explain step.
 - Not tested: real microphone, real fullscreen on a physical device, browsers other than Chromium.
 - Nothing was committed or pushed. The Vite dev server (5173) and the backend (8001) are left running.
+
+
+## Refinement 21 (task 21.5)
+
+Verification of tasks 21.1 to 21.4.
+
+### Automated checks
+| Check | Result |
+|---|---|
+| `npm run test:ustaad` | 62 files, 589 tests, all pass |
+| `npx vitest run` | 5 files failed, 5 tests failed, 10430 passed. All failures are on the allowed list: ngspice x3, circuit-simulation-service x1, code-pieces x1, i2c-complex-scenarios x3 (as suite failures), i2c-real-firmware suite (1 test). No new failures. |
+| `npx tsc -b` filtered to src/ustaad, src/components/ustaad, src/__tests__/ustaad, src/pages/EditorPage.tsx | clean |
+| `npx eslint src/ustaad` | 0 errors, 28 warnings (react-hooks/set-state-in-effect and react-refresh, as before) |
+| `npx vite build` | succeeds |
+| `npm run e2e:ustaad` | all 13 specs pass (xp-correctness, notifications, workspace-cleanup and the others) |
+
+### Visual review
+Script: `frontend/e2e-ustaad/review-refine21.mjs`. Screenshots: `frontend/e2e-ustaad/review/refine21/`. It covers /learn/l1, /learn/l41, /learn/l10, the dashboard and an XP toast at 1366x768 and 390x844, in dark and light, in English and Tamil.
+
+- No horizontal overflow on any page.
+- Exactly one language control in every workspace.
+- Exactly one step-progress indicator at 1366. At 390 on a step of the tutor panel it is inside the Tutor tab, so it is not shown on the Circuit tab. This is by design.
+- Opening /learn/l1 records no progress events (XP 0). "Got it" on step 1 records one event and shows the toast.
+- No toast overlaps the composer, the mobile tab bar or the Run button.
+- Screenshots taken mid-animation show a translucent XP toast. A settled capture confirms the toast background is opaque (opacity 1).
+- Tamil text is not clipped in the top bar or the toasts.
+
+No fixes were needed.
+
+### Velxio standalone routes
+/editor, /examples and /example/blink-led load with Velxio titles and zero page errors.
+
+### Notes
+A transient "Voice is unavailable right now" warning toast appears in this environment because TTS is not available. It is dismissible and does not block the lesson.

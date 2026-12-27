@@ -4,11 +4,14 @@ import { UstaadAIPanel } from '../../components/ustaad/UstaadPanel';
 import type { WorkspaceMode as EditorWorkspaceMode } from '../../pages/EditorPage';
 import { AppShell } from '../components/AppShell/AppShell';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { OfflineBanner } from '../components/AppShell/OfflineBanner';
 import { UstaadProviders } from '../components/UstaadProviders';
 import { VelxioI18nScope } from '../components/VelxioI18nScope';
-import { BeginnerToolbar } from '../components/Workspace/BeginnerToolbar';
+import { Redo2, RotateCcw, Trash2, Undo2 } from 'lucide-react';
+import { BeginnerToolbar, type BeginnerToolbarAction } from '../components/Workspace/BeginnerToolbar';
 import { ModeSwitch } from '../components/Workspace/ModeSwitch';
 import { NextActionHighlight, type HighlightFocus } from '../components/Workspace/NextActionHighlight';
+import { WiringGuideOverlay } from '../components/WiringGuide/Overlay';
 import { PanelControls, WorkspaceLayout } from '../components/Workspace/WorkspaceLayout';
 import { WorkspaceTopBar } from '../components/Workspace/WorkspaceTopBar';
 import { classifyTopic, initialFocusFor, layoutForTopic } from '../core/layout';
@@ -16,11 +19,17 @@ import type { LessonV2 } from '../core/types';
 import { Button } from '../design/components/Button';
 import { Dialog } from '../design/components/Dialog';
 import { useToast } from '../design/components/Toast';
+import { useSimulatorStore } from '../../store/useSimulatorStore';
+import { useCircuitHistory, type StoreSnapshot } from '../hooks/useCircuitHistory';
+import { useCircuitFraming } from '../hooks/useCircuitFraming';
 import { useLessonSession } from '../hooks/useLessonSession';
+import { useCircuitCelebration } from '../hooks/useCircuitCelebration';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useWorkspaceMode } from '../hooks/useWorkspaceMode';
 import { useTopicAutosave } from '../hooks/useTopicAutosave';
 import { useUstaadT } from '../i18n/useUstaadT';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { localizeLesson } from '../lessons/localize';
 import { getLesson } from '../lessons';
 import { lessonSession } from '../services/lessonSession';
 import { loadPrefs } from '../services/storage/prefs';
@@ -54,6 +63,44 @@ function WorkspaceSkeleton({ header }: { header: React.ReactNode }) {
   );
 }
 
+/** Confirmation before Reset circuit. Wires the learner added are removed; the topic's setup wires stay. */
+export function ResetCircuitDialog({ open, onCancel, onConfirm }: { open: boolean; onCancel: () => void; onConfirm: () => void }) {
+  const { t } = useUstaadT();
+  return (
+    <Dialog
+      open={open}
+      onClose={onCancel}
+      title={t('circuitReset.title')}
+      description={t('circuitReset.body')}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onCancel}>
+            {t('circuitReset.cancel')}
+          </Button>
+          <Button variant="danger" onClick={onConfirm} data-testid="reset-circuit-confirm">
+            {t('circuitReset.confirm')}
+          </Button>
+        </>
+      }
+    />
+  );
+}
+
+/**
+ * The circuit a topic starts from, built from what is on the canvas: every part stays, wires the learner
+ * added go, and the topic's setup wires (lesson wires the step does not ask the learner to build) and
+ * breadboard seating wires stay.
+ */
+export function startingCircuitFor(
+  lesson: Pick<LessonV2, 'wires' | 'steps'>,
+  stepIndex: number,
+  current: StoreSnapshot,
+): StoreSnapshot {
+  const learner = new Set(lesson.steps[stepIndex]?.learnerWires ?? []);
+  const support = new Set(lesson.wires.map((w) => w.id).filter((id) => !learner.has(id)));
+  return { components: current.components, wires: current.wires.filter((w) => w.bb || support.has(w.id)) };
+}
+
 export function ResetTopicDialog({ open, busy, onCancel, onConfirm }: { open: boolean; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
   const { t } = useUstaadT();
   return (
@@ -77,7 +124,8 @@ export function ResetTopicDialog({ open, busy, onCancel, onConfirm }: { open: bo
 }
 
 function Workspace({ lesson }: { lesson: LessonV2 }) {
-  const { t } = useUstaadT();
+  const { t, lng } = useUstaadT();
+  useDocumentTitle(`${t('lesson.number', { num: lesson.num })} \u00b7 ${localizeLesson(lesson, lng).title}`);
   const toast = useToast();
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
@@ -85,11 +133,27 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
   const [mode] = useWorkspaceMode('lesson');
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [circuitResetOpen, setCircuitResetOpen] = useState(false);
   const desktop = useMediaQuery('(min-width: 1024px)');
   const phone = useMediaQuery('(max-width: 767px)');
   const viewport = phone ? 'mobile' : desktop ? 'desktop' : 'tablet';
 
   useTopicAutosave();
+  const stepNow = session.lesson && session.lesson.id === lesson.id ? session.step : 0;
+  useCircuitFraming(lesson.id, stepNow, session.status === 'ready');
+  const circuit = useCircuitHistory({
+    topicKey: lesson.id,
+    getStartingCircuit: () => {
+      const s = useSimulatorStore.getState();
+      return startingCircuitFor(lesson, stepNow, { components: s.components, wires: s.wires });
+    },
+  });
+  const circuitActions: BeginnerToolbarAction[] = [
+    { id: 'undo', label: t('beginnerToolbar.undo'), icon: <Undo2 size={16} />, onClick: circuit.undo, disabled: !circuit.canUndo, target: 'undo' },
+    { id: 'redo', label: t('beginnerToolbar.redo'), icon: <Redo2 size={16} />, onClick: circuit.redo, disabled: !circuit.canRedo, target: 'redo' },
+    { id: 'delete-wire', label: t('beginnerToolbar.deleteWire'), icon: <Trash2 size={16} />, onClick: circuit.deleteSelectedWire, disabled: !circuit.canDeleteWire, target: 'delete-wire' },
+    { id: 'reset-circuit', label: t('beginnerToolbar.resetCircuit'), icon: <RotateCcw size={16} />, onClick: () => setCircuitResetOpen(true), disabled: !circuit.canReset, target: 'reset-circuit' },
+  ];
 
   // Latest ?step= for the start effect, which runs only when the topic changes.
   const stepParamValue = search.get('step');
@@ -137,12 +201,16 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
   const topicKind = useMemo(() => classifyTopic(shown), [shown]);
   const layout = stepType ? layoutForTopic(topicKind, stepType, mode, viewport) : null;
   const untouched = session.step === 0 && !session.machine.done[0];
-  const focus: HighlightFocus | null =
+  const celebration = useCircuitCelebration();
+  const stepFocus: HighlightFocus | null =
     mode !== 'beginner' || session.status !== 'ready'
       ? null
       : untouched
         ? initialFocusFor(topicKind).primary
         : (layout?.focus ?? null);
+  // After a correct circuit the next action is Run, until the simulation starts.
+  const focus: HighlightFocus | null =
+    celebration?.stage === 'celebrating' && session.status === 'ready' ? 'run' : stepFocus;
 
   const confirmReset = async () => {
     setResetting(true);
@@ -168,8 +236,12 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
 
   return (
     <div className="u-root u-workspace u-lw" data-testid="lesson-workspace" data-lesson-id={lesson.id} data-topic-kind={topicKind}>
-      {mode === 'beginner' && <BeginnerToolbar hideRunStop />}
+      <OfflineBanner />
+      {mode === 'beginner' && <BeginnerToolbar hideRunStop extraActions={circuitActions} />}
       <NextActionHighlight focus={focus} />
+      <ErrorBoundary label="Wiring guide" fallback={() => null}>
+        <WiringGuideOverlay />
+      </ErrorBoundary>
       <WorkspaceLayout
         mode={mode}
         stepType={stepType}
@@ -190,6 +262,14 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
             <UstaadAIPanel fill />
           </ErrorBoundary>
         }
+      />
+      <ResetCircuitDialog
+        open={circuitResetOpen}
+        onCancel={() => setCircuitResetOpen(false)}
+        onConfirm={() => {
+          setCircuitResetOpen(false);
+          if (circuit.resetCircuit()) toast.show({ title: t('circuitReset.done'), variant: 'success' });
+        }}
       />
       <ResetTopicDialog
         open={resetOpen}

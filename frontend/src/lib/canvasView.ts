@@ -20,3 +20,40 @@ export function registerCanvasPan(fn: Pan): () => void {
 export function panCanvas(dx: number, dy: number): void {
   if (dx || dy) pan?.(dx, dy);
 }
+
+/**
+ * Reads and sets the canvas view (zoom, pan), for a caller that frames the
+ * circuit (the Ustaad workspace). Registered by the canvas while mounted.
+ * `manual` listeners hear of the learner's own wheel, pinch, drag and zoom
+ * buttons, never of a view set through `setCanvasView`.
+ */
+export interface CanvasViewState {
+  zoom: number;
+  panX: number;
+  panY: number;
+}
+export interface CanvasViewApi {
+  get: () => CanvasViewState;
+  set: (view: CanvasViewState) => void;
+  /** The canvas element: its rect is the viewport the view is measured against. */
+  element: () => HTMLElement | null;
+}
+let viewApi: CanvasViewApi | null = null;
+export function registerCanvasView(api: CanvasViewApi): () => void {
+  viewApi = api;
+  return () => {
+    if (viewApi === api) viewApi = null;
+  };
+}
+export function getCanvasViewApi(): CanvasViewApi | null {
+  return viewApi;
+}
+const manualListeners = new Set<() => void>();
+export function onManualCanvasView(fn: () => void): () => void {
+  manualListeners.add(fn);
+  return () => manualListeners.delete(fn);
+}
+/** Called by the canvas when the learner changes the view themselves. */
+export function notifyManualCanvasView(): void {
+  manualListeners.forEach((fn) => fn());
+}
