@@ -1,1 +1,0 @@
-import{hu as t}from"./index-D3iJSviN.js";import"./react-vendor-uTSBBf6L.js";import"./mcu-emulators-DHH2LOQl.js";function n(){const s=t("lessonWorkspaces");return{get:e=>s.get(e),put:e=>s.set(e.lessonId,e),delete:e=>s.del(e)}}export{n as createIdbLessonWorkspaceRepo};
