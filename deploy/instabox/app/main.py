@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.api.routes.ustaad import router
 from app.api.routes.ustaad_ratelimit import SlidingWindowLimiter
+from app.accounts import router as account_router
 
 app = FastAPI(title="Ustaad Tutor API", docs_url=None, redoc_url=None, openapi_url=None)
 # The public demo has a shared limit because all visitors use one provider account.
@@ -18,8 +19,9 @@ async def protect_provider(request: Request, call_next):
         return JSONResponse({"error":"Request too large"}, status_code=413)
     return await call_next(request)
 
-app.add_middleware(CORSMiddleware, allow_origins=["https://vtrsharvin-sj.github.io","https://sharvin.dev","https://www.sharvin.dev"], allow_methods=["GET","POST","OPTIONS"], allow_headers=["Content-Type"], allow_credentials=False)
+app.add_middleware(CORSMiddleware, allow_origins=["https://vtrsharvin-sj.github.io","https://sharvin.dev","https://www.sharvin.dev","http://localhost:5173","http://127.0.0.1:5173"], allow_methods=["GET","POST","PUT","OPTIONS"], allow_headers=["Content-Type","Authorization"], allow_credentials=False)
 app.include_router(router, prefix="/api/ustaad")
+app.include_router(account_router)
 
 # Compile only approved AVR targets in an unprivileged, networkless container.
 import asyncio, json, re, subprocess, uuid

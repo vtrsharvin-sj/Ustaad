@@ -75,6 +75,9 @@ export function grade(quiz: Quiz, answer: QuizAnswerValue): GradeResult {
   if (quiz.kind === 'open') return gradeKeywords(quiz, response);
   if (typeof answer === 'object' && !Array.isArray(answer)) return det(false, 'unsupported');
   const accepted = toList(quiz.answer);
+  if (quiz.kind === 'fillCode' && quiz.options?.length) {
+    return det(typeof answer === 'string' && accepted.includes(answer), 'choice');
+  }
   if (CHOICE_KINDS.has(quiz.kind)) {
     if (Array.isArray(answer)) {
       if (answer.length === 0) return det(false, 'no-answer');

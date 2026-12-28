@@ -141,7 +141,10 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
   const navigate = useNavigate();
   const [search, setSearch] = useSearchParams();
   const session = useLessonSession();
-  const [mode] = useWorkspaceMode('lesson');
+  const [mode, setMode] = useWorkspaceMode('lesson');
+  useEffect(() => {
+    if (search.get('simulator') === '1') setMode('advanced');
+  }, [search, setMode]);
   const [resetOpen, setResetOpen] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [circuitResetOpen, setCircuitResetOpen] = useState(false);

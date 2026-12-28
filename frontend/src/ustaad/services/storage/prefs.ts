@@ -1,6 +1,8 @@
-// Preferences_Store: the only thing Ustaad keeps in localStorage (key `ustaad-prefs-v1`).
+// Preferences are isolated per account; the original key remains the guest key.
+import { storageOwner } from './db';
 
 export const PREFS_KEY = 'ustaad-prefs-v1';
+const prefsKey = () => storageOwner() ? `${PREFS_KEY}:${storageOwner()}` : PREFS_KEY;
 
 export type PrefLang = 'en-IN' | 'hi-IN' | 'ta-IN';
 /** 'auto' = Sarvam first, and the browser voice is offered (never forced) when Sarvam is unavailable. */
@@ -97,7 +99,7 @@ export function sanitizePrefs(raw: unknown): Prefs {
 
 export function loadPrefs(): Prefs {
   try {
-    const s = localStorage.getItem(PREFS_KEY);
+    const s = localStorage.getItem(prefsKey());
     return sanitizePrefs(s ? JSON.parse(s) : null);
   } catch {
     return structuredClone(DEFAULT_PREFS);
@@ -107,7 +109,7 @@ export function loadPrefs(): Prefs {
 /** Synchronous write (lastLesson must be persisted before a lesson loads). Returns false on failure. */
 export function savePrefs(prefs: Prefs): boolean {
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(sanitizePrefs(prefs)));
+    localStorage.setItem(prefsKey(), JSON.stringify(sanitizePrefs(prefs)));
     notifyPrefs();
     return true;
   } catch {

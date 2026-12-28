@@ -32,8 +32,11 @@ function applyQuestion(q: Quiz, tr: QuizTranslation | undefined): LocalizedQuiz 
   let options = q.options;
   if (q.options) {
     const map = tr.options;
-    if (!map || q.options.some((o) => !nonEmpty(map[o.id]))) return null;
-    options = q.options.map((o) => ({ id: o.id, text: map[o.id] }));
+    if (q.kind === 'fillCode' && !map) options = q.options;
+    else {
+      if (!map || q.options.some((o) => !nonEmpty(map[o.id]))) return null;
+      options = q.options.map((o) => ({ id: o.id, text: map[o.id] }));
+    }
   }
   return {
     ...q,

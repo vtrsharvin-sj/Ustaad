@@ -36,6 +36,7 @@
     "test:worker": "vitest run --config vitest.worker.config.mjs"
   },
   "dependencies": {
+    "@clerk/react": "^6.22.4",
     "@google/genai": "^0.6.0",
     "@monaco-editor/react": "^4.7.0",
     "@tanstack/react-table": "^8.20.5",

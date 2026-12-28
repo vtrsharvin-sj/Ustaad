@@ -2,6 +2,7 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Link, useNavigate } from 'react-router-dom';
 import { getLesson } from '../lessons';
 import { useUstaadT } from '../i18n/useUstaadT';
+import { learningSimulatorPath } from '../services/learningSimulator';
 
 /**
  * Temporary Ustaad home. The Dashboard (Phase 2) replaces it. It only offers actions that
@@ -26,7 +27,7 @@ export function Home() {
             {t('dashboard.startLesson1')}
           </button>
         )}
-        <Link to="/editor" className="uc uc-btn uc-btn--secondary uc-btn--lg">
+        <Link to={learningSimulatorPath()} className="uc uc-btn uc-btn--secondary uc-btn--lg">
           {t('home.openEditor')}
         </Link>
       </div>

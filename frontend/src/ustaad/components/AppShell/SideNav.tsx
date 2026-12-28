@@ -6,6 +6,7 @@ import { Tooltip } from '../../design/components/Tooltip';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { SIMULATOR_ITEM, visibleNav, type NavItem } from './navConfig';
+import { learningSimulatorPath } from '../../services/learningSimulator';
 
 /** Icon rail range: labels collapse into tooltips. */
 export const RAIL_QUERY = '(min-width: 768px) and (max-width: 1023px)';
@@ -72,7 +73,7 @@ export function NavLinks({ rail, onNavigate, items }: NavLinksProps) {
               rail,
               simLabel,
               <Link
-                to={SIMULATOR_ITEM.path}
+                to={learningSimulatorPath()}
                 onClick={onNavigate}
                 aria-label={rail ? simLabel : undefined}
                 className="u-nav__item u-nav__item--tool"

@@ -9,7 +9,7 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { I18nextProvider } from 'react-i18next';
 import { ErrorBoundary } from '../../ustaad/components/ErrorBoundary';
-import { InterimLessonPickerHost } from '../../ustaad/components/InterimLessonPicker';
+import { SimulatorAssistant } from '../../ustaad/components/Tutor/SimulatorAssistant';
 import { ProgressNotifier } from '../../ustaad/components/ProgressNotifier';
 import { PANEL_WIDTH, TutorPanel } from '../../ustaad/components/Tutor/TutorPanel';
 import { NotificationHost } from '../../ustaad/design/components/NotificationHost';
@@ -60,9 +60,8 @@ export const UstaadMount: React.FC = () => {
     <>
       {/* /editor has no Ustaad shell, so it mounts the notification host (XP awards, save errors) itself. */}
       <I18nextProvider i18n={ustaadI18n}><NotificationHost /><ProgressNotifier /></I18nextProvider>
-      <ErrorBoundary label="Topic picker"><InterimLessonPickerHost /></ErrorBoundary>
       {open
-        ? <div className="ustaad-dock"><ErrorBoundary label="Ustaad tutor"><TutorPanel onClose={() => setOpenPersist(false)} /></ErrorBoundary></div>
+        ? <div className="ustaad-dock"><ErrorBoundary label="Simulator assistant"><SimulatorAssistant onClose={() => setOpenPersist(false)} /></ErrorBoundary></div>
         : <button className="ustaad-toggle-btn" onClick={() => setOpenPersist(true)}>🧑‍🏫 Ustaad AI</button>}
     </>,
     document.body,

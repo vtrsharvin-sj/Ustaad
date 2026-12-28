@@ -5,6 +5,7 @@ import { Scale, Bot, Mic, AudioLines, Languages, ClipboardCheck, Cpu, Library, T
 import type { ReactNode } from 'react';
 import { Card, Badge } from '../design/components';
 import { useUstaadT } from '../i18n/useUstaadT';
+import { learningSimulatorPath } from '../services/learningSimulator';
 import './About.css';
 
 const URLS = {
@@ -164,7 +165,7 @@ export function About() {
       </section>
 
       <div className="u-page__actions">
-        <Link to="/editor" className="uc uc-btn uc-btn--primary uc-btn--lg">
+        <Link to={learningSimulatorPath()} className="uc uc-btn uc-btn--primary uc-btn--lg">
           {t('about.openEditor')}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>

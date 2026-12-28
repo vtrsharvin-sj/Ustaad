@@ -6,13 +6,22 @@ import { createMemoryRepos } from './memoryRepo';
 import type { Repos, StorageMode } from './types';
 
 export const DB_NAME = 'ustaad';
+let databaseName = DB_NAME;
+let owner: string | null = null;
+export const storageOwner = (): string | null => owner;
+/** Set before the first repository opens. Separate accounts never share a local database. */
+export function selectStorageOwner(userId: string | null): void {
+  if (dbPromise || reposPromise) throw new Error('Storage already opened');
+  owner = userId;
+  databaseName = userId ? `ustaad-account-${userId}` : DB_NAME;
+}
 export const DB_VERSION = 1;
 export const STORE_NAMES = ['progress', 'lessonWorkspaces', 'projects', 'translations', 'backups'] as const;
 export type StoreName = (typeof STORE_NAMES)[number];
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    const req = indexedDB.open(databaseName, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
       for (const name of STORE_NAMES) {

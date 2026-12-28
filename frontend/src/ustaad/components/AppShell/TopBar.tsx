@@ -8,6 +8,7 @@ import { LanguageSelect } from './LanguageSelect';
 import { NAV_ITEMS, SIMULATOR_ITEM } from './navConfig';
 import { ProfileMenu } from './ProfileMenu';
 import { TeacherBadge } from './TeacherBadge';
+import { AccountControl } from '../AuthRoot';
 
 export interface TopBarProps {
   onOpenMenu: () => void;
@@ -49,6 +50,7 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
         icon={theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       />
+      <AccountControl />
       <ProfileMenu displayName={displayName} />
     </header>
   );

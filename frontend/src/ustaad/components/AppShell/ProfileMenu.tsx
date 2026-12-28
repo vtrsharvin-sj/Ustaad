@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { NAV_ITEMS, SIMULATOR_ITEM } from './navConfig';
 import { PopoverMenu, type MenuItem } from './PopoverMenu';
+import { learningSimulatorPath } from '../../services/learningSimulator';
 
 /** Up to two initials from a display name. No photos or placeholder avatars. */
 export function initialsOf(name: string): string {
@@ -42,7 +43,7 @@ export function ProfileMenu({ displayName }: ProfileMenuProps) {
     id: 'simulator',
     label: t(SIMULATOR_ITEM.labelKey),
     icon: <CircuitBoard size={16} />,
-    onSelect: () => navigate(SIMULATOR_ITEM.path),
+    onSelect: () => navigate(learningSimulatorPath()),
   });
 
   return (

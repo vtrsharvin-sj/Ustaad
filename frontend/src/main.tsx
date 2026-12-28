@@ -37,6 +37,7 @@ import './components/velxio-components/Ds3231Element';
 import './components/velxio-components/GpsNeo6mElement';
 import './components/velxio-components/EPaperElement';
 import App from './App.tsx';
+import { AuthRoot } from './ustaad/components/AuthRoot';
 
 // Configure monaco-editor for offline use via local static assets
 const monacoVsPath = `${import.meta.env.BASE_URL}monaco/vs`;
@@ -51,7 +52,7 @@ initTheme();
 // The editor is always a page of the app; what is at this address may not be one.
 reloadOnStaleChunk('/editor/', workingInTheApp());
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById('root')!).render(<AuthRoot><App /></AuthRoot>);
 
 
 // Tear down the Tauri-only splash now that React has mounted. Wait

@@ -21,12 +21,21 @@ const tf = (prompt: string, truth: boolean, b: Base): Quiz => ({
 const predict = (prompt: string, texts: string[], correct: number, b: Base): Quiz => ({ ...mcq(prompt, texts, correct, b), kind: 'predict' });
 const identify = (prompt: string, texts: string[], correct: number, b: Base): Quiz => ({ ...mcq(prompt, texts, correct, b), kind: 'identify' });
 const mistake = (prompt: string, texts: string[], wrong: number, b: Base): Quiz => ({ ...mcq(prompt, texts, wrong, b), kind: 'findMistake' });
-const fill = (prompt: string, answer: string, accepted: string[], b: Base): Quiz => ({
-  kind: 'fillCode', prompt, answer, acceptedAnswers: accepted, explanation: b.why, concept: b.concept, retryHint: b.retry, reviewConceptStep: b.review ?? 0,
-});
-const open = (prompt: string, keywords: string[], b: Base): Quiz => ({
-  kind: 'open', prompt, keywords, explanation: b.why, concept: b.concept, retryHint: b.retry, reviewConceptStep: b.review ?? 0,
-});
+// Code completion is a choice exercise so learners never have to type option letters.
+const distractors: Record<string, string[]> = {
+  '1000': ['100', '10000'], '255': ['100', '1023'], '9600': ['115200', '4800'],
+  OUTPUT: ['INPUT', 'INPUT_PULLUP'], '440': ['220', '880'], '/': ['*', '+'],
+  '180': ['90', '360'], '&&': ['||', '!'],
+};
+const fill = (prompt: string, answer: string, _accepted: string[], b: Base): Quiz => {
+  const wrong = distractors[answer];
+  if (!wrong) throw new Error('Missing code choices for ' + answer);
+  const position = (answer.length + prompt.length) % 3;
+  const texts = [...wrong];
+  texts.splice(position, 0, answer);
+  return { kind: 'fillCode', prompt, options: opts(...texts), answer: String.fromCharCode(97 + position),
+    explanation: b.why, concept: b.concept, retryHint: b.retry, reviewConceptStep: b.review ?? 0 };
+};
 const practical = (lessonId: string, stepIndex: number, prompt: string, b: Base): Quiz => {
   const spec = getStepCircuit(lessonId, stepIndex)?.spec;
   if (!spec) throw new Error(`no circuit for ${lessonId} step ${stepIndex}`);
@@ -41,7 +50,7 @@ interface Entry { step: number; quiz: Quiz }
 const E = (step: number, quiz: Quiz): Entry => ({ step, quiz });
 
 export const QUIZZES: Record<string, Entry> = {
-  l1: E(3, mcq('An LED has two legs. The longer leg is the _____ and it should connect toward _____.', ['cathode, GND', 'anode, power', 'anode, GND'], 1,
+  l1: E(3, mcq('Which option correctly describes the longer leg of an LED?', ['cathode, GND', 'anode, power', 'anode, GND'], 1,
     { concept: 'LED polarity', why: 'The longer leg is the anode (+). Current enters there, so it faces the power side. The shorter cathode (-) faces GND.', retry: 'Current flows from the + leg to the - leg. Which leg is the + leg?' })),
   l2: E(3, tf('Connecting an LED straight between 5V and GND, with no resistor, is safe.', false,
     { concept: 'Current limiting', why: 'Without a resistor the current is far above what the LED can take, so it overheats and burns out within moments. The resistor limits the current.', retry: 'Think about what limits the current when only the LED is in the loop.', review: 1 })),
@@ -71,7 +80,7 @@ export const QUIZZES: Record<string, Entry> = {
         { concept: 'pinMode', why: 'A pin that powers an LED sends current out, so it is configured as OUTPUT.', retry: 'The pin sends a signal out of the Arduino. What is that mode called?' }),
       mistake('Which wire is the mistake in this blink circuit?', ['Pin 13 to resistor', 'Resistor to LED anode', 'LED anode to GND', 'LED cathode to GND'], 2,
         { concept: 'LED polarity', why: 'The anode (+) must face the pin side. Wiring the anode to GND reverses the LED, so it never lights.', retry: 'Which of the LED legs should touch GND?' }),
-      open('In 2 to 3 sentences, explain why the LED needs a resistor.', ['current', 'limit', 'burn', 'protect', 'ohm', 'resistor', 'too much'],
+      mcq('Why does the LED need a resistor?', ['To limit current and protect the LED', 'To reverse the current', 'To increase the supply voltage'], 0,
         { concept: 'Current limiting', why: 'A full answer says the resistor limits the current so the LED is not damaged.', retry: 'Mention what the resistor does to the current.' }),
     ])),
   l11: E(3, mcq('Why does the LED turn off when you release the button?', ['The button breaks the circuit, so no current can flow', 'The Arduino resets', 'The LED forgets its state'], 0,
@@ -204,7 +213,7 @@ export const QUIZZES: Record<string, Entry> = {
         { concept: 'Debugging', why: 'A single = assigns a value. A comparison needs ==, so this line sets dark to true instead of testing it.', retry: 'Look for a place where = should be ==.' }),
       identify('Which sensor tells the smart home that it is dark?', ['PIR', 'LDR', 'DHT22'], 1,
         { concept: 'Choosing sensors', why: 'The LDR measures brightness. The PIR senses motion and the DHT22 measures temperature and humidity.', retry: 'Which sensor reacts to light?' }),
-      open('In your own words, why do we test every combination of inputs?', ['all', 'every', 'case', 'bug', 'work', 'sure', 'combination', 'correct'],
+      mcq('Why do we test every combination of inputs?', ['To catch bugs in cases we might otherwise miss', 'To make the board run faster', 'To avoid checking the output'], 0,
         { concept: 'Testing', why: 'A good answer says that each combination can behave differently, so testing all of them finds bugs and shows the program is correct.', retry: 'Think about what could go wrong in a combination you did not try.' }),
     ])),
 };

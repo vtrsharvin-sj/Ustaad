@@ -1,6 +1,7 @@
 ﻿import { Link } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useUstaadT } from '../i18n/useUstaadT';
+import { learningSimulatorPath } from '../services/learningSimulator';
 
 export function NotFound() {
   const { t } = useUstaadT();
@@ -13,7 +14,7 @@ export function NotFound() {
         <Link to="/" className="uc uc-btn uc-btn--primary">
           {t('notFound.home')}
         </Link>
-        <Link to="/editor" className="uc uc-btn uc-btn--secondary">
+        <Link to={learningSimulatorPath()} className="uc uc-btn uc-btn--secondary">
           {t('nav.openSimulator')}
         </Link>
       </div>
