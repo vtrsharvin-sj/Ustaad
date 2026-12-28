@@ -1,0 +1,1 @@
+import{j as t}from"./index-CE-Rq1Sk.js";import{E as m,C as c,e as u}from"./ExamplePicture-DurOeN_x.js";const x=({example:i,width:a=300,height:s=180,background:o="#0a0a0c",style:r})=>t.jsx(m,{src:u(i),alt:i.title,style:r,drawing:i.thumbnail?void 0:()=>t.jsx(c,{example:i,width:a,height:s,background:o,style:r})});export{x as E};

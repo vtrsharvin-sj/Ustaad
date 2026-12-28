@@ -1,1 +1,0 @@
-import{bh as t}from"./index-CVJj8WFS.js";import"./react-vendor-BT0_tSJm.js";function n(){const s=t("lessonWorkspaces");return{get:e=>s.get(e),put:e=>s.set(e.lessonId,e),delete:e=>s.del(e)}}export{n as createIdbLessonWorkspaceRepo};

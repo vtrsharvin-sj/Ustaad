@@ -1,1 +1,0 @@
-import{bh as r}from"./index-CVJj8WFS.js";import"./react-vendor-BT0_tSJm.js";function s(){const e=r("translations");return{get:t=>e.get(t),put:(t,o)=>e.set(t,{text:o,savedAt:new Date().toISOString()}),delete:t=>e.del(t)}}export{s as createIdbCacheRepo};
