@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
-import { Database, Download, HardDrive, ShieldCheck, Trash2, TriangleAlert, Upload } from 'lucide-react';
+import { Database, Download, HardDrive, Trash2, TriangleAlert, Upload } from 'lucide-react';
 import { Button } from '../../design/components/Button';
 import { Dialog } from '../../design/components/Dialog';
 import { useProgressSnapshot } from '../../hooks/useProgress';
@@ -156,11 +156,6 @@ export function DataSection() {
 
   return (
     <Section id="data" icon={<Database size={18} />} title={t('settings.data.title')}>
-      <p className="u-set__notice" role="note">
-        <ShieldCheck size={16} aria-hidden="true" />
-        <span>{t('settings.data.notice')}</span>
-      </p>
-
       <div className="u-set__block">
         <h3 className="u-set__h3"><HardDrive size={16} aria-hidden="true" /> {t('settings.data.storage')}</h3>
         {info ? (

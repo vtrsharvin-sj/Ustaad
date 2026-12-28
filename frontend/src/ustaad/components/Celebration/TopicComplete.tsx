@@ -78,6 +78,13 @@ export function TopicCompleteView(p: TopicCompleteViewProps) {
       data-variant={p.review ? 'review' : 'new'}
       aria-label={p.review ? t('complete.topic.reviewedTitle', { num: p.lesson.num }) : t('complete.topic.title', { num: p.lesson.num })}
     >
+      {!p.review && !p.reducedMotion && (
+        <div className="u-tc__confetti" aria-hidden="true">
+          {Array.from({ length: 20 }, (_, i) => (
+            <i key={i} style={{ '--i': i, '--angle': `${i * 18}deg` } as React.CSSProperties} />
+          ))}
+        </div>
+      )}
       <div className="u-tc__art" aria-hidden="true">
         {p.review ? <Check size={28} strokeWidth={2.5} className="u-tc__reviewmark" /> : <SuccessIllustration size={112} />}
       </div>
