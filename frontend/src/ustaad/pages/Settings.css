@@ -131,3 +131,5 @@
   .u-set__range { max-width: none; }
   .u-set__input, .u-set__select, .u-set__code { max-width: none; }
 }
+.u-set__account { display: grid; justify-items: start; gap: 8px; }
+.u-set__account p { margin: 0; color: var(--u-text-muted); overflow-wrap: anywhere; }

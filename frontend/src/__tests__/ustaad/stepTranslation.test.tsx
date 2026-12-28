@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStepTranslation } from '../../ustaad/hooks/useStepTranslation';
@@ -10,6 +10,7 @@ import { createMemoryCacheRepo } from '../../ustaad/services/storage/memoryRepo'
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** Minimal renderHook: the hook runs in a real React root. */
+const roots = new Set<Root>();
 function renderHook<T>(hook: () => T) {
   const result = { current: undefined as unknown as T };
   function Probe() {
@@ -17,8 +18,11 @@ function renderHook<T>(hook: () => T) {
     return null;
   }
   const root = createRoot(document.createElement('div'));
+  roots.add(root);
   act(() => root.render(<Probe />));
-  return { result, unmount: () => act(() => root.unmount()) };
+  return { result, unmount: () => {
+    if (roots.delete(root)) act(() => root.unmount());
+  } };
 }
 async function waitFor(check: () => void, ms = 2000): Promise<void> {
   const end = Date.now() + ms;
@@ -43,6 +47,9 @@ beforeEach(async () => {
   await act(async () => { await ustaadI18n.changeLanguage('ta'); });
 });
 afterEach(async () => {
+  // Release subscriptions before changing the shared language for the next test.
+  act(() => { for (const root of roots) root.unmount(); });
+  roots.clear();
   await act(async () => { await ustaadI18n.changeLanguage('en'); });
 });
 

@@ -169,13 +169,16 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '
         {import.meta.env.MODE === 'pages' && !hideRun && <WebUpload />}
         {!phone && !hideRun && runButton}
         {modeSlot && !(phone && focusMode) && <div className="u-ws__mode" aria-label={t('workspace.modeSlot')}>{modeSlot}</div>}
-        <LanguageSelect />
-        {!phone && <FocusModeToggle />}
-        {!phone && <FullscreenToggle />}
+        {panelsSlot && <div className="u-ws__panels">{panelsSlot}</div>}
+        <div className="u-ws__language"><LanguageSelect /></div>
         {!phone && (
-          <IconButton label={t('workspace.helpLabel')} icon={<HelpCircle size={18} />} onClick={() => setHelpOpen(true)} />
+          <div className="u-ws__desktop-tools">
+            <FocusModeToggle />
+            <FullscreenToggle />
+            <IconButton label={t('workspace.helpLabel')} icon={<HelpCircle size={18} />} onClick={() => setHelpOpen(true)} />
+          </div>
         )}
-        <WorkspaceSettings includeHelp={phone} onHelp={() => setHelpOpen(true)} onResetTopic={onResetTopic} />
+        <WorkspaceSettings includeHelp onHelp={() => setHelpOpen(true)} onResetTopic={onResetTopic} />
         </div>
       </div>
 
@@ -200,7 +203,6 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '
               )}
             </>
           )}
-          {!phone && panelsSlot && <div className="u-ws__panels">{panelsSlot}</div>}
         </div>
       )}
 

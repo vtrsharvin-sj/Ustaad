@@ -40,7 +40,7 @@ export function WebUpload() {
     } finally { setBusy(false); }
   }
   return <>
-    <button type="button" className="u-web-upload" onClick={()=>{setMessage('');setOpen(true);}}><Upload size={16}/>Upload to board</button>
+    <button type="button" className="u-web-upload" aria-label="Upload to board" title="Upload to board" onClick={()=>{setMessage('');setOpen(true);}}><Upload size={16} aria-hidden="true"/><span className="u-web-upload__text">Upload to board</span></button>
     {open && <div className="u-upload-backdrop">
       <section role="dialog" aria-modal="true" aria-label={label} className="u-upload-dialog">
         <h2>{label}</h2>

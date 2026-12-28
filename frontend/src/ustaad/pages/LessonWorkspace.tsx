@@ -242,7 +242,7 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
     <WorkspaceTopBar
       hideRun={mode === 'advanced'}
       modeSlot={<ModeSwitch />}
-      panelsSlot={<PanelControls />}
+      panelsSlot={<PanelControls compact />}
       onResetTopic={() => setResetOpen(true)}
     />
   );

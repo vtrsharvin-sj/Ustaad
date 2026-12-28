@@ -55,12 +55,12 @@ export function ModuleCompleteView({ completion: c, onClose, onStart, onCertific
         ? t('complete.module.unlockedTitle', { n: unlockedModule })
         : t('complete.module.completeTitle', { n: finishedModule });
   const total = finishedModule !== null ? LESSONS.filter((l) => l.level === finishedModule).length : 0;
-  const canCertificate = kind === 'course' && certificateRoute !== null;
+  const canCertificate = (kind === 'course' || finishedModule !== null) && certificateRoute !== null;
 
   const footer = (
     <>
       <Button variant="ghost" onClick={onClose} data-testid="module-complete-close">{t('complete.module.close')}</Button>
-      {canCertificate ? (
+      {canCertificate && kind === 'course' ? (
         <Button variant="primary" onClick={onCertificate} trailingIcon={<ArrowRight size={16} />} data-testid="module-complete-certificate">
           {t('complete.module.certificate')}
         </Button>
@@ -69,6 +69,11 @@ export function ModuleCompleteView({ completion: c, onClose, onStart, onCertific
           {t('complete.module.start', { n: unlockedModule })}
         </Button>
       ) : null}
+      {canCertificate && kind !== 'course' && (
+        <Button variant="secondary" onClick={onCertificate} data-testid="module-complete-certificate">
+          {t('complete.module.certificate')}
+        </Button>
+      )}
     </>
   );
 
@@ -116,7 +121,11 @@ export function ModuleComplete() {
       certificateRoute={CERTIFICATE_ROUTE}
       onClose={() => topicCompletion.dismissDialog()}
       onStart={(id) => { topicCompletion.dismissDialog(); navigate(`/learn/${id}`); }}
-      onCertificate={() => { topicCompletion.dismissDialog(); if (CERTIFICATE_ROUTE) navigate(CERTIFICATE_ROUTE); }}
+      onCertificate={() => {
+        topicCompletion.dismissDialog();
+        if (CERTIFICATE_ROUTE) navigate(c.courseCompleted || c.moduleCompleted === null
+          ? CERTIFICATE_ROUTE : `${CERTIFICATE_ROUTE}?module=${c.moduleCompleted}`);
+      }}
     />
   );
 }

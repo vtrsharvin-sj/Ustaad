@@ -184,6 +184,7 @@ body.ustaad-resizing canvas {
 }
 
 .uws-main { overflow: hidden; }
+.uws-main { container-type: inline-size; container-name: workspace-main; }
 
 /* Phone, Tutor tab: keep the workspace header (module, topic, step, controls) visible above the tutor. */
 .uws[data-stacked] .uws-main[data-inactive] {

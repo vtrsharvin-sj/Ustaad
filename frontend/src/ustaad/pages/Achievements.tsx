@@ -230,6 +230,9 @@ export function AchievementsView({ progress, now }: { progress: ProgressView; no
                   valueText={t('path.mod.complete', { pct })}
                 />
                 <span className="u-ach__muted">{t('path.mod.assessmentStatus', { status: t(`path.mod.assess.${status}`) })}</span>
+                {m.total > 0 && m.done === m.total && certLink && (
+                  <Link className="u-ach__cta" to={`/certificate?module=${m.level}`}>{t('achPage.certOpen')}</Link>
+                )}
               </li>
             );
           })}

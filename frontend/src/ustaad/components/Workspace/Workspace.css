@@ -235,3 +235,98 @@
   :lang(ta) .u-ws__actions .u-mode .uc-seg__opt, :lang(hi) .u-ws__actions .u-mode .uc-seg__opt { font-size: 12px; padding-inline: 5px; }
   :lang(ta) .u-ws__actions .u-mode .uc-seg__opt svg, :lang(hi) .u-ws__actions .u-mode .uc-seg__opt svg { display: none; }
 }
+
+/* Compact workspace chrome keeps the circuit and lesson in view. */
+.u-ws .u-ws__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  height: auto;
+  min-height: 44px;
+  padding: 4px 10px;
+  gap: 8px;
+}
+.u-ws .u-ws__crumb { flex: 1 1 0; min-width: 0; }
+.u-ws .u-crumb__list { flex-wrap: nowrap; min-width: 0; }
+.u-ws .u-crumb__item--current { min-width: 0; }
+.u-ws .u-crumb__title { font-size: 15px; line-height: 20px; white-space: nowrap; }
+.u-ws .u-ws__actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 5px;
+  margin-left: auto;
+}
+.u-ws .u-ws__desktop-tools { display: inline-flex; align-items: center; gap: 2px; }
+.u-ws .u-ws__panels { margin: 0; }
+.u-ws .u-ws__meta {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.u-ws .u-ws__actions .u-chip,
+.u-ws .u-ws__actions .uc-iconbtn { height: 32px; min-height: 32px; min-width: 32px; }
+.u-ws .u-ws__run { --uc-btn-h: 32px; --uc-btn-px: 12px; min-width: 32px; height: 32px; }
+.u-ws .u-ws__actions .u-mode .uc-seg__opt {
+  min-height: 26px;
+  padding-inline: 8px;
+  gap: 4px;
+  font-size: 13px;
+}
+.u-ws .u-ws__back { height: 32px; gap: 5px; flex: 0 0 auto; }
+.u-ws .u-ws__language { display: inline-flex; }
+.u-ws .u-web-upload {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.u-workspace .app[data-workspace-mode='beginner'] .canvas-header:not(.canvas-header--portaled) {
+  height: 36px;
+  padding-inline: 8px;
+}
+@container uws-header (max-width: 1050px) {
+  .u-ws__desktop-tools { display: none !important; }
+  .u-ws__back-text { display: none; }
+  .u-ws__back { width: 32px; padding: 0; justify-content: center; }
+  .u-ws .u-web-upload { width: 32px; padding: 0; justify-content: center; }
+  .u-web-upload__text { display: none; }
+}
+@container uws-header (max-width: 720px) {
+  .u-ws__row { flex-wrap: wrap !important; gap: 3px 6px !important; }
+  .u-ws__actions {
+    flex: 1 1 100% !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    margin-left: 0 !important;
+  }
+}
+@container uws-header (max-width: 480px) {
+  .u-ws__logo { display: none; }
+  .u-ws__actions .u-mode .uc-seg__opt { padding-inline: 6px; font-size: 12px; }
+  .u-ws__actions .u-mode .uc-seg__opt svg { display: none; }
+  .u-ws__language .u-chip__text { display: none; }
+  .u-ws__language .u-chip { width: 32px; padding: 0; justify-content: center; }
+  .u-ws__actions .u-save .u-save__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (pointer: coarse) {
+  .u-ws .u-ws__actions .u-chip,
+  .u-ws .u-ws__actions .uc-iconbtn,
+  .u-ws .u-ws__back,
+  .u-ws .u-ws__run { min-width: 44px; min-height: 44px; }
+}

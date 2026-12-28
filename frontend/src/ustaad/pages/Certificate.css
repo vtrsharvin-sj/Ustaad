@@ -24,6 +24,35 @@
   outline: 1px solid var(--cert-cyan); outline-offset: -10px;
   box-shadow: var(--u-shadow-1, 0 1px 3px rgba(0, 0, 0, 0.3));
 }
+.u-cert {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 0%, #edf5ff 0%, #fff 55%);
+  border: 3px solid #2454a6;
+  outline: 2px solid #b08a37;
+  outline-offset: -11px;
+}
+.u-cert__corner {
+  position: absolute;
+  width: clamp(52px, 12vw, 120px);
+  color: #4077bd;
+  opacity: .55;
+  pointer-events: none;
+  z-index: -1;
+}
+.u-cert__corner--tl { top: 12px; left: 12px; }
+.u-cert__corner--br { bottom: 12px; right: 12px; transform: rotate(180deg); }
+.u-cert__seal {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid #a87d25;
+  color: #805b13;
+  background: #fff2c9;
+}
 .u-cert__brand { display: flex; justify-content: center; }
 .u-cert__title { margin: 0; font-size: clamp(26px, 4.4vw, 44px); line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; color: var(--cert-blue); }
 .u-cert__lead { margin: 0; font-size: clamp(14px, 1.8vw, 18px); line-height: 1.6; color: var(--cert-muted); max-width: 60ch; }

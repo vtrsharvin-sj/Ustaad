@@ -54,7 +54,7 @@ function Workspace({ projectId, name }: { projectId: string; name: string }) {
       backLabel={t('projectWorkspace.back')}
       hideRun={mode === 'advanced'}
       modeSlot={<ModeSwitch context="project" />}
-      panelsSlot={<PanelControls />}
+      panelsSlot={<PanelControls compact />}
       titleSlot={<ProjectNameField name={name} onRename={(n) => projectWorkspace.rename(n)} />}
     />
   );

@@ -7,6 +7,7 @@ import { Logo } from '../design/brand/Logo';
 import { Button } from '../design/components';
 import { LedIllustration } from '../design/illustrations/Led';
 import { UstaadProviders } from '../components/UstaadProviders';
+import { useAccountProfile } from '../components/AuthRoot';
 import { useUstaadT } from '../i18n/useUstaadT';
 import { setUstaadLanguage } from '../i18n/instance';
 import { usePrefs } from '../hooks/usePrefs';
@@ -148,6 +149,8 @@ function OptionCard({ name, value, checked, onSelect, icon, title, hint, lang, l
 
 function OnboardingFlow() {
   const { t } = useUstaadT();
+  const account = useAccountProfile();
+  const [guestChosen, setGuestChosen] = useState(false);
   useDocumentTitle(t('title.welcome'));
   const navigate = useNavigate();
   const [prefs] = usePrefs();
@@ -216,7 +219,7 @@ function OnboardingFlow() {
     await finish(SKIP_ANSWERS, '/');
   };
 
-  const answers = { lang, experience, preference, displayName: name };
+  const answers = { lang, experience, preference, displayName: account.signedIn ? account.name ?? name : name };
   const start = () => finish(answers, replay ? '/' : '/learn/l1');
   const startTopicOne = () => finish(answers, '/learn/l1');
 
@@ -250,6 +253,18 @@ function OnboardingFlow() {
             {t(titleKey)}
           </h1>
           {step === 1 && <p className="u-onb__lead">{t('bench.goal')} {t('onboarding.language.subtitle')}</p>}
+
+          {step === 1 && !replay && account.configured && !account.signedIn && !guestChosen && (
+            <section className="u-onb-account" aria-label={t('accountSetup.title')}>
+              <h2>{t('accountSetup.title')}</h2>
+              <p>{t('accountSetup.description')}</p>
+              <div className="u-onb-account__actions">
+                <Button variant="primary" onClick={account.signIn}>{t('accountSetup.signIn')}</Button>
+                <Button onClick={account.signUp}>{t('accountSetup.signUp')}</Button>
+                <Button variant="ghost" onClick={() => setGuestChosen(true)}>{t('accountSetup.guest')}</Button>
+              </div>
+            </section>
+          )}
 
           {step === 1 && (
             <div role="radiogroup" aria-labelledby={headingId} className="u-onb__langs">
@@ -315,7 +330,8 @@ function OnboardingFlow() {
                   id={nameId}
                   className="u-onb__input"
                   type="text"
-                  value={name}
+                  value={account.signedIn ? account.name ?? name : name}
+                  readOnly={account.signedIn}
                   maxLength={40}
                   autoComplete="given-name"
                   aria-describedby={nameHintId}

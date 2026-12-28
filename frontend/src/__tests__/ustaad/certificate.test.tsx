@@ -24,10 +24,10 @@ import type { ProgressDoc, ProgressEvent } from '../../ustaad/services/storage/t
 let host: HTMLDivElement;
 let root: Root;
 
-async function render(ui: React.ReactNode) {
+async function render(ui: React.ReactNode, path = '/') {
   await act(async () => {
     root.render(
-      <MemoryRouter>
+      <MemoryRouter key={path} initialEntries={[path]}>
         <UstaadProviders>{ui}</UstaadProviders>
       </MemoryRouter>,
     );
@@ -73,6 +73,20 @@ function view(events: ProgressEvent[], displayName?: string): ProgressView {
 const text = (sel: string) => host.querySelector(sel)?.textContent ?? null;
 
 describe('Certificate page', () => {
+  it('issues a module certificate only after all topics in that module are complete', async () => {
+    await render(<CertificateView progress={view(topicEvents(10), 'Meena')} />, '/certificate?module=1');
+    const cert = host.querySelector('[data-testid="certificate"]');
+    expect(cert?.textContent).toContain('Module 1');
+    expect(cert?.textContent).toContain('Meena');
+    expect(cert?.textContent).not.toContain('all 5 modules');
+  });
+
+  it('does not issue a certificate for an incomplete or unknown module', async () => {
+    await render(<CertificateView progress={view(topicEvents(9), 'Meena')} />, '/certificate?module=1');
+    expect(host.querySelector('[data-testid="certificate"]')).toBeNull();
+    await render(<CertificateView progress={view(topicEvents(50), 'Meena')} />, '/certificate?module=99');
+    expect(host.querySelector('[data-testid="certificate"]')).toBeNull();
+  });
   it('is registered as a shell page and linked from the course-complete dialog and Achievements', async () => {
     expect(isShellPath('/certificate')).toBe(true);
     expect(CERTIFICATE_ROUTE).toBe('/certificate');

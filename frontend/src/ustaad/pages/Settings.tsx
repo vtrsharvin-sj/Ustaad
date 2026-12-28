@@ -27,6 +27,7 @@ import { useUstaadT } from '../i18n/useUstaadT';
 import { aiStatusMessageKey } from '../services/aiStatus';
 import { SPEEDS, type NarrationLang } from '../services/narration';
 import { progressStore } from '../services/progressStore';
+import { useAccountProfile } from '../components/AuthRoot';
 import {
   EDITOR_FONT_MAX,
   EDITOR_FONT_MIN,
@@ -66,6 +67,7 @@ const SECTIONS = [
 
 function ProfileSection() {
   const { t } = useUstaadT();
+  const account = useAccountProfile();
   const { doc } = useProgressSnapshot();
   const stored = doc.profile.displayName ?? '';
   // draft is the text being typed; null means show the stored name (so an import or reload is reflected).
@@ -89,7 +91,14 @@ function ProfileSection() {
 
   return (
     <Section id="profile" icon={<User size={18} />} title={t('settings.profile.title')}>
-      <Field label={t('settings.profile.nameLabel')} hint={t('settings.profile.nameHint')} htmlFor={id}>
+      {account.signedIn ? (
+        <div className="u-set__account">
+          <p>{account.name || account.email}</p>
+          {account.email && <p>{account.email}</p>}
+          <Button onClick={account.editProfile}>{t('accountSetup.editProfile')}</Button>
+          <p>{t('accountSetup.profileHint')}</p>
+        </div>
+      ) : <Field label={t('settings.profile.nameLabel')} hint={t('settings.profile.nameHint')} htmlFor={id}>
         <input
           id={id}
           className="u-set__input"
@@ -104,7 +113,7 @@ function ProfileSection() {
           }}
         />
         <p className="u-set__status" role="status" aria-live="polite">{saved ? t('settings.profile.nameSaved') : ''}</p>
-      </Field>
+      </Field>}
     </Section>
   );
 }

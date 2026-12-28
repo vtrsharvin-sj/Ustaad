@@ -1,4 +1,13 @@
 {
+  "accountSetup": {
+    "title": "Choose how to learn",
+    "description": "Sign in to sync your learning and projects across devices, or continue as a guest on this device.",
+    "signIn": "Sign in",
+    "signUp": "Create account",
+    "guest": "Continue as guest",
+    "editProfile": "Edit account profile",
+    "profileHint": "Update your name and email in your Clerk account. Your certificate uses your account name."
+  },
   "bench": { "toggle": "LED preview", "goal": "Build your first circuit in your language." },
   "app": {
     "name": "Ustaad",
@@ -1122,6 +1131,8 @@
     }
   },
   "certPage": {
+    "moduleCompleted": "For completing Module {{n}} and its {{topics}} topics",
+    "courseTitle": "Electronics Basics",
     "pageTitle": "Certificate",
     "title": "Certificate of Completion",
     "presents": "This certificate is presented to",

@@ -10,11 +10,25 @@ type SyncState = 'guest' | 'saved' | 'saving' | 'offline';
 const SyncContext = createContext<SyncState>('guest');
 const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
 
+export interface AccountProfile {
+  configured: boolean;
+  signedIn: boolean;
+  name?: string;
+  email?: string;
+  signIn?: () => void;
+  signUp?: () => void;
+  editProfile?: () => void;
+}
+const AccountContext = createContext<AccountProfile>({ configured: false, signedIn: false });
+export const useAccountProfile = () => useContext(AccountContext);
+
 function AccountGate({ children }: { children: ReactNode }) {
   const { isLoaded, userId, getToken } = useAuth();
-  const { signOut } = useClerk();
+  const { signOut, openSignIn, openSignUp, openUserProfile } = useClerk();
+  const { user } = useUser();
+  const accountName = user?.fullName || user?.firstName || user?.username || undefined;
   const tokenRef = useRef(getToken);
-  tokenRef.current = getToken;
+  useEffect(() => { tokenRef.current = getToken; }, [getToken]);
   const owner = useRef<string | null | undefined>(undefined);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
@@ -23,6 +37,13 @@ function AccountGate({ children }: { children: ReactNode }) {
   const revision = useRef(0);
   const fingerprint = useRef('');
   const busy = useRef(false);
+
+  useEffect(() => {
+    if (!ready || !userId || owner.current !== userId || !accountName) return;
+    if (progressStore.getSnapshot().doc.profile.displayName !== accountName) {
+      void progressStore.updateProfile({ displayName: accountName });
+    }
+  }, [ready, userId, accountName]);
 
   useEffect(() => {
     if (!isLoaded) return;
@@ -89,7 +110,14 @@ function AccountGate({ children }: { children: ReactNode }) {
       </> : <p role="status">Opening your learning workspace…</p>}
     </div>;
   }
-  return <SyncContext.Provider value={sync}>{children}</SyncContext.Provider>;
+  return <SyncContext.Provider value={sync}>
+    <AccountContext.Provider value={{
+      configured: true, signedIn: !!userId, name: accountName,
+      email: user?.primaryEmailAddress?.emailAddress,
+      signIn: () => void openSignIn(), signUp: () => void openSignUp(),
+      editProfile: () => void openUserProfile(),
+    }}>{children}</AccountContext.Provider>
+  </SyncContext.Provider>;
 }
 
 export function AuthRoot({ children }: { children: ReactNode }) {

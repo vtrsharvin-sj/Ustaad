@@ -3,7 +3,8 @@
 // on workspace routes. The tutor width and panel states live in useUstaadLayoutStore (persisted).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Code2, FolderTree, SquareTerminal } from 'lucide-react';
+import { Code2, FolderTree, PanelsTopLeft, SquareTerminal } from 'lucide-react';
+import { PopoverMenu } from '../AppShell/PopoverMenu';
 import { defaultMobileTab, layoutFor, layoutForTopic, tutorWidthFor } from '../../core/layout';
 import type { TopicKind, ViewportClass, WorkspaceMode } from '../../core/layout';
 import type { StepType } from '../../core/types';
@@ -55,7 +56,7 @@ export interface WorkspaceLayoutProps {
   showPanelControls?: boolean;
 }
 
-export function PanelControls() {
+export function PanelControls({ compact = false }: { compact?: boolean }) {
   const { t } = useUstaadT();
   const explorerCollapsed = useUstaadLayoutStore((s) => s.explorerCollapsed);
   const editorCollapsed = useUstaadLayoutStore((s) => s.editorCollapsed);
@@ -72,6 +73,19 @@ export function PanelControls() {
     { id: 'console', name: t('panels.console'), icon: <SquareTerminal size={16} />, shown: consoleOpen && !editorCollapsed,
       toggle: () => setConsoleOpen(!consoleOpen), disabled: editorCollapsed },
   ];
+  if (compact) return (
+    <PopoverMenu
+      label={t('panels.toolbar')}
+      triggerClassName="u-chip u-chip--icon"
+      trigger={<PanelsTopLeft size={16} aria-hidden="true" />}
+      items={items.filter(it => !it.disabled).map(it => ({
+        id: it.id,
+        label: t(it.shown ? 'panels.hide' : 'panels.show', { name: it.name }),
+        icon: it.icon,
+        onSelect: it.toggle,
+      }))}
+    />
+  );
   return (
     <div className="uws-controls" role="toolbar" aria-label={t('panels.toolbar')}>
       {items.map((it) => (

@@ -291,3 +291,17 @@
   .u-onb__led { animation: none; }
   .u-onb-opt, .u-onb-opt:hover { transition: none; transform: none; }
 }
+
+.u-onb-account {
+  padding: 16px;
+  border: 1px solid var(--u-border);
+  border-radius: 14px;
+  background: var(--u-surface);
+  display: grid;
+  gap: 10px;
+  margin-block: 16px;
+}
+.u-onb-account h2, .u-onb-account p { margin: 0; }
+.u-onb-account h2 { font-size: 18px; }
+.u-onb-account p { color: var(--u-text-muted); font-size: 14px; }
+.u-onb-account__actions { display: flex; flex-wrap: wrap; gap: 8px; }

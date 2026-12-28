@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { Printer } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Award, Printer } from 'lucide-react';
 import { SKILL_IDS, certificateEligibility } from '../core/gamification';
 import { Logo } from '../design/brand/Logo';
 import { Button, Card, ErrorCard, ProgressBar, Skeleton } from '../design/components';
@@ -10,6 +10,7 @@ import { useUstaadT } from '../i18n/useUstaadT';
 import { LESSONS } from '../lessons';
 import { MODULES } from '../lessons/modules';
 import { progressStore } from '../services/progressStore';
+import { useAccountProfile } from '../components/AuthRoot';
 import './Certificate.css';
 import './certificate.print.css';
 
@@ -29,8 +30,14 @@ function formatDate(iso: string, lng: string): string {
 /** The page for a given progress view. Split out so tests can render each state. */
 export function CertificateView({ progress }: { progress: ProgressView }) {
   const { t, lng } = useUstaadT();
+  const account = useAccountProfile();
+  const [params] = useSearchParams();
+  const requested = params.get('module');
+  const module = MODULES.find(m => String(m.number) === requested);
   const { doc } = progress;
-  const cert = useMemo(() => certificateEligibility(doc, LESSONS), [doc]);
+  const cert = useMemo(() => certificateEligibility(
+    doc, module ? LESSONS.filter(l => l.level === module.number) : LESSONS,
+  ), [doc, module]);
   const [draft, setDraft] = useState('');
   const [saved, setSaved] = useState(false);
 
@@ -50,7 +57,7 @@ export function CertificateView({ progress }: { progress: ProgressView }) {
     );
   }
 
-  if (!cert.eligible) {
+  if (!cert.eligible || (requested !== null && !module)) {
     return (
       <div className="u-certpage">
         <Card className="u-certpage__notready" data-testid="cert-not-ready">
@@ -70,7 +77,7 @@ export function CertificateView({ progress }: { progress: ProgressView }) {
     );
   }
 
-  const name = doc.profile.displayName?.trim() ?? '';
+  const name = (account.signedIn ? account.name : doc.profile.displayName)?.trim() ?? '';
   const skills = SKILL_IDS.filter((s) => progress.mastery[s] === 1);
 
   const saveName = (e: FormEvent) => {
@@ -84,13 +91,14 @@ export function CertificateView({ progress }: { progress: ProgressView }) {
     <div className="u-certpage">
       <div className="u-certpage__bar u-noprint">
         <h1 className="u-certpage__h1">{t('certPage.title')}</h1>
-        <Button variant="primary" leadingIcon={<Printer size={16} aria-hidden="true" />} onClick={() => window.print()}>
+        <Button variant="primary" disabled={!name} leadingIcon={<Printer size={16} aria-hidden="true" />} onClick={() => window.print()}>
           {t('certPage.print')}
         </Button>
       </div>
       <p className="u-certpage__muted u-noprint">{t('certPage.pdfHint')}</p>
 
-      {!name && (
+      {!name && account.signedIn && <Button onClick={account.editProfile}>{t('accountSetup.editProfile')}</Button>}
+      {!name && !account.signedIn && (
         <form className="u-certpage__name u-noprint" onSubmit={saveName} data-testid="cert-name-form">
           <label className="u-certpage__label" htmlFor="cert-name">{t('certPage.nameLabel')}</label>
           <div className="u-certpage__name-row">
@@ -112,6 +120,18 @@ export function CertificateView({ progress }: { progress: ProgressView }) {
       {saved && name && <p className="u-certpage__muted u-noprint" role="status">{t('certPage.nameSaved')}</p>}
 
       <article className="u-cert" data-testid="certificate" aria-label={t('certPage.title')}>
+        <svg className="u-cert__corner u-cert__corner--tl" viewBox="0 0 120 100" aria-hidden="true">
+          <g fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M0 15H50L78 43H112M0 32H35L65 62H92M0 51H20L48 79H70" />
+            <circle cx="112" cy="43" r="4" /><circle cx="92" cy="62" r="4" /><circle cx="70" cy="79" r="4" />
+          </g>
+        </svg>
+        <svg className="u-cert__corner u-cert__corner--br" viewBox="0 0 120 100" aria-hidden="true">
+          <g fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M0 15H50L78 43H112M0 32H35L65 62H92M0 51H20L48 79H70" />
+            <circle cx="112" cy="43" r="4" /><circle cx="92" cy="62" r="4" /><circle cx="70" cy="79" r="4" />
+          </g>
+        </svg>
         <header className="u-cert__brand">
           <Logo size={44} />
         </header>
@@ -124,9 +144,12 @@ export function CertificateView({ progress }: { progress: ProgressView }) {
           {name || '\u00A0'}
         </p>
         <p className="u-cert__lead">
-          {t('certPage.completed', { modules: MODULES.length, topics: LESSONS.length })}
+          {module
+            ? t('certPage.moduleCompleted', { n: module.number, topics: module.topicIds.length })
+            : t('certPage.completed', { modules: MODULES.length, topics: LESSONS.length })}
         </p>
-        <p className="u-cert__course">{t('course.name')}</p>
+        <p className="u-cert__course">{module ? t(`levels.${module.number}`) : t('certPage.courseTitle')}</p>
+        {!module && <p className="u-cert__lead">{t('course.name')}</p>}
         <div className="u-cert__facts">
           {cert.dateKnown && cert.completedAt && (
             <p className="u-cert__fact" data-testid="cert-date">{t('certPage.completedOn', { date: formatDate(cert.completedAt, lng) })}</p>
@@ -145,6 +168,7 @@ export function CertificateView({ progress }: { progress: ProgressView }) {
           </section>
         )}
         <footer className="u-cert__footer">{t('certPage.footer')}</footer>
+        <div className="u-cert__seal" aria-hidden="true"><Award size={28} /></div>
       </article>
     </div>
   );
