@@ -18,6 +18,7 @@ import { TutorPanel } from '../../ustaad/components/Tutor/TutorPanel';
 import { UstaadI18nProvider } from '../../ustaad/i18n/UstaadI18nProvider';
 import { setUstaadLanguage } from '../../ustaad/i18n/instance';
 import { lessonSession } from '../../ustaad/services/lessonSession';
+import { startAt } from './lessonTestHelpers';
 import { getLesson } from '../../ustaad/lessons';
 import { resetAiStatusForTests } from '../../ustaad/services/aiStatus';
 import { markAvailable } from '../../ustaad/services/aiStatusStore';
@@ -35,7 +36,7 @@ const done = (i: number) => !!lessonSession.getSnapshot().machine.done[i];
 async function openWith(lessonId: string) {
   LESSON = lessonId;
   const i = stepIndex();
-  await act(async () => { await lessonSession.start(LESSON, i); });
+  await act(async () => { await startAt(LESSON, i); });
   await flush();
   return i;
 }beforeEach(async () => {

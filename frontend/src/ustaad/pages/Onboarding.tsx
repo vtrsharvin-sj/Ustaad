@@ -1,7 +1,7 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, BookOpen, Check, Code2, HardDrive, Headphones, Sprout, Wrench, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, Check, Code2, Headphones, Sprout, Wrench, Zap } from 'lucide-react';
 import { Avatar } from '../design/Avatar';
 import { Logo } from '../design/brand/Logo';
 import { Button } from '../design/components';
@@ -378,10 +378,6 @@ function OnboardingFlow() {
                   {t('onboarding.start.cta')}
                 </Button>
               )}
-              <p className="u-onb__notice">
-                <HardDrive size={18} aria-hidden="true" />
-                <span>{t('onboarding.start.deviceNotice')}</span>
-              </p>
             </div>
           )}
         </section>

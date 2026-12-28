@@ -5,6 +5,7 @@
 //   stop narration, flush unsaved personal work, load the circuit, ignore stale loads.
 import {
   reduce,
+  canNavigateTo,
   initialLessonState,
   type LessonEvent,
   type LessonState,
@@ -123,6 +124,7 @@ export function createLessonSession(deps: SessionDeps) {
   let startId = 0;
   let origin: 'user' | 'restore' = 'restore';
   let loadError: string | null = null;
+  let progressReady = true;
   let controller = new AbortController();
   let snap: SessionSnapshot = build();
   const listeners = new Set<() => void>();
@@ -143,9 +145,17 @@ export function createLessonSession(deps: SessionDeps) {
       const p = await deps.readProgress(lesson.id, lesson.steps.length);
       if (requestId !== requestCounter) return;
       run({ t: 'hydrate', lessonId: lesson.id, ...p });
+      const firstIncomplete = machine.done.findIndex(d => !d);
+      if (firstIncomplete >= 0 && machine.step > firstIncomplete) {
+        run({ t: 'goto', step: firstIncomplete });
+        finished = false;
+        deps.writeSaved({ id: lesson.id, step: firstIncomplete });
+      }
       publish();
     } catch {
       /* progress unreadable: the learner simply starts with nothing marked done */
+    } finally {
+      if (requestId === requestCounter) progressReady = true;
     }
   }
 
@@ -181,6 +191,7 @@ export function createLessonSession(deps: SessionDeps) {
     const lesson = deps.getLesson(lessonId);
     if (!lesson) return;
     const requestId = ++requestCounter;
+    progressReady = !deps.readProgress;
     interrupt();
     // Persist first: if the load is slow or the page reloads, the next load resumes this lesson.
     deps.writeSaved({ id: lesson.id, step });
@@ -190,7 +201,7 @@ export function createLessonSession(deps: SessionDeps) {
       requestId,
       stepTypes: lesson.steps.map((s) => s.type),
       wireModes: wireModesFor(lesson),
-      step,
+      step: deps.readProgress ? 0 : step,
     }).state;
     finished = false;
     origin = 'user';
@@ -209,6 +220,13 @@ export function createLessonSession(deps: SessionDeps) {
       run({ t: 'loaded', requestId });
       publish();
       await hydrate(lesson, requestId);
+      if (deps.readProgress && requestId === requestCounter && step > 0) {
+        const firstIncomplete = machine.done.findIndex(d => !d);
+        const target = Math.min(step, firstIncomplete < 0 ? lesson.steps.length - 1 : firstIncomplete);
+        run({ t: 'goto', step: target });
+        deps.writeSaved({ id: lesson.id, step: machine.step });
+        publish();
+      }
     } catch (e) {
       if (requestId !== requestCounter) return;
       loadError = e instanceof Error ? e.message : 'The topic could not be loaded.';
@@ -220,6 +238,7 @@ export function createLessonSession(deps: SessionDeps) {
   function goto(index: number): void {
     const lesson = lessonNow();
     if (!lesson || !Number.isInteger(index) || index < 0 || index > lesson.steps.length) return;
+    if (!progressReady || machine.status !== 'ready' || (index > machine.step && !canNavigateTo(machine, index))) return;
     interrupt();
     if (index >= lesson.steps.length) {
       finished = true;
@@ -260,6 +279,7 @@ export function createLessonSession(deps: SessionDeps) {
     const lesson = saved && deps.getLesson(saved.id);
     if (!saved || !lesson) return;
     const requestId = ++requestCounter;
+    progressReady = !deps.readProgress;
     const n = lesson.steps.length;
     machine = reduce(machine, {
       t: 'start',
@@ -267,15 +287,23 @@ export function createLessonSession(deps: SessionDeps) {
       requestId,
       stepTypes: lesson.steps.map((s) => s.type),
       wireModes: wireModesFor(lesson),
-      step: Math.min(saved.step, Math.max(n - 1, 0)),
+      step: deps.readProgress ? 0 : Math.min(saved.step, Math.max(n - 1, 0)),
     }).state;
     machine = reduce(machine, { t: 'loaded', requestId }).state;
-    finished = saved.step >= n;
+    finished = !deps.readProgress && saved.step >= n;
     origin = 'restore';
     seq++;
     startId++;
     publish();
-    void hydrate(lesson, requestId);
+    void hydrate(lesson, requestId).then(() => {
+      if (!deps.readProgress || requestId !== requestCounter) return;
+      const firstIncomplete = machine.done.findIndex(d => !d);
+      const target = Math.min(saved.step, firstIncomplete < 0 ? n : firstIncomplete);
+      finished = target >= n && n > 0;
+      if (!finished) run({ t: 'goto', step: Math.min(target, Math.max(n - 1, 0)) });
+      deps.writeSaved({ id: lesson.id, step: finished ? n : machine.step });
+      publish();
+    });
   }
 
   return {

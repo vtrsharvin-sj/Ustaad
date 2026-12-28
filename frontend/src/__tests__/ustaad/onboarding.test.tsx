@@ -92,7 +92,7 @@ describe('onboarding flow', () => {
 
     const input = document.querySelector<HTMLInputElement>('input[type=text]')!;
     expect(document.querySelector(`label[for="${input.id}"]`)).toBeTruthy();
-    expect(document.querySelector('.u-onb__notice')?.textContent).toBeTruthy();
+    expect(document.querySelector('.u-onb__notice')).toBeNull();
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
       setter.call(input, '  Anbu ');

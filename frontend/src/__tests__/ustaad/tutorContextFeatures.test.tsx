@@ -21,6 +21,7 @@ import { TutorPanel } from '../../ustaad/components/Tutor/TutorPanel';
 import { UstaadI18nProvider } from '../../ustaad/i18n/UstaadI18nProvider';
 import { setUstaadLanguage } from '../../ustaad/i18n/instance';
 import { lessonSession } from '../../ustaad/services/lessonSession';
+import { startAt } from './lessonTestHelpers';
 import { progressStore } from '../../ustaad/services/progressStore';
 import { LESSONS } from '../../ustaad/lessons';
 import { getStepCircuit } from '../../ustaad/lessons/circuits';
@@ -54,7 +55,7 @@ function find(type: 'wire' | 'code', accept: (id: string, i: number) => boolean 
   throw new Error('no step');
 }
 async function open(id: string, step: number) {
-  await act(async () => { await lessonSession.start(id, step); });
+  await act(async () => { await startAt(id, step); });
   await flush();
 }
 const ask = async (text: string) => {

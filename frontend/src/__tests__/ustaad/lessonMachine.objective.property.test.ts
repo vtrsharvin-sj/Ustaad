@@ -58,7 +58,8 @@ describe('Property 3: Practical steps complete only through their objective', ()
             const t = types[cur];
             switch (e.t) {
               case 'goto':
-                if (e.step >= 0 && e.step < types.length) {
+                if (e.step >= 0 && e.step < types.length &&
+                    (e.step <= cur || ref.slice(0, e.step).every(Boolean))) {
                   cur = e.step;
                 }
                 break;

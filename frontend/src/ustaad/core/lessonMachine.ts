@@ -77,6 +77,12 @@ export function canAdvanceLabel(state: LessonState): 'next' | 'preview' {
   return state.done[state.step] ? 'next' : 'preview';
 }
 
+/** Forward navigation requires every preceding step to be complete. */
+export function canNavigateTo(state: LessonState, index: number): boolean {
+  return Number.isInteger(index) && index >= 0 && index <= state.stepTypes.length &&
+    state.done.slice(0, index).length === index && state.done.slice(0, index).every(Boolean);
+}
+
 const none = (state: LessonState): ReduceResult => ({ state, emitted: [] });
 
 /** Marks the current step done (if not already) and emits progress events. */
@@ -145,6 +151,7 @@ export function reduce(state: LessonState, event: LessonEvent): ReduceResult {
       if (!Number.isInteger(event.step) || event.step < 0 || event.step >= state.stepTypes.length) {
         return none(state);
       }
+      if (event.step > state.step && !canNavigateTo(state, event.step)) return none(state);
       return none({ ...state, step: event.step }); // navigation never completes a step
     }
     case 'acknowledge':

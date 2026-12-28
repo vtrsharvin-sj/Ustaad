@@ -10,6 +10,7 @@ export interface TutorStatusProps {
   lesson: LessonV2 | null;
   step: number;
   finished: boolean;
+  done?: readonly boolean[];
   activity: { key: ActivityStatusKey; done?: number; total?: number };
   ai: AiStatus;
   onGoto: (index: number) => void;
@@ -23,7 +24,7 @@ const KIND_VAR: Record<string, string> = {
   quiz: 'var(--u-primary)',
 };
 
-export const TutorStatus = memo(function TutorStatus({ lesson, step, finished, activity, ai, onGoto }: TutorStatusProps) {
+export const TutorStatus = memo(function TutorStatus({ lesson, step, finished, done, activity, ai, onGoto }: TutorStatusProps) {
   const { t } = useUstaadT();
   const aiKey = ai.state === 'available' ? 'aiOnline' : ai.state === 'unknown' ? 'aiChecking' : 'aiOffline';
   const aiTone = ai.state === 'available' ? 'ok' : ai.state === 'unknown' ? 'wait' : 'off';
@@ -35,6 +36,7 @@ export const TutorStatus = memo(function TutorStatus({ lesson, step, finished, a
             <button
               key={i}
               type="button"
+              disabled={!finished && i > step && !!done && !done.slice(0, i).every(Boolean)}
               className="u-tutor__stepdot"
               aria-label={t('tutor.goToStep', { n: i + 1, heading: s.heading })}
               aria-current={i === step && !finished ? 'step' : undefined}

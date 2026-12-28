@@ -21,6 +21,8 @@ import { TutorPanel } from '../../ustaad/components/Tutor/TutorPanel';
 import { UstaadI18nProvider } from '../../ustaad/i18n/UstaadI18nProvider';
 import { setUstaadLanguage } from '../../ustaad/i18n/instance';
 import { lessonSession } from '../../ustaad/services/lessonSession';
+import { progressStore } from '../../ustaad/services/progressStore';
+import { defaultProgressDoc } from '../../ustaad/services/storage/migrations';
 import { LESSONS, getLesson } from '../../ustaad/lessons';
 import { classifyTopic } from '../../ustaad/core/layout';
 import { getStepCircuit } from '../../ustaad/lessons/circuits';
@@ -53,6 +55,14 @@ function find(type: StepType, accept: (lessonId: string, i: number) => boolean =
 }
 
 async function open(id: string, step: number) {
+  await progressStore.init();
+  const doc = progressStore.getSnapshot().doc;
+  await progressStore.replaceDoc({
+    ...doc,
+    events: [...doc.events, ...Array.from({ length: step }, (_, i) => ({
+      k: 'step' as const, key: `${id}#${i}` as `${string}#${number}`, at: '2026-01-01T00:00:00Z', assisted: false,
+    }))],
+  });
   await act(async () => { await lessonSession.start(id, step); });
   await flush();
 }
@@ -60,6 +70,8 @@ async function open(id: string, step: number) {
 beforeEach(async () => {
   localStorage.clear();
   sessionStorage.clear();
+  await progressStore.init();
+  await progressStore.replaceDoc(defaultProgressDoc());
   resetAiStatusForTests();
   markAvailable();
   chat.mockReset();
@@ -116,12 +128,12 @@ describe('StepCard', () => {
 });
 
 describe('main action and navigation', () => {
-  it('asks for an explicit "Got it" on an explain step and keeps Next as a preview until then', async () => {
+  it('requires Got it before offering Next', async () => {
     // Progress is kept between tests in this file, so this step is used by this test only.
     const e = LESSONS.find((l) => l.id !== 'l1' && l.steps[0].type === 'explain')!;
     await open(e.id, 0);
     expect(q('[data-testid="got-it"]')).not.toBeNull();
-    expect(q('[data-testid="next-step"]')!.textContent).toContain('Preview next step');
+    expect(q('[data-testid="next-step"]')).toBeNull();
     await click(q('[data-testid="got-it"]'));
     await flush();
     expect(q('[data-testid="got-it"]')).toBeNull();
@@ -131,11 +143,11 @@ describe('main action and navigation', () => {
     expect(q('[data-testid="next-step"]')!.classList.contains('ustaad-next-btn')).toBe(true);
   });
 
-  it('previewing the next step does not complete the current one', async () => {
+  it('cannot navigate forward before completing the current step', async () => {
     await open('l1', 0);
-    await click(q('[data-testid="next-step"]'));
-    await flush();
-    await click(q('[data-testid="prev-step"]'));
+    await act(async () => { lessonSession.goto(1); });
+    expect(lessonSession.getSnapshot().step).toBe(0);
+    expect(q('[data-testid="next-step"]')).toBeNull();
     await flush();
     expect(q('[data-testid="step-complete"]')).toBeNull();
     expect(q('[data-testid="got-it"]')).not.toBeNull();
@@ -146,7 +158,7 @@ describe('main action and navigation', () => {
     await open(w.id, w.step);
     expect(q('[data-testid="check-circuit"]')).not.toBeNull();
     expect(qa('[data-testid="check-circuit"]')).toHaveLength(1); // the checklist's own button is hidden
-    expect(q('[data-testid="next-step"]')!.textContent).toContain('Preview next step');
+    expect(q('[data-testid="next-step"]')).toBeNull();
   });
 
   it('shows the live activity and the AI state in the status strip', async () => {
@@ -261,7 +273,7 @@ describe('chat: failure, retry and cancel', () => {
     await open('l1', 0);
     await type('Tell me more');
     await click(q('button[aria-label="Send message"]'));
-    await act(async () => { lessonSession.goto(1); });
+    await act(async () => { lessonSession.acknowledge(); lessonSession.goto(1); });
     await act(async () => { resolve('late answer'); });
     await flush();
     expect(host.textContent).not.toContain('late answer');

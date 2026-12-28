@@ -85,7 +85,7 @@ describe('route table', () => {
     expect(host.querySelector('h1')?.textContent).toMatch(/page not found/i);
   }, 20000);
 
-  it('/learn/l1?step=2 opens the lesson workspace and resumes that step', async () => {
+  it('/learn/l1?step=2 opens the first incomplete step', async () => {
     await visit('/learn/l1?step=2');
     expect(host.querySelector('[data-testid="lesson-workspace"]')?.getAttribute('data-lesson-id')).toBe('l1');
     expect(window.location.pathname).toBe('/learn/l1');
@@ -96,6 +96,6 @@ describe('route table', () => {
     expect(host.textContent).toContain('tutor-panel');
     const { lessonSession } = await import('../../ustaad/services/lessonSession');
     expect(lessonSession.getSnapshot().lesson?.id).toBe('l1');
-    expect(lessonSession.getSnapshot().step).toBe(2);
+      expect(lessonSession.getSnapshot().step).toBe(0);
   });
 });

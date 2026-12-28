@@ -12,7 +12,7 @@ vi.mock('../../ustaad/services/lessonLauncher', () => ({
   loadLessonIntoWorkspace: async () => true,
   openLessonPicker: () => {},
 }));
-import { lessonSession } from '../../ustaad/services/lessonSession';
+import { startAt } from './lessonTestHelpers';
 import { WiringGuideOverlay } from '../../ustaad/components/WiringGuide/Overlay';
 import { setHintHighlight, clearHintHighlight } from '../../ustaad/services/hintHighlight';
 import { setUstaadLanguage } from '../../ustaad/i18n/instance';
@@ -91,7 +91,7 @@ const rings = () => [...document.querySelectorAll('[data-wg-ring]')].map((r) => 
 
 describe('WiringGuideOverlay on lesson l2 step 1', () => {
   it('rings the first missing connection, then the next one after a wire is added', async () => {
-    await lessonSession.start('l2', 1);
+    await startAt('l2', 1);
     render(<WiringGuideOverlay mode="guided" />);
     await waitFor(() => expect(rings()).toEqual([`${UNO}:5V`, 'r1:1']), { timeout: 3000 });
     expect(document.querySelector('[data-testid="wg-path"]')).not.toBeNull();
@@ -114,7 +114,7 @@ describe('WiringGuideOverlay on lesson l2 step 1', () => {
   });
 
   it('rings the nearest ground pad, not the first one listed', async () => {
-    await lessonSession.start('l2', 1);
+    await startAt('l2', 1);
     render(<WiringGuideOverlay mode="guided" />);
     await waitFor(() => expect(rings().length).toBe(2), { timeout: 3000 });
     act(() => {
@@ -127,7 +127,7 @@ describe('WiringGuideOverlay on lesson l2 step 1', () => {
   });
 
   it('shows nothing in Practice mode until a hint 3 highlight exists, and then no path', async () => {
-    await lessonSession.start('l2', 1);
+    await startAt('l2', 1);
     render(<WiringGuideOverlay mode="practice" />);
     await new Promise((r) => setTimeout(r, 300));
     expect(rings()).toEqual([]);
@@ -143,7 +143,7 @@ describe('WiringGuideOverlay on lesson l2 step 1', () => {
   });
 
   it('starts and finishes a wire from the keyboard buttons, through the store', async () => {
-    await lessonSession.start('l2', 1);
+    await startAt('l2', 1);
     render(<WiringGuideOverlay mode="guided" />);
     await waitFor(() => expect(rings().length).toBe(2), { timeout: 3000 });
     const from = document.querySelector<HTMLButtonElement>(`[data-wg-btn="${UNO}:5V"]`)!;

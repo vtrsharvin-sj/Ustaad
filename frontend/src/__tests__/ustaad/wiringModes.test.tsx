@@ -14,7 +14,7 @@ vi.mock('../../ustaad/services/lessonLauncher', () => ({
   loadLessonIntoWorkspace: async () => true,
   openLessonPicker: () => {},
 }));
-import { lessonSession } from '../../ustaad/services/lessonSession';
+import { startAt } from './lessonTestHelpers';
 import { Checklist } from '../../ustaad/components/WiringGuide/Checklist';
 import { DifficultySelect } from '../../ustaad/components/WiringGuide/DifficultySelect';
 import { HintCard } from '../../ustaad/components/Tutor/HintCard';
@@ -91,7 +91,7 @@ beforeEach(async () => {
     running: false,
     wireInProgress: null,
   });
-  await lessonSession.start('l2', 1);
+  await startAt('l2', 1);
 });
 afterEach(() => {
   act(() => root?.unmount());

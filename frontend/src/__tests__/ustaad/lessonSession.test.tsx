@@ -93,6 +93,10 @@ describe('abort on step and lesson change', () => {
     const signal = session.getSignal();
     expect(signal.aborted).toBe(false);
     session.goto(1);
+    expect(session.getSnapshot().step).toBe(0);
+    expect(signal.aborted).toBe(false);
+    session.acknowledge();
+    session.goto(1);
     expect(signal.aborted).toBe(true);
     expect(session.getSignal().aborted).toBe(false);
     expect(stop).toHaveBeenCalled();

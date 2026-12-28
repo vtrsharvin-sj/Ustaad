@@ -139,7 +139,7 @@ describe('celebration service', () => {
     r.session.dispatch({ t: 'circuitStatus', complete: true });
     await settle();
     expect(r.svc.getSnapshot()).not.toBeNull();
-    r.session.goto(2);
+    r.session.goto(0);
     expect(r.svc.getSnapshot()).toBeNull();
   });
 

@@ -13,7 +13,7 @@ vi.mock('../../ustaad/services/lessonLauncher', () => ({
   openLessonPicker: () => {},
 }));
 
-import { lessonSession } from '../../ustaad/services/lessonSession';
+import { startAt } from './lessonTestHelpers';
 import { Checklist } from '../../ustaad/components/WiringGuide/Checklist';
 import { getConnectionFocus, setConnectionFocus } from '../../ustaad/services/connectionFocus';
 import { getLesson } from '../../ustaad/lessons';
@@ -81,7 +81,7 @@ beforeEach(async () => {
     running: false,
     wireInProgress: null,
   });
-  await lessonSession.start('l2', 1);
+  await startAt('l2', 1);
 });
 afterEach(() => {
   act(() => root?.unmount());

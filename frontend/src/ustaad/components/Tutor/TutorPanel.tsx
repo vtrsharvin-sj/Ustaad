@@ -246,7 +246,9 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
         return;
       }
       session.goto(idx);
-      // The completion screen replaces the old chat bubble; the voice (if on) still says the result.\n      const text = session.machine.review ? t('tutor.topicReviewed', { num: lesson.num }) : t('tutor.topicDone', { num: lesson.num });\n      if (autoVoice) playTts(text, lang);
+      // The completion screen replaces the old chat bubble; the voice (if on) still says the result.
+      const text = session.machine.review ? t('tutor.topicReviewed', { num: lesson.num }) : t('tutor.topicDone', { num: lesson.num });
+      if (autoVoice) playTts(text, lang);
       return;
     }
     session.goto(idx); // persists, aborts this step's requests and stops narration
@@ -258,7 +260,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
   // The reducer ignores repeats, so two rapid clicks award once.
   const needsAck = cur?.type === 'explain' || (cur?.type === 'wire' && wireMode === 'inspect');
   const quizSettled = quiz.settled || stepDone;
-  const canAdvance = !!cur && (cur.type !== 'quiz' || quizSettled);
+  const canAdvance = !!cur && stepDone && session.machine.done.slice(0, step + 1).every(Boolean);
   const topicKind = lesson ? classifyTopic(lesson) : undefined;
   const rawPrimary = primaryActionFor({ stepType: cur?.type ?? null, stepDone, needsAck: !!needsAck, wireMode, quizSettled, running });
   // An assessment has its own Check and Next buttons inside the card: no footer Check answer.
@@ -384,7 +386,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
         onOpenTopics={!fill ? openLessonPicker : undefined}
         onClose={onClose}
       />
-      <TutorStatus lesson={lesson} step={step} finished={isComplete} activity={activity} ai={ai.status} onGoto={goToStep} />
+      <TutorStatus lesson={lesson} step={step} finished={isComplete} done={session.machine.done} activity={activity} ai={ai.status} onGoto={goToStep} />
 
       <div className="ustaad-body u-tutor__body" ref={bodyRef}>
         <AiStatus status={ai.status} onCheck={ai.recheck} />

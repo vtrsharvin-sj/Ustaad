@@ -94,8 +94,7 @@
     "description": "Once you start learning, this space will fill up."
   },
   "storage": {
-    "warning": "Progress will not be saved in this browser mode",
-    "deviceNotice": "Your progress is saved only on this device and browser. Clearing your browser data will remove it."
+    "warning": "Progress will not be saved in this browser mode"
   },
   "notify": {
     "voiceUnavailable": "Voice is unavailable right now",
@@ -141,8 +140,7 @@
       "body": "We will start with Topic 1 and build your first circuit.",
       "cta": "Start Topic 1",
       "nameLabel": "What should we call you? (optional)",
-      "nameHint": "Your name is saved only on this device.",
-      "deviceNotice": "Your progress is saved on this device and browser. Clearing your browser data will remove it."
+      "nameHint": "Your name appears on your certificates."
     },
     "welcome": "Welcome to Ustaad",
     "progressLabel": "Setup progress",

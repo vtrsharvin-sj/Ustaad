@@ -18,6 +18,7 @@ import { TutorPanel } from '../../ustaad/components/Tutor/TutorPanel';
 import { UstaadI18nProvider } from '../../ustaad/i18n/UstaadI18nProvider';
 import { setUstaadLanguage } from '../../ustaad/i18n/instance';
 import { lessonSession } from '../../ustaad/services/lessonSession';
+import { startAt } from './lessonTestHelpers';
 import { progressStore } from '../../ustaad/services/progressStore';
 import { getLesson } from '../../ustaad/lessons';
 import { resetAiStatusForTests } from '../../ustaad/services/aiStatus';
@@ -31,7 +32,7 @@ const click = async (el: Element | null) => { expect(el).not.toBeNull(); await a
 const quizStep = (id: string) => getLesson(id)!.steps.findIndex((s) => s.type === 'quiz');
 const quizEvents = (id: string) => progressStore.getSnapshot().doc.events.filter((e) => e.k === 'quiz' && e.key === `${id}#${quizStep(id)}`);
 async function open(id: string) {
-  await act(async () => { await lessonSession.start(id, quizStep(id)); });
+  await act(async () => { await startAt(id, quizStep(id)); });
   await flush();
 }
 beforeEach(async () => {
