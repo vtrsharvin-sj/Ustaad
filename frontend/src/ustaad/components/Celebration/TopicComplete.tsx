@@ -81,12 +81,12 @@ export function TopicCompleteView(p: TopicCompleteViewProps) {
     >
       {!p.review && !p.reducedMotion && typeof document !== 'undefined' && createPortal(
         <div className="u-topic-celebration" aria-hidden="true" key={p.lesson.id}>
-          {Array.from({ length: 64 }, (_, i) => (
+          {Array.from({ length: 180 }, (_, i) => (
             <i key={i} style={{
               '--confetti-x': `${(i * 37 % 100)}%`,
               '--confetti-drift': `${(i * 29 % 180) - 90}px`,
-              '--confetti-delay': `${(i % 12) * 35}ms`,
-              '--confetti-duration': `${1500 + (i % 7) * 110}ms`,
+              '--confetti-delay': `${Math.floor(i / 60) * 550 + (i % 12) * 35}ms`,
+              '--confetti-duration': `${1800 + (i % 7) * 130}ms`,
               '--confetti-color': ['#f59e0b', '#14b8a6', '#6366f1', '#f472b6', '#38bdf8'][i % 5],
             } as React.CSSProperties} />
           ))}
