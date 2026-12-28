@@ -1,3 +1,4 @@
+import { WebUpload } from './WebUpload';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ArrowLeft, Eye, HelpCircle, Maximize2, Minimize, Minimize2, Moon, Play, RotateCcw, Settings, Square, Sun, Volume2, VolumeX } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -165,6 +166,7 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '
         {phone && !hideRun && runButton}
         <div className="u-ws__actions">
         <SaveStatus />
+        {import.meta.env.MODE === 'pages' && !hideRun && <WebUpload />}
         {!phone && !hideRun && runButton}
         {modeSlot && !(phone && focusMode) && <div className="u-ws__mode" aria-label={t('workspace.modeSlot')}>{modeSlot}</div>}
         <LanguageSelect />

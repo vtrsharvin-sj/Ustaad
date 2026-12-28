@@ -178,3 +178,10 @@
 }
 
 .u-demo-note { font: inherit; font-size: .85rem; padding: .65rem 1rem; text-align:center; background: rgba(130,115,220,.1); }
+
+.u-web-upload,.u-upload-actions button {display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--u-border,#8886);border-radius:10px;padding:.5rem .7rem;background:var(--u-surface,transparent);color:inherit;font:inherit;cursor:pointer}
+.u-upload-backdrop {position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#10132899;padding:1rem}
+.u-upload-dialog {background:var(--u-surface,#fff);color:var(--u-text,#171927);border-radius:16px;padding:1.5rem;max-width:440px;box-shadow:0 12px 60px #0004}
+[data-theme=dark] .u-upload-dialog {background:#20233a;color:#f2f3ff}
+.u-upload-actions {display:flex;justify-content:flex-end;gap:.5rem}
+.u-upload-actions button:disabled {opacity:.55;cursor:not-allowed}
