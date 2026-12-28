@@ -87,15 +87,12 @@ describe('localised quiz in the tutor', () => {
     expect(q('[data-testid="quiz-explanation"]')!.textContent).toContain('रेज़िस्टर करंट को सीमित करता है');
   });
 
-  it('a fill-in answer is still typed in English code', async () => {
+  it('code completion offers the same selectable code values in Hindi', async () => {
     await mount('hi-IN');
     await open('l4');
-    const input = q('input.ustaad-fill-input') as HTMLInputElement;
     expect(q('[data-testid="quiz-card"]')!.textContent).toContain('एक सेकंड रुकें');
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '1000');
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    expect(q('[data-testid="choice-a"]')!.textContent).toContain('1000');
+    await click(q('[data-testid="choice-a"]'));
     await click(q('[data-testid="check-answer"]'));
     expect(q('[data-testid="quiz-feedback"]')!.getAttribute('data-correct')).toBe('true');
   });

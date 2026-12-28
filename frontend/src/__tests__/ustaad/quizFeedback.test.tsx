@@ -34,11 +34,6 @@ async function open(id: string) {
   await act(async () => { await lessonSession.start(id, quizStep(id)); });
   await flush();
 }
-const type = async (el: HTMLElement, v: string) => act(async () => {
-  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-  Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, v);
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-});
 beforeEach(async () => {
   localStorage.clear();
   sessionStorage.clear();
@@ -108,17 +103,16 @@ describe('quiz feedback', () => {
   });
 });
 describe('module assessment in the tutor', () => {
-  const answerQ = async (kind: 'mcq' | 'fill' | 'mistake' | 'open' | 'practical', right: boolean) => {
+  const answerQ = async (kind: 'mcq' | 'fill' | 'mistake' | 'practical', right: boolean) => {
     if (kind === 'mcq') await click(q(right ? '[data-testid="choice-b"]' : '[data-testid="choice-a"]'));
     if (kind === 'mistake') await click(q(right ? '[data-testid="choice-c"]' : '[data-testid="choice-a"]'));
-    if (kind === 'fill') await type(q('input.ustaad-fill-input')!, right ? 'OUTPUT' : 'INPUT');
-    if (kind === 'open') await type(q('textarea.ustaad-quiz-input')!, right ? 'It limits the current' : 'zzz');
+    if (kind === 'fill') await click(q(right ? '[data-testid="choice-b"]' : '[data-testid="choice-a"]'));
     if (kind === 'practical') await click(q('[data-testid="practical-check"]'));
     if (kind !== 'practical') await click(q('[data-testid="quiz-submit"]'));
     await flush();
     await click(q('[data-testid="assessment-next"]'));
   };
-  it('fails first (no XP, keyword note offline), restarts, then passes at 80% and awards the quiz XP once', async () => {
+  it('fails first, restarts, then passes at 80% and awards the quiz XP once', async () => {
     await open('l10');
     await act(async () => { markUnavailable('insufficient_credits'); });
     expect(q('[data-testid="assessment-position"]')!.textContent).toBe('Question 1 of 5');
@@ -127,9 +121,8 @@ describe('module assessment in the tutor', () => {
     await answerQ('practical', false); // no circuit in this test: the validator says incomplete
     await answerQ('fill', false);
     await answerQ('mistake', false);
-    await type(q('textarea.ustaad-quiz-input')!, 'zzz');
+    await click(q('[data-testid="choice-b"]'));
     await click(q('[data-testid="quiz-submit"]'));
-    expect(host.textContent).toContain('keyword check was used'); // the offline note is kept
     expect(q('[data-testid="quiz-feedback"]')).not.toBeNull();
     await click(q('[data-testid="assessment-next"]'));
     expect(q('[data-testid="assessment-result"]')!.textContent).toContain('Not passed yet');
@@ -142,7 +135,7 @@ describe('module assessment in the tutor', () => {
     await answerQ('practical', false);
     await answerQ('fill', true);
     await answerQ('mistake', true);
-    await type(q('textarea.ustaad-quiz-input')!, 'It limits the current');
+    await click(q('[data-testid="choice-a"]'));
     await click(q('[data-testid="quiz-submit"]'));
     await click(q('[data-testid="assessment-next"]'));
     expect(q('[data-testid="assessment-score"]')!.textContent).toContain('4 of 5');

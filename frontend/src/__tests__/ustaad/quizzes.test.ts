@@ -83,7 +83,12 @@ describe('structured quizzes', () => {
           expect(typeof q.answer, l.id).toBe('string');
           expect(ids, l.id).toContain(q.answer);
         } else if (q.kind === 'fillCode') {
-          expect(q.acceptedAnswers?.map(normalizeAnswer), l.id).toContain(normalizeAnswer(String(q.answer)));
+          if (q.options?.length) {
+            expect(ids.length, l.id).toBeGreaterThanOrEqual(2);
+            expect(ids, l.id).toContain(q.answer);
+          } else {
+            expect(q.acceptedAnswers?.map(normalizeAnswer), l.id).toContain(normalizeAnswer(String(q.answer)));
+          }
           expect(q.prompt, l.id).toContain('___');
         } else if (q.kind === 'open') {
           expect(q.keywords?.length, l.id).toBeGreaterThan(0);

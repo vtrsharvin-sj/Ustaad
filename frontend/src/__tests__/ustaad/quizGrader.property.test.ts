@@ -98,7 +98,7 @@ describe('Property 20: Deterministic grading is exact', () => {
     fc.assert(
       fc.property(fc.constantFrom(...det), arbVariantParams, (q, vp) => {
         const answers = Array.isArray(q.answer) ? q.answer : [q.answer as string];
-        if (q.options && (CHOICE as readonly string[]).includes(q.kind) || q.options && (q.kind === 'predict' || q.kind === 'identify')) {
+        if (q.options?.length) {
           const canon = Array.isArray(q.answer) ? q.answer : (q.answer as string);
           expect(grade(q, canon).correct).toBe(true);
           for (const o of q.options) {

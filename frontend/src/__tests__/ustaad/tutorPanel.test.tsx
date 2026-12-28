@@ -75,6 +75,18 @@ afterEach(() => {
 });
 
 describe('StepCard', () => {
+  it('shows the actual quiz and its controls without legacy typing instructions', async () => {
+    await open('l2', 3);
+    expect(q('.u-tutor__text')).toBeNull();
+    expect(host.textContent).not.toMatch(/type your answer/i);
+    expect(qa('[data-testid="quiz-card"] [role="radio"]')).toHaveLength(2);
+    expect(q('[data-testid="quiz-card"]')?.textContent).toContain('Connecting an LED straight');
+    await click(q('[data-testid="choice-false"]'));
+    await click(q('[data-testid="check-answer"]'));
+    await flush();
+    expect(q('[data-testid="quiz-feedback"]')).not.toBeNull();
+  });
+
   it('shows the step as structured text: heading, paragraphs and a bullet list', async () => {
     await open('l1', 0);
     expect(q('.u-tutor__heading')!.textContent).toBe(getLesson('l1')!.steps[0].heading);

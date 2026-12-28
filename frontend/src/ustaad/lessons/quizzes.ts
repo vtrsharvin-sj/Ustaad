@@ -81,7 +81,7 @@ export const QUIZZES: Record<string, Entry> = {
       mistake('Which wire is the mistake in this blink circuit?', ['Pin 13 to resistor', 'Resistor to LED anode', 'LED anode to GND', 'LED cathode to GND'], 2,
         { concept: 'LED polarity', why: 'The anode (+) must face the pin side. Wiring the anode to GND reverses the LED, so it never lights.', retry: 'Which of the LED legs should touch GND?' }),
       mcq('Why does the LED need a resistor?', ['To limit current and protect the LED', 'To reverse the current', 'To increase the supply voltage'], 0,
-        { concept: 'Current limiting', why: 'A full answer says the resistor limits the current so the LED is not damaged.', retry: 'Mention what the resistor does to the current.' }),
+        { concept: 'Current limiting', why: 'The resistor limits the current so the LED is not damaged.', retry: 'What does the resistor do to the current?' }),
     ])),
   l11: E(3, mcq('Why does the LED turn off when you release the button?', ['The button breaks the circuit, so no current can flow', 'The Arduino resets', 'The LED forgets its state'], 0,
     { concept: 'Switch as an open circuit', why: 'Released, the button leaves a gap in the loop. Without a complete path from 5V to GND, no current flows and the LED goes dark.', retry: 'Does current flow when the loop has a gap?', review: 1 })),
@@ -214,7 +214,7 @@ export const QUIZZES: Record<string, Entry> = {
       identify('Which sensor tells the smart home that it is dark?', ['PIR', 'LDR', 'DHT22'], 1,
         { concept: 'Choosing sensors', why: 'The LDR measures brightness. The PIR senses motion and the DHT22 measures temperature and humidity.', retry: 'Which sensor reacts to light?' }),
       mcq('Why do we test every combination of inputs?', ['To catch bugs in cases we might otherwise miss', 'To make the board run faster', 'To avoid checking the output'], 0,
-        { concept: 'Testing', why: 'A good answer says that each combination can behave differently, so testing all of them finds bugs and shows the program is correct.', retry: 'Think about what could go wrong in a combination you did not try.' }),
+        { concept: 'Testing', why: 'Each combination can behave differently, so testing all of them helps find bugs.', retry: 'Think about what could go wrong in a combination you did not try.' }),
     ])),
 };
 

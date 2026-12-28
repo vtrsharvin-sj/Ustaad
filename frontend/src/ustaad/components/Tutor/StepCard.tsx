@@ -34,6 +34,8 @@ export interface StepCardProps {
   sessionReady: boolean;
   /** The quiz answer box, when this is an unanswered quiz step. */
   quizSlot?: ReactNode;
+  /** The question actually shown by the quiz control. */
+  quizPrompt?: string;
 }
 
 export const StepCard = memo(function StepCard(p: StepCardProps) {
@@ -55,11 +57,13 @@ export const StepCard = memo(function StepCard(p: StepCardProps) {
         <h2 id="u-tutor-step-heading" className="ustaad-step-heading u-tutor__heading">{p.heading}</h2>
       </div>
       <TranslationNotice status={p.translation.status} error={p.translation.error} onRetry={p.translation.retry} />
-      <StructuredText text={p.content} />
+      {/* QuizCard and AssessmentRunner render the authored question and its controls.
+          The legacy step body can contain a different question and input instructions. */}
+      {cur.type !== 'quiz' && <StructuredText text={p.content} />}
       {p.quizSlot}
 
       <div className="ustaad-step-tools">
-        <NarrationControls text={`${p.heading}. ${p.content}`} lang={p.lang} id={p.narrationId} />
+        <NarrationControls text={`${p.heading}. ${cur.type === 'quiz' ? p.quizPrompt ?? '' : p.content}`} lang={p.lang} id={p.narrationId} />
       </div>
 
       {cur.type === 'wire' && <DifficultySelect lesson={p.lesson} step={p.step} />}

@@ -54,7 +54,7 @@ describe('route table', () => {
     }
     expect(host.querySelector('.u-hero__greeting')?.textContent).toMatch(/good (morning|afternoon|evening)/i);
     expect(host.querySelector('h1')?.textContent).toBe('Electronics & Arduino');
-    expect(host.querySelector('a[href="/editor"]')).toBeTruthy();
+    expect(host.querySelector('a[href^="/learn/"][href*="simulator=1"]')).toBeTruthy();
     expect(host.querySelector('a.u-hero__go')?.getAttribute('href')).toBe('/learn/l1');
   });
 

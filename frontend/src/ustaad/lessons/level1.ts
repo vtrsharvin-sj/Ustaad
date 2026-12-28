@@ -16,7 +16,7 @@ const RAW: LessonV1[] = [
   {type:'wire',heading:'Look at the canvas',
    content:'Look at the Velxio canvas on the left. You can see three parts:\n• Arduino Uno — the microcontroller brain\n• 220Ω Resistor — protects the LED\n• Red LED — will light up when correctly wired\n\nTry clicking on the LED in the canvas to inspect its pins A and C.\n\nIn the next lesson you will wire them all together.'},
   {type:'quiz',heading:'Which leg is the anode?',
-   content:'Which option correctly describes the longer leg of an LED?',
+   content:'Question: An LED has two legs. The longer leg is the _____ and it should connect toward _____.\n\nA) cathode, GND\nB) anode, power\nC) anode, GND\n\nType your answer (A, B, or C).',
    keywords:['b','anode','power','positive','longer']},
  ],
  code:'// Lesson 1 — Explore the LED\n// No code yet — focus on the hardware\nvoid setup() {}\nvoid loop() {}',

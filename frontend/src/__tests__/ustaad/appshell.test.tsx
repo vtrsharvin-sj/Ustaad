@@ -68,9 +68,10 @@ describe('AppShell', () => {
   });
   it('renders a link for every registered page plus the simulator', async () => {
     await renderShell('/');
-    for (const path of ['/', '/learn', '/projects', '/playground', '/achievements', '/settings', '/about', '/editor']) {
+    for (const path of ['/', '/learn', '/projects', '/playground', '/achievements', '/settings', '/about']) {
       expect(host.querySelector(`.u-side a[href="${path}"]`), path).toBeTruthy();
     }
+    expect(host.querySelector('.u-side a[href^="/learn/"][href*="simulator=1"]')).toBeTruthy();
   });
   it('shows "Learner" when there is no display name', async () => {
     await renderShell('/');

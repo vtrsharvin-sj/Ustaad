@@ -77,12 +77,10 @@ describe('tutor quiz area (QuizCard)', () => {
     const spy = vi.spyOn(lessonSession, 'dispatch');
     try {
       await openWith('l4'); // real data: fill in the code, the answer is 1000
-      const input = q('input.ustaad-fill-input') as HTMLInputElement;
-      const set = async (v: string) => act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, v); input.dispatchEvent(new Event('input', { bubbles: true })); });
-      await set('500');
+      await click(q('[data-testid="choice-b"]'));
       await click(q('[data-testid="check-answer"]'));
       expect(spy.mock.calls.filter(([e]) => e.t === 'quizGraded')).toHaveLength(0);
-      await set('1000');
+      await click(q('[data-testid="choice-a"]'));
       await click(q('[data-testid="check-answer"]'));
       expect(spy.mock.calls.filter(([e]) => e.t === 'quizGraded' && e.correct === true)).toHaveLength(1);
     } finally {

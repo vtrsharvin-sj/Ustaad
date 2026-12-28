@@ -57,7 +57,7 @@ import { QuizFeedback } from '../Quiz/QuizFeedback';
 import { AssessmentRunner, type AssessmentMemory } from '../Quiz/AssessmentRunner';
 import { isDeterministicKind } from '../../core/quizGrader';
 import { resolveQuiz } from '../../core/quizSource';
-import { useLocalizedQuiz } from '../../lessons/localizeQuiz';
+import { localizeQuiz, useLocalizedQuiz } from '../../lessons/localizeQuiz';
 import { usePracticalCheck } from '../../hooks/usePracticalCheck';
 import { StepActions } from './StepActions';
 import { QuickActions } from './QuickActions';
@@ -179,6 +179,11 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
     const tok = ++showTokRef.current; // a newer call (step or language change) supersedes this one
     const s = l.steps[idx];
     if (!s) return;
+    const question = resolveQuiz(s, l.id, idx);
+    if (question) {
+      playTts(localizeQuiz(l.id, question, toLng(lg)).prompt, lg, stepNarrationId(l.id, idx, lg));
+      return;
+    }
     if (lg === 'en-IN') {
       playTts(`${s.heading}. ${s.content}`, lg, stepNarrationId(l.id, idx, lg));
       return;
@@ -414,6 +419,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
             fill={fill}
             stepDone={stepDone}
             sessionReady={session.status === 'ready'}
+            quizPrompt={quizDef?.prompt}
             quizSlot={quizOpen && quizDef && lesson ? (isAssessment ? (
               <>
                 <AssessmentRunner

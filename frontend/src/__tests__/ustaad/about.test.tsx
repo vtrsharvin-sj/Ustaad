@@ -57,8 +57,8 @@ describe('About page', () => {
       'https://github.com/wokwi/rp2040js',
       'https://github.com/vtrsharvin-sj/Ustaad',
       'https://www.gnu.org/licenses/agpl-3.0.html',
-      '/editor',
     ]) expect(hrefs, h).toContain(h);
+    expect(hrefs.some(h => h?.startsWith('/learn/') && h.includes('simulator=1'))).toBe(true);
     for (const a of host.querySelectorAll('a[href^="http"]')) {
       expect(a.getAttribute('target')).toBe('_blank');
       expect(a.getAttribute('rel')).toContain('noopener');

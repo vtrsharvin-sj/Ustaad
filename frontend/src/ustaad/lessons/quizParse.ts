@@ -52,7 +52,7 @@ export function deriveAnswer(options: { id: string; text: string }[], keywords: 
 }
 
 export function parseOpenPrompt(content: string): string {
-  const body = content.split(/\r?\n\s*\r?\n/)[0] ?? content;
+  const body = content.split(/\r?\n/).filter(line => !/^\s*type your (answer|output)\b/i.test(line)).join('\n').split(/\r?\n\s*\r?\n/)[0] ?? content;
   return body.replace(/^\s*Question:\s*/i, '').trim();
 }
 
