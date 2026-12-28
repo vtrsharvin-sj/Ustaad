@@ -17,20 +17,24 @@
 .u-tc--review { border-top-color: var(--u-border-strong, var(--u-border, #2a3652)); }
 .u-tc__art { display: flex; justify-content: center; min-height: 56px; }
 .u-tc { position: relative; }
-.u-tc__confetti { position: absolute; top: 58px; left: 50%; pointer-events: none; z-index: 2; }
-.u-tc__confetti i {
-  position: absolute; width: 7px; height: 11px; border-radius: 2px;
-  background: hsl(calc(var(--i) * 37 + 25) 85% 58%);
-  animation: u-tc-pop 950ms cubic-bezier(.15,.7,.25,1) both;
-  animation-delay: calc(mod(var(--i), 4) * 20ms);
+/* Render outside the scrolling tutor panel so the burst stays visible. */
+.u-topic-celebration {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10000;
 }
-@keyframes u-tc-pop {
-  0% { opacity: 0; transform: rotate(var(--angle)) translateY(0) scale(.4); }
-  18% { opacity: 1; }
-  65% { opacity: 1; transform: rotate(var(--angle)) translateY(-90px) rotate(180deg); }
-  100% { opacity: 0; transform: rotate(var(--angle)) translateY(-110px) rotate(280deg) scale(.5); }
+.u-topic-celebration i {
+  position: absolute; top: -18px; left: var(--confetti-x);
+  width: 9px; height: 15px; border-radius: 2px; background: var(--confetti-color);
+  opacity: 0;
+  animation: u-topic-fall var(--confetti-duration) ease-in var(--confetti-delay) both;
 }
-@media (prefers-reduced-motion: reduce) { .u-tc__confetti { display: none; } }
+.u-topic-celebration i:nth-child(3n) { width: 8px; height: 8px; border-radius: 50%; }
+@keyframes u-topic-fall {
+  0% { opacity: 0; transform: translate(0, -20px) rotate(0); }
+  8% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--confetti-drift), 75vh) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) { .u-topic-celebration { display: none; } }
 .u-tc__reviewmark {
   padding: 14px; box-sizing: content-box; border-radius: 50%;
   color: var(--u-success, #10b981); border: 2px solid var(--u-success, #10b981);

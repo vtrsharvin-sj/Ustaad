@@ -4,6 +4,7 @@
 //  - review (the topic was already complete): a quiet "Topic reviewed" summary with no XP claims
 // Everything shown comes from the progress document and the award record; nothing is estimated.
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowRight, Check, Map, RotateCcw } from 'lucide-react';
 import { moduleStatus, nextTopicAfter, type ModuleStatus } from '../../core/celebration';
 import { ACHIEVEMENTS } from '../../core/gamification';
@@ -78,12 +79,18 @@ export function TopicCompleteView(p: TopicCompleteViewProps) {
       data-variant={p.review ? 'review' : 'new'}
       aria-label={p.review ? t('complete.topic.reviewedTitle', { num: p.lesson.num }) : t('complete.topic.title', { num: p.lesson.num })}
     >
-      {!p.review && !p.reducedMotion && (
-        <div className="u-tc__confetti" aria-hidden="true">
-          {Array.from({ length: 20 }, (_, i) => (
-            <i key={i} style={{ '--i': i, '--angle': `${i * 18}deg` } as React.CSSProperties} />
+      {!p.review && !p.reducedMotion && typeof document !== 'undefined' && createPortal(
+        <div className="u-topic-celebration" aria-hidden="true" key={p.lesson.id}>
+          {Array.from({ length: 64 }, (_, i) => (
+            <i key={i} style={{
+              '--confetti-x': `${(i * 37 % 100)}%`,
+              '--confetti-drift': `${(i * 29 % 180) - 90}px`,
+              '--confetti-delay': `${(i % 12) * 35}ms`,
+              '--confetti-duration': `${1500 + (i % 7) * 110}ms`,
+              '--confetti-color': ['#f59e0b', '#14b8a6', '#6366f1', '#f472b6', '#38bdf8'][i % 5],
+            } as React.CSSProperties} />
           ))}
-        </div>
+        </div>, document.body
       )}
       <div className="u-tc__art" aria-hidden="true">
         {p.review ? <Check size={28} strokeWidth={2.5} className="u-tc__reviewmark" /> : <SuccessIllustration size={112} />}
