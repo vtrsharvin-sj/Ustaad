@@ -1,4 +1,4 @@
-import { ChevronDown, CircuitBoard, Info, RotateCcw, Settings } from 'lucide-react';
+import { ChevronDown, CircuitBoard, Info, LogIn, LogOut, RotateCcw, Settings } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { NAV_ITEMS, SIMULATOR_ITEM } from './navConfig';
@@ -17,16 +17,21 @@ export function initialsOf(name: string): string {
 export interface ProfileMenuProps {
   /** Display name from the progress profile. "Learner" is used when absent. */
   displayName?: string;
+  accountEmail?: string;
+  accountStatus?: 'saved' | 'offline' | 'saving';
+  onSignIn?: () => void;
+  onSignOut?: () => void;
 }
 
 /** Profile menu. Items are limited to destinations that exist today. */
-export function ProfileMenu({ displayName }: ProfileMenuProps) {
+export function ProfileMenu({ displayName, accountEmail, accountStatus, onSignIn, onSignOut }: ProfileMenuProps) {
   const { t } = useUstaadT();
   const navigate = useNavigate();
   const name = displayName?.trim() || t('profile.learner');
   const avail = (id: string) => NAV_ITEMS.find((i) => i.id === id && i.available);
 
   const items: MenuItem[] = [];
+  if (onSignIn) items.push({ id: 'sign-in', label: t('profile.signIn'), icon: <LogIn size={16} />, onSelect: onSignIn });
   if (avail('settings')) {
     items.push({ id: 'settings', label: t('nav.settings'), icon: <Settings size={16} />, onSelect: () => navigate('/settings') });
   }
@@ -39,6 +44,7 @@ export function ProfileMenu({ displayName }: ProfileMenuProps) {
     icon: <RotateCcw size={16} />,
     onSelect: () => navigate('/onboarding?replay=1'),
   });
+  if (onSignOut) items.push({ id: 'sign-out', label: t('profile.signOut'), icon: <LogOut size={16} />, onSelect: onSignOut });
   items.push({
     id: 'simulator',
     label: t(SIMULATOR_ITEM.labelKey),
@@ -58,7 +64,10 @@ export function ProfileMenu({ displayName }: ProfileMenuProps) {
           <span className="u-avatar u-avatar--lg" aria-hidden="true">{initialsOf(name)}</span>
           <div className="u-profile__meta">
             <div className="u-profile__name">{name}</div>
-            <div className="u-profile__note">{t('profile.storedOnDevice')}</div>
+            {accountEmail && <div className="u-profile__note">{accountEmail}</div>}
+            <div className="u-profile__note">{accountStatus
+              ? t(accountStatus === 'offline' ? 'profile.syncOffline' : accountStatus === 'saving' ? 'profile.syncSaving' : 'profile.syncSaved')
+              : t('profile.storedOnDevice')}</div>
           </div>
         </div>
       }

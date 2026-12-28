@@ -38,6 +38,11 @@
     "ta": "தமிழ்"
   },
   "profile": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "syncSaved": "Synced to your account",
+    "syncSaving": "Syncing your account",
+    "syncOffline": "Cloud sync unavailable",
     "learner": "Learner",
     "menu": "Profile menu",
     "storedOnDevice": "Progress is saved on this device",

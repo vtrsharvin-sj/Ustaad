@@ -1,6 +1,6 @@
-import { ClerkProvider, useAuth, useClerk, useUser, UserButton } from '@clerk/react';
+import { ClerkProvider, useAuth, useClerk, useUser } from '@clerk/react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { LogIn, Cloud, CloudOff } from 'lucide-react';
+import { ProfileMenu } from './AppShell/ProfileMenu';
 import { selectStorageOwner } from '../services/storage/db';
 import { bootstrapAccount, localSnapshot, pushAccount, reconcileAccount } from '../services/accountSync';
 import { progressStore } from '../services/progressStore';
@@ -97,25 +97,22 @@ export function AuthRoot({ children }: { children: ReactNode }) {
   return <ClerkProvider publishableKey={key}><AccountGate>{children}</AccountGate></ClerkProvider>;
 }
 
-function SignedInControl() {
+function SignedInControl({ displayName }: { displayName?: string }) {
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
-  const { openSignIn } = useClerk();
+  const { openSignIn, signOut } = useClerk();
   const sync = useContext(SyncContext);
   if (!isLoaded) return null;
-  if (!isSignedIn) return <button type="button" className="u-chip" onClick={() => openSignIn()}>
-    <LogIn size={16} aria-hidden="true" /> Sign in
-  </button>;
-  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-    <span title={sync === 'offline' ? 'Cloud sync unavailable; saved on this device' : 'Account sync'}
-      aria-label={sync === 'offline' ? 'Cloud sync unavailable' : 'Account sync active'}>
-      {sync === 'offline' ? <CloudOff size={16} /> : <Cloud size={16} />}
-    </span>
-    <span className="u-profile__label">{user?.primaryEmailAddress?.emailAddress}</span>
-    <UserButton />
-  </span>;
+  const email = user?.primaryEmailAddress?.emailAddress;
+  return <ProfileMenu
+    displayName={isSignedIn ? user?.fullName || user?.firstName || user?.username || email || displayName : displayName}
+    accountEmail={isSignedIn ? email : undefined}
+    accountStatus={isSignedIn ? (sync === 'guest' ? undefined : sync) : undefined}
+    onSignIn={!isSignedIn ? () => void openSignIn() : undefined}
+    onSignOut={isSignedIn ? () => void signOut() : undefined}
+  />;
 }
 
-export function AccountControl() {
-  return key ? <SignedInControl /> : null;
+export function AccountControl({ displayName }: { displayName?: string }) {
+  return key ? <SignedInControl displayName={displayName} /> : <ProfileMenu displayName={displayName} />;
 }

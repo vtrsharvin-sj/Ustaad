@@ -6,7 +6,6 @@ import { useDisplayName, useResolvedTheme } from '../../hooks/useShellState';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { LanguageSelect } from './LanguageSelect';
 import { NAV_ITEMS, SIMULATOR_ITEM } from './navConfig';
-import { ProfileMenu } from './ProfileMenu';
 import { TeacherBadge } from './TeacherBadge';
 import { AccountControl } from '../AuthRoot';
 
@@ -50,8 +49,7 @@ export function TopBar({ onOpenMenu }: TopBarProps) {
         icon={theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       />
-      <AccountControl />
-      <ProfileMenu displayName={displayName} />
+      <AccountControl displayName={displayName} />
     </header>
   );
 }
