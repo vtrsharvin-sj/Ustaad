@@ -2,7 +2,7 @@
 import { storageOwner } from './db';
 
 export const PREFS_KEY = 'ustaad-prefs-v1';
-const prefsKey = () => storageOwner() ? `${PREFS_KEY}:${storageOwner()}` : PREFS_KEY;
+export const prefsKey = () => storageOwner() ? `${PREFS_KEY}:${storageOwner()}` : PREFS_KEY;
 
 export type PrefLang = 'en-IN' | 'hi-IN' | 'ta-IN';
 /** 'auto' = Sarvam first, and the browser voice is offered (never forced) when Sarvam is unavailable. */
@@ -137,7 +137,7 @@ let cached: { raw: string | null; prefs: Prefs } | null = null;
 export function getPrefsSnapshot(): Prefs {
   let raw: string | null = null;
   try {
-    raw = localStorage.getItem(PREFS_KEY);
+    raw = localStorage.getItem(prefsKey());
   } catch {
     /* unavailable: defaults */
   }
@@ -150,7 +150,7 @@ export function getPrefsSnapshot(): Prefs {
 export function subscribePrefs(fn: () => void): () => void {
   prefsListeners.add(fn);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === null || e.key === PREFS_KEY) fn();
+    if (e.key === null || e.key === prefsKey()) fn();
   };
   if (typeof window !== 'undefined') window.addEventListener('storage', onStorage);
   return () => {

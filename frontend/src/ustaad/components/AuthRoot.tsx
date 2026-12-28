@@ -2,9 +2,12 @@ import { ClerkProvider, useAuth, useClerk, useUser } from '@clerk/react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ProfileMenu } from './AppShell/ProfileMenu';
 import { selectStorageOwner } from '../services/storage/db';
-import { bootstrapAccount, localSnapshot, pushAccount, reconcileAccount } from '../services/accountSync';
+import { bootstrapAccount, syncAccount, type LearningSnapshot } from '../services/accountSync';
 import { progressStore } from '../services/progressStore';
 import { topicWorkspace } from '../services/topicWorkspace';
+import { projectWorkspace } from '../services/projectWorkspace';
+import { subscribePrefs } from '../services/storage/prefs';
+import { subscribeTheme } from '../../lib/theme';
 
 type SyncState = 'guest' | 'saved' | 'saving' | 'offline';
 const SyncContext = createContext<SyncState>('guest');
@@ -18,6 +21,7 @@ export interface AccountProfile {
   signIn?: () => void;
   signUp?: () => void;
   editProfile?: () => void;
+  signOut?: () => void;
 }
 const AccountContext = createContext<AccountProfile>({ configured: false, signedIn: false });
 export const useAccountProfile = () => useContext(AccountContext);
@@ -34,9 +38,9 @@ function AccountGate({ children }: { children: ReactNode }) {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [sync, setSync] = useState<SyncState>('guest');
-  const revision = useRef(0);
-  const fingerprint = useRef('');
-  const busy = useRef(false);
+  const base = useRef<LearningSnapshot | null>(null);
+  const pending = useRef<Promise<void> | null>(null);
+  const syncNowRef = useRef<(() => Promise<void>) | null>(null);
 
   useEffect(() => {
     if (!ready || !userId || owner.current !== userId || !accountName) return;
@@ -60,8 +64,7 @@ function AccountGate({ children }: { children: ReactNode }) {
     setError('');
     void bootstrapAccount(() => tokenRef.current()).then((result) => {
       if (!active) return;
-      revision.current = result.revision;
-      fingerprint.current = result.fingerprint;
+      base.current = result.snapshot;
       setSync('saved');
       setReady(true);
     }).catch((e: unknown) => {
@@ -72,33 +75,41 @@ function AccountGate({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready || !userId) return;
-    const syncNow = async () => {
-      if (busy.current) return;
-      busy.current = true;
-      try {
-        await progressStore.flush();
-        const snapshot = await localSnapshot();
-        const next = JSON.stringify(snapshot);
-        if (next === fingerprint.current) { setSync('saved'); return; }
-        setSync('saving');
-        revision.current = await pushAccount(() => tokenRef.current(), revision.current, snapshot);
-        fingerprint.current = next;
-        setSync('saved');
-      } catch (e) {
-        if (e instanceof Error && e.message === 'conflict') {
-          try {
-            await topicWorkspace.flush();
-            await progressStore.flush();
-            await reconcileAccount(() => tokenRef.current());
-            window.location.reload();
-          } catch { setSync('offline'); }
-        } else setSync('offline');
-      } finally { busy.current = false; }
+    const syncNow = (): Promise<void> => {
+      if (pending.current) return pending.current;
+      if (!base.current || owner.current !== userId) return Promise.resolve();
+      const task = (async () => {
+        try {
+          await topicWorkspace.flush();
+          await projectWorkspace.flush();
+          await progressStore.flush();
+          setSync('saving');
+          base.current = await syncAccount(() => tokenRef.current(), base.current!);
+          setSync('saved');
+        } catch { setSync('offline'); }
+      })();
+      pending.current = task;
+      void task.finally(() => { if (pending.current === task) pending.current = null; });
+      return task;
     };
+    syncNowRef.current = syncNow;
+    let debounce: number | undefined;
+    const schedule = () => {
+      window.clearTimeout(debounce);
+      debounce = window.setTimeout(() => void syncNow(), 2500);
+    };
+    const unsubscribeProgress = progressStore.subscribe(schedule);
+    const unsubscribePrefs = subscribePrefs(schedule);
+    const unsubscribeTheme = subscribeTheme(schedule);
     const timer = window.setInterval(() => void syncNow(), 15000);
     const onVisible = () => { if (document.visibilityState === 'visible') void syncNow(); };
     document.addEventListener('visibilitychange', onVisible);
-    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); };
+    return () => {
+      clearInterval(timer); window.clearTimeout(debounce);
+      unsubscribeProgress(); unsubscribePrefs(); unsubscribeTheme();
+      syncNowRef.current = null;
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [ready, userId]);
 
   if (!isLoaded || !ready) {
@@ -116,6 +127,11 @@ function AccountGate({ children }: { children: ReactNode }) {
       email: user?.primaryEmailAddress?.emailAddress,
       signIn: () => void openSignIn(), signUp: () => void openSignUp(),
       editProfile: () => void openUserProfile(),
+      signOut: () => { void (async () => {
+        await syncNowRef.current?.();
+        await syncNowRef.current?.();
+        await signOut();
+      })(); },
     }}>{children}</AccountContext.Provider>
   </SyncContext.Provider>;
 }
@@ -128,7 +144,8 @@ export function AuthRoot({ children }: { children: ReactNode }) {
 function SignedInControl({ displayName }: { displayName?: string }) {
   const { isSignedIn, isLoaded } = useAuth();
   const { user } = useUser();
-  const { openSignIn, signOut } = useClerk();
+  const { openSignIn } = useClerk();
+  const account = useAccountProfile();
   const sync = useContext(SyncContext);
   if (!isLoaded) return null;
   const email = user?.primaryEmailAddress?.emailAddress;
@@ -137,7 +154,7 @@ function SignedInControl({ displayName }: { displayName?: string }) {
     accountEmail={isSignedIn ? email : undefined}
     accountStatus={isSignedIn ? (sync === 'guest' ? undefined : sync) : undefined}
     onSignIn={!isSignedIn ? () => void openSignIn() : undefined}
-    onSignOut={isSignedIn ? () => void signOut() : undefined}
+    onSignOut={isSignedIn ? account.signOut : undefined}
   />;
 }
 
