@@ -403,5 +403,43 @@ async def score_quiz(req: ScoreQuizRequest):
         return _keyword_score(req.answer, req.expected_keywords)
 
 
+class SearchDocument(_Strict):
+    id: str = Field(min_length=1, max_length=30, pattern=r"^l[0-9]+$")
+    text: str = Field(min_length=1, max_length=700)
+
+
+class TopicSearchRequest(_Strict):
+    query: str = Field(min_length=2, max_length=200)
+    documents: list[SearchDocument] = Field(min_length=1, max_length=50)
+
+
+@ai.post("/topic-search")
+async def topic_search(req: TopicSearchRequest):
+    """Rank the supplied course topics using Token Factory embeddings."""
+    if not KEY:
+        return _not_configured()
+    try:
+        inputs = ["task: search result | query: " + req.query] + [
+            "title: " + d.id + " | text: " + d.text for d in req.documents
+        ]
+        async with _client() as c:
+            r = await c.post(f"{SARVAM}/v2/embeddings", headers=hdr(),
+                             json={"model": "embeddinggemma-2", "input": inputs})
+        r.raise_for_status()
+        rows = sorted(r.json()["data"], key=lambda x: x["index"])
+        if len(rows) != len(inputs) or [x["index"] for x in rows] != list(range(len(inputs))):
+            raise ValueError("Invalid embedding indices")
+        vectors = [x["embedding"] for x in rows]
+        query = vectors[0]
+        if not query or any(len(v) != len(query) for v in vectors):
+            raise ValueError("Invalid embedding dimensions")
+        scores = [sum(a * b for a, b in zip(query, v)) for v in vectors[1:]]
+        ranked = sorted(zip(req.documents, scores), key=lambda pair: pair[1], reverse=True)
+        _note_upstream_ok()
+        return {"ids": [d.id for d, _ in ranked[:8]], "model": "embeddinggemma-2"}
+    except Exception as e:
+        return _map_exception(e)
+
+
 # Must stay last: include_router copies the routes registered so far.
 router.include_router(ai)

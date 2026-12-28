@@ -1,4 +1,13 @@
 {
+  "topicSearch": {
+    "label": "Find a topic by meaning",
+    "placeholder": "e.g. make an LED blink",
+    "go": "Search",
+    "busy": "Searching…",
+    "results": "Suggested topics",
+    "local": "Showing local matches",
+    "empty": "No matching topics found."
+  },
   "accountSetup": {
     "title": "Choose how to learn",
     "description": "Sign in to sync your learning and projects across devices, or continue as a guest on this device.",

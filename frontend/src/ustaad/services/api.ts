@@ -292,6 +292,20 @@ export interface ScoreQuizRequest {
   answer: string;
   expected_keywords: string[];
 }
+
+/** Search course topics by meaning using Sarvam Token Factory embeddings. */
+export async function searchTopics(query: string, documents: { id: string; text: string }[], opts?: CallOptions): Promise<string[]> {
+  return call({
+    path: '/api/ustaad/topic-search',
+    init: jsonInit({ query, documents }),
+    idempotent: false,
+    parse: async (res) => {
+      const data = await readJson<{ ids?: unknown }>(res);
+      if (!Array.isArray(data.ids) || !data.ids.every((id) => typeof id === 'string')) throw new AiError('server');
+      return data.ids as string[];
+    },
+  }, opts);
+}
 export interface ScoreQuizResult {
   correct: boolean;
   score: number;
