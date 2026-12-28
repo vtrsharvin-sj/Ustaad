@@ -56,9 +56,9 @@ function ShellFrame({ children }: { children?: ReactNode }) {
           <ErrorBoundary key={pathname} label={t('app.name')}>
             {import.meta.env.MODE === 'pages' && (
               <aside className="u-demo-note">
-                {lng.startsWith('hi') ? 'वेब डेमो · मूल Arduino उदाहरण चलाएँ। ESP32 और बदले हुए कोड के लिए कंपाइलर सर्वर चाहिए।'
-                  : lng.startsWith('ta') ? 'இணைய முன்னோட்டம் · அசல் Arduino எடுத்துக்காட்டுகளை இயக்கலாம். ESP32 மற்றும் மாற்றிய நிரலுக்குத் தொகுப்புச் சேவையகம் தேவை.'
-                  : 'Web workspace · Arduino starters run here. Edited code and ESP32 require a compiler server.'}
+                {lng.startsWith('hi') ? 'वेब डेमो · मूल Arduino उदाहरण चलाएँ। ESP32 के लिए डेस्कटॉप कंपाइलर चाहिए।'
+                  : lng.startsWith('ta') ? 'இணைய முன்னோட்டம் · அசல் Arduino எடுத்துக்காட்டுகளை இயக்கலாம். ESP32க்கு டெஸ்க்டாப் தொகுப்பி தேவை.'
+                  : 'Web workspace · Compile Arduino Uno, Nano and Mega sketches. ESP32 requires the desktop compiler.'}
               </aside>
             )}
             {children ?? <Outlet />}

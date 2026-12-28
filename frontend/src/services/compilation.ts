@@ -279,8 +279,22 @@ export async function compileCode(
       const hex = await findStarter(board, files[0].content);
       if (hex) return {success:true, hex_content:hex, stdout:'Running the precompiled starter.', stderr:''};
     }
-    return {success:false, stdout:'', stderr:'',
-      error:'This build needs a compiler server. Try the original Arduino starter in the web demo.'};
+    const avrBoard = board === 'arduino:avr:nano' ? 'arduino:avr:nano:cpu=atmega328' : board;
+    if (extras?.forHardware || getApiBase() === '/api' ||
+        !['arduino:avr:uno','arduino:avr:nano:cpu=atmega328','arduino:avr:mega'].includes(avrBoard)) {
+      return {success:false, stdout:'', stderr:'', error:'The web compiler supports Arduino Uno, Nano and Mega. Other boards require the desktop compiler.'};
+    }
+    try {
+      const response = await fetch(getApiBase() + '/compile/avr', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({board:avrBoard, files}), signal:AbortSignal.timeout(120000),
+      });
+      if (!response.ok) return {success:false, stdout:'', stderr:'', error:response.status === 429
+        ? 'The shared compiler is busy. Please try again later.' : 'The compiler could not process this sketch.'};
+      return await response.json() as CompileResult;
+    } catch {
+      return {success:false, stdout:'', stderr:'', error:'The compiler is unreachable. Please try again.'};
+    }
   }
 
   // Python alone, for a compiler of C++: a main.py on a board that does not run
