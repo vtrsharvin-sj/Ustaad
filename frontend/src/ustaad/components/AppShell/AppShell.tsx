@@ -54,11 +54,11 @@ function ShellFrame({ children }: { children?: ReactNode }) {
         <RecoveryBanner />
         <main id="u-main" ref={main} tabIndex={-1} className="u-main">
           <ErrorBoundary key={pathname} label={t('app.name')}>
-            {import.meta.env.MODE === 'pages' && !import.meta.env.VITE_API_BASE && (
+            {import.meta.env.MODE === 'pages' && (
               <aside className="u-demo-note">
-                {lng.startsWith('hi') ? 'वेब डेमो · मूल Arduino उदाहरण चलाएँ। AI, ESP32 और बदले हुए कोड के लिए सर्वर चाहिए।'
-                  : lng.startsWith('ta') ? 'இணைய முன்னோட்டம் · அசல் Arduino எடுத்துக்காட்டுகளை இயக்கலாம். AI, ESP32 மற்றும் மாற்றிய நிரலுக்குச் சேவையகம் தேவை.'
-                  : 'Web demo · Run original Arduino starters here. AI, ESP32 and edited code require a server.'}
+                {lng.startsWith('hi') ? 'वेब डेमो · मूल Arduino उदाहरण चलाएँ। ESP32 और बदले हुए कोड के लिए कंपाइलर सर्वर चाहिए।'
+                  : lng.startsWith('ta') ? 'இணைய முன்னோட்டம் · அசல் Arduino எடுத்துக்காட்டுகளை இயக்கலாம். ESP32 மற்றும் மாற்றிய நிரலுக்குத் தொகுப்புச் சேவையகம் தேவை.'
+                  : 'Web workspace · Arduino starters run here. Edited code and ESP32 require a compiler server.'}
               </aside>
             )}
             {children ?? <Outlet />}

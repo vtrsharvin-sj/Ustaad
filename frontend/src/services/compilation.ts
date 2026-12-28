@@ -273,7 +273,7 @@ export async function compileCode(
     }
   ).__velxio_prebuilt_firmware__?.(files, board);
   if (prebuilt) return prebuilt;
-  if (import.meta.env.MODE === 'pages' && getApiBase() === '/api') {
+  if (import.meta.env.MODE === 'pages') {
     if (!extras?.forHardware && files.length === 1 && /\.ino$/i.test(files[0].name)) {
       const { findStarter } = await import('./starterFirmware');
       const hex = await findStarter(board, files[0].content);
