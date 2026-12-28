@@ -14,8 +14,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildFat16Image } from '../utils/fatImage';
 
-const have = (bin: string): boolean => spawnSync('which', [bin]).status === 0;
-const tools = have('fsck.fat') && have('mdir');
+// Optional Windows runner for the same Linux tools installed under WSL.
+const distro = process.env.FAT_TEST_WSL;
+const prefix = process.env.FAT_TEST_PREFIX ?? '';
+const wsl = ['-d', distro ?? '', '--exec'];
+const exe = (bin:string) => prefix ? prefix + (bin === 'fsck.fat' ? '/sbin/' : '/bin/') + bin : bin;
+const have = (bin: string): boolean => distro
+  ? spawnSync('wsl.exe', [...wsl, 'which', exe(bin)]).status === 0
+  : spawnSync('which', [bin]).status === 0;
+const tools = have('fsck.fat') && have('mdir') && have('mcopy');
 
 describe.skipIf(!tools)('FAT16 image vs dosfstools + mtools', () => {
   const enc = (t: string) => new TextEncoder().encode(t);
@@ -35,13 +42,15 @@ describe.skipIf(!tools)('FAT16 image vs dosfstools + mtools', () => {
 
       // -n: never modify; exit status 0 = clean. Its stdout names any
       // problem (bad "." / ".." entries, wrong chains, orphan clusters).
-      const fsck = spawnSync('fsck.fat', ['-n', '-v', path], { encoding: 'utf8' });
+      const image = distro ? execFileSync('wsl.exe', [...wsl,'wslpath','-a',path],{ encoding:'utf8' }).trim() : path;
+      const args = (bin:string) => distro ? [...wsl,exe(bin)] : [];
+      const fsck = spawnSync(distro ? 'wsl.exe' : 'fsck.fat', [...args('fsck.fat'),'-n', '-v', image], { encoding: 'utf8' });
       const report = fsck.stdout + fsck.stderr;
       expect(report, report).not.toMatch(/error|invalid|orphan|wrong/i);
       expect(fsck.status, report).toBe(0);
 
       // mdir -/ recurses; -b prints bare paths ("::/MUSIC/tracklist.txt").
-      const listing = execFileSync('mdir', ['-i', path, '-/', '-b', '::'], { encoding: 'utf8' });
+      const listing = execFileSync(distro ? 'wsl.exe' : 'mdir', [...args('mdir'),'-i', image, '-/', '-b', '::'], { encoding: 'utf8' });
       const paths = listing
         .split('\n')
         .map((l) => l.trim().replace(/^::\/?/, ''))
@@ -57,12 +66,12 @@ describe.skipIf(!tools)('FAT16 image vs dosfstools + mtools', () => {
       }
 
       // And the bytes come back through mtools intact.
-      const song = execFileSync('mcopy', ['-i', path, '::/MUSIC/album one/song.wav', '-'], {
+      const song = execFileSync(distro ? 'wsl.exe' : 'mcopy', [...args('mcopy'),'-i', image, '::/MUSIC/album one/song.wav', '-'], {
         encoding: 'buffer',
       });
       expect(song.length).toBe(1500);
       expect(song.every((b) => b === 9)).toBe(true);
-      const text = execFileSync('mcopy', ['-i', path, '::/MUSIC/tracklist.txt', '-'], {
+      const text = execFileSync(distro ? 'wsl.exe' : 'mcopy', [...args('mcopy'),'-i', image, '::/MUSIC/tracklist.txt', '-'], {
         encoding: 'utf8',
       });
       expect(text).toBe('Blue Monday\n');

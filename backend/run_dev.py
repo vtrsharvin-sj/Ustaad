@@ -2,7 +2,9 @@
 import sys
 import os
 
-sys.path.insert(0, r"c:\velxio\backend\.venv\Lib\site-packages")
+from pathlib import Path
+backend_dir = Path(__file__).resolve().parent
+sys.path.insert(0, str(backend_dir / '.venv' / 'Lib' / 'site-packages'))
 
 # arduino-cli must be on PATH for the compile routes
 cli_dir = r"C:\Users\vtrsh\AppData\Local\arduino-cli"

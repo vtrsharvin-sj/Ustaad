@@ -24,7 +24,10 @@ class MockWebSocket {
   onmessage: ((e: { data: string }) => void) | null = null;
   onclose: ((e: unknown) => void) | null = null;
   onerror: ((e: unknown) => void) | null = null;
-  constructor(public url: string) {
+  public url: string;
+  constructor(url: string) {
+    this.url = url;
+  
     MockWebSocket.instances.push(this);
   }
   send(data: string) {

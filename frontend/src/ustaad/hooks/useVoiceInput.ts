@@ -32,12 +32,14 @@ export function useVoiceInput(opts: VoiceInputOptions): VoiceInput {
   useEffect(() => { optsRef.current = opts; });
   const abortOff = useRef<(() => void) | null>(null);
 
+  /* eslint-disable react-hooks/refs -- the callbacks only read the ref when the recorder calls them, never during render */
   const recorder: Recorder = useMemo(
     () =>
       createRecorder(opts.deps !== undefined ? opts.deps : browserDeps(), {
         transcribe: (blob, signal) => apiStt(blob, optsRef.current.lang, { signal }),
         onTranscript: (text) => optsRef.current.onTranscript(text),
       }),
+    /* eslint-enable react-hooks/refs */
     // The recorder lives as long as the component; options are read through the ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],

@@ -6,7 +6,7 @@
  * across the face of a meter it ended on.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useSimulatorStore, keepWireShapes } from '../store/useSimulatorStore';
+import { useSimulatorStore } from '../store/useSimulatorStore';
 import { expandOrthogonalPoints } from '../utils/wireUtils';
 
 const PIN = [{ name: 'P', x: 0, y: 0, signals: [] }];

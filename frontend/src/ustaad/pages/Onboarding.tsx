@@ -249,7 +249,7 @@ function OnboardingFlow() {
           <h1 id={headingId} ref={heading} tabIndex={-1} className="u-onb__title">
             {t(titleKey)}
           </h1>
-          {step === 1 && <p className="u-onb__lead">{t('onboarding.language.subtitle')}</p>}
+          {step === 1 && <p className="u-onb__lead">{t('bench.goal')} {t('onboarding.language.subtitle')}</p>}
 
           {step === 1 && (
             <div role="radiogroup" aria-labelledby={headingId} className="u-onb__langs">

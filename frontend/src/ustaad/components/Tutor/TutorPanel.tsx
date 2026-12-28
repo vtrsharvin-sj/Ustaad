@@ -11,13 +11,10 @@
  * session (explicit "Got it", the circuit validator, a clean compile, a run, a graded quiz).
  * State lives in hooks (useLessonSession, useTutorChat, useTutorQuiz, useVoiceInput); this file wires them.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSimulatorStore } from '../../../store/useSimulatorStore';
 import { useCompileLogsStore } from '../../../store/useCompileLogsStore';
-import { LESSONS } from '../../lessons';
 import { openLessonPicker } from '../../services/lessonLauncher';
-import { startLesson } from '../../services/lessonSession';
 import { useLessonSession } from '../../hooks/useLessonSession';
 import { canAdvanceLabel } from '../../core/lessonMachine';
 import { classifyTopic } from '../../core/layout';
@@ -53,7 +50,15 @@ import { TutorHeader } from './TutorHeader';
 import { TutorStatus } from './TutorStatus';
 import { AiStatus } from './AiStatus';
 import { StepCard } from './StepCard';
-import { QuizAnswer } from './QuizAnswer';
+import { QuizCard } from '../Quiz/QuizCard';
+import { TopicComplete } from '../Celebration/TopicComplete';
+import { ModuleComplete } from '../Celebration/ModuleComplete';
+import { QuizFeedback } from '../Quiz/QuizFeedback';
+import { AssessmentRunner, type AssessmentMemory } from '../Quiz/AssessmentRunner';
+import { isDeterministicKind } from '../../core/quizGrader';
+import { resolveQuiz } from '../../core/quizSource';
+import { useLocalizedQuiz } from '../../lessons/localizeQuiz';
+import { usePracticalCheck } from '../../hooks/usePracticalCheck';
 import { StepActions } from './StepActions';
 import { QuickActions } from './QuickActions';
 import { ChatThread } from './ChatThread';
@@ -133,11 +138,18 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
     }),
     onReply: (text) => { if (autoVoice) playTts(text, lang); },
   });
+  const quizSource = useMemo(() => resolveQuiz(cur, lesson?.id, step), [cur, lesson?.id, step]);
+  // Hindi and Tamil text of the quiz; ids and answers (so grading) are unchanged.
+  const quizDef = useLocalizedQuiz(lesson?.id, quizSource);
+  // A module assessment: several questions run by AssessmentRunner. Its attempt lives in memory only (per topic start).
+  const isAssessment = !!quizDef?.questions?.length;
+  const assessMem = useRef<Record<string, AssessmentMemory>>({});
+  const practical = usePracticalCheck(quizDef?.kind === 'practical' && !isAssessment ? quizDef : null, lesson?.board);
   const quiz = useTutorQuiz(session, chat, (text) => { if (autoVoice) playTts(text, lang); }, (answer) => {
     if (!lesson) return;
     if (answersRef.current.id !== lesson.id) answersRef.current = { id: lesson.id, list: [] };
     answersRef.current.list.push(answer);
-  });
+  }, practical.check);
   const voice = useVoiceInput({
     lang,
     getSignal: session.getSignal,
@@ -184,7 +196,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
   const resetRef = useRef({ chat: chat.reset, quiz: quiz.reset });
   useEffect(() => { resetRef.current = { chat: chat.reset, quiz: quiz.reset }; });
   useEffect(() => {
-    if (lastStartRef.current !== session.startId) { lastStartRef.current = session.startId; resetRef.current.chat(); }
+    if (lastStartRef.current !== session.startId) { lastStartRef.current = session.startId; resetRef.current.chat(); assessMem.current = {}; }
     resetRef.current.quiz();
     if (!lesson) return;
     if (voiceRef.current && session.origin === 'user') void narrateStep(lesson, step, langRef.current, session.getSignal());
@@ -229,9 +241,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
         return;
       }
       session.goto(idx);
-      const text = session.machine.review ? t('tutor.topicReviewed', { num: lesson.num }) : t('tutor.topicDone', { num: lesson.num });
-      chat.push({ role: 'system', tone: 'good', text });
-      if (autoVoice) playTts(text, lang);
+      // The completion screen replaces the old chat bubble; the voice (if on) still says the result.\n      const text = session.machine.review ? t('tutor.topicReviewed', { num: lesson.num }) : t('tutor.topicDone', { num: lesson.num });\n      if (autoVoice) playTts(text, lang);
       return;
     }
     session.goto(idx); // persists, aborts this step's requests and stops narration
@@ -245,7 +255,9 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
   const quizSettled = quiz.settled || stepDone;
   const canAdvance = !!cur && (cur.type !== 'quiz' || quizSettled);
   const topicKind = lesson ? classifyTopic(lesson) : undefined;
-  const primary = primaryActionFor({ stepType: cur?.type ?? null, stepDone, needsAck: !!needsAck, wireMode, quizSettled, running });
+  const rawPrimary = primaryActionFor({ stepType: cur?.type ?? null, stepDone, needsAck: !!needsAck, wireMode, quizSettled, running });
+  // An assessment has its own Check and Next buttons inside the card: no footer Check answer.
+  const primary = isAssessment && rawPrimary === 'checkAnswer' ? 'next' : rawPrimary;
   // "Check my circuit": the deterministic validator answers in the thread. No AI, no network, no progress here:
   // a build step completes through the live circuit service, as it does for every wiring change.
   const runCircuitCheck = () => {
@@ -267,7 +279,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
     switch (primary) {
       case 'gotIt': session.acknowledge(); break;
       case 'checkCircuit': runCircuitCheck(); break;
-      case 'checkAnswer': void quiz.submit(cur); break;
+      case 'checkAnswer': void quiz.submit(cur, quizDef); break;
       case 'run': void editorActions.run(); break;
       default: goToStep(step + 1);
     }
@@ -341,11 +353,11 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
 
   // ── Text on screen ──
   const loc = lesson ? localizeLesson(lesson, toLng(lang)) : null;
-  const nextLesson = lesson ? LESSONS.find((l) => l.num === lesson.num + 1) : undefined;
-  const locNext = nextLesson ? localizeLesson(nextLesson, toLng(lang)) : null;
   const hasCard = !!lesson && !!cur && !isComplete;
 
-  const quizOpen = cur?.type === 'quiz' && quiz.status !== 'right' && !stepDone;
+  // The quiz card stays after a correct answer so its feedback (why, concept, XP) can be read; a completed topic can be practised again.
+  const quizOpen = cur?.type === 'quiz';
+  const describeAnswer = (q: NonNullable<typeof quizDef>, given: string) => q.options?.find((o) => o.id === given)?.text ?? given;
 
   return (
     <section
@@ -358,7 +370,6 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
       <TutorHeader
         avatar={avatar}
         topic={!fill && lesson && loc ? { num: lesson.num, title: loc.title, objective: loc.tagline, englishFallback: loc.fallback } : undefined}
-        stepLine={fill && lesson && cur && !isComplete ? `${t('lesson.stepProgress', { current: step + 1, total: lesson.steps.length })} · ${t(`tutor.stepKind.${cur.type}`)}` : undefined}
         xp={points}
         autoVoice={autoVoice}
         onToggleVoice={toggleVoice}
@@ -403,26 +414,51 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
             fill={fill}
             stepDone={stepDone}
             sessionReady={session.status === 'ready'}
-            quizSlot={quizOpen ? <QuizAnswer focusToken={voiceFocus} value={quiz.answer} onChange={quiz.setAnswer} onSubmit={() => void quiz.submit(cur)} checking={quiz.status === 'checking'} /> : undefined}
+            quizSlot={quizOpen && quizDef && lesson ? (isAssessment ? (
+              <>
+                <AssessmentRunner
+                  key={`${lesson.id}:${step}`}
+                  questions={quizDef.questions as NonNullable<typeof quizDef.questions>}
+                  board={lesson.board}
+                  attempt={(assessMem.current[lesson.id] ??= { current: null })}
+                  onFinish={(r) => { if (r.passed) quiz.markPassed(); }}
+                  onReviewConcept={(n) => { if (n !== step) goToStep(n); }}
+                  onWhy={aiOff ? undefined : (q) => void chat.ask(`The assessment question was: ${q.prompt}\nMy answer was marked wrong. Explain gently what I misunderstood and give me one hint, but do not tell me the final answer.`, t('quiz.whyWrong'))}
+                />
+                {quiz.status === 'right' && <QuizFeedback quiz={quizDef} correct xp={quiz.xp} isLast={step + 1 >= lesson.steps.length} nextText={t('quiz.nextAssessmentPassed')} />}
+              </>
+            ) : (
+              <QuizCard
+                quiz={quizDef}
+                focusToken={voiceFocus}
+                value={quiz.answer}
+                onChange={quiz.setAnswer}
+                onSubmit={() => void quiz.submit(cur, quizDef)}
+                checking={quiz.status === 'checking'}
+                result={quiz.result ? { correct: quiz.result.correct, offline: quiz.result.offline } : null}
+                showSubmit={stepDone && quiz.status !== 'right'}
+                practical={{ result: practical.result, onCheck: () => void quiz.submit(cur, quizDef) }}
+                feedback={quiz.result ? (
+                  <QuizFeedback
+                    quiz={quizDef}
+                    correct={quiz.result.correct}
+                    xp={quiz.result.correct ? quiz.xp : undefined}
+                    isLast={step + 1 >= lesson.steps.length}
+                    onRetry={quiz.result.correct ? undefined : quiz.retry}
+                    onReview={quiz.result.correct || quizDef.reviewConceptStep === undefined || quizDef.reviewConceptStep === step ? undefined : () => goToStep(quizDef.reviewConceptStep as number)}
+                    onWhy={quiz.result.correct || aiOff || chat.busy || !isDeterministicKind(quizDef.kind) ? undefined : () => void chat.ask(
+                      `The quiz question was: ${quizDef.prompt}\nMy answer was: "${describeAnswer(quizDef, quiz.answer)}" and it was marked wrong. Explain gently what I misunderstood and give me one hint, but do not tell me the final answer.`,
+                      t('quiz.whyWrong'),
+                    )}
+                  />
+                ) : undefined}
+              />
+            )) : undefined}
           />
         )}
 
-        {isComplete && lesson && (
-          <div className="ustaad-done-card u-tutor__done" data-testid="topic-done">
-            <Trophy size={32} aria-hidden="true" className="u-tutor__trophy" />
-            <h2 className="u-tutor__donetitle">{t('tutor.doneTitle', { num: lesson.num })}</h2>
-            <p>{t('tutor.doneXp', { xp: points })}</p>
-            <div className="u-tutor__donebtns">
-              {nextLesson && (
-                <button type="button" className="ustaad-next-btn u-tutor__primary" onClick={() => void startLesson(nextLesson)}>
-                  {t('tutor.doneNext', { num: nextLesson.num, title: locNext?.title ?? nextLesson.title })}
-                </button>
-              )}
-              <button type="button" className="u-tutor__nav" onClick={openLessonPicker}>{t('tutor.allTopics')}</button>
-              <button type="button" className="u-tutor__nav" onClick={() => goToStep(0)}>{t('tutor.repeat')}</button>
-            </div>
-          </div>
-        )}
+        {isComplete && lesson && <TopicComplete lesson={lesson} />}
+        <ModuleComplete />
 
         {compileError && (
           <div className="ustaad-error-pill u-tutor__alert" role="alert">
@@ -457,7 +493,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
             busy={chat.busy}
             primaryDisabled={
               (primary === 'gotIt' && session.status !== 'ready')
-              || (primary === 'checkAnswer' && (!quiz.answer.trim() || quiz.status === 'checking' || chat.busy))
+              || (primary === 'checkAnswer' && ((quizDef?.kind !== 'practical' && !quiz.answer.trim()) || quiz.status === 'checking' || chat.busy))
             }
             checking={quiz.status === 'checking'}
             onPrimary={onPrimary}

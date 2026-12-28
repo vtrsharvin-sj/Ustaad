@@ -23,6 +23,12 @@ export interface PopoverMenuProps {
   /** Static content shown above the items (not focusable). */
   header?: React.ReactNode;
   align?: 'start' | 'end';
+  /**
+   * The trigger's accessible name comes from its own content (which must then include the purpose, for
+   * example as visually hidden text). Use it when the trigger shows text, so the spoken name starts with
+   * what is on screen (WCAG 2.5.3). `label` still names the menu.
+   */
+  nameFromContent?: boolean;
 }
 
 /**
@@ -30,7 +36,7 @@ export interface PopoverMenuProps {
  * returns focus to the trigger, outside click closes.
  */
 export function PopoverMenu({
-  label, trigger, triggerClassName, items, kind = 'menu', header, align = 'end',
+  label, trigger, triggerClassName, items, kind = 'menu', header, align = 'end', nameFromContent = false,
 }: PopoverMenuProps) {
   const [open, setOpen] = useState(false);
   const menuId = useId();
@@ -92,7 +98,7 @@ export function PopoverMenu({
         ref={btn}
         type="button"
         className={triggerClassName}
-        aria-label={label}
+        aria-label={nameFromContent ? undefined : label}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}

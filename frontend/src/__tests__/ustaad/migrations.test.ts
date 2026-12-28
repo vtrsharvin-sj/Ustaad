@@ -55,3 +55,33 @@ describe('progress migrations', () => {
     expect(LEGACY_PROGRESS_KEY).toBe('ustaad-progress-v1');
   });
 });
+
+describe('damaged stored progress (task 17.4)', () => {
+  beforeEach(() => clearRecoveryState());
+  const damaged: unknown[] = [
+    { schema: 2, events: 'not a list', unlockedLevels: 'x', profile: 7 },
+    { schema: 2, events: [{ k: 'step' }], unlockedLevels: [1], profile: {}, weeklyGoal: 3 },
+    { schema: 2, events: [], unlockedLevels: [1], profile: null, weeklyGoal: 3 },
+    { schema: 2, events: [], unlockedLevels: ['1'], profile: {}, weeklyGoal: 3 },
+    { schema: 2, events: [], unlockedLevels: [1], profile: {}, weeklyGoal: 'three' },
+  ];
+  it.each(damaged.map((d, i) => [i, d] as const))('case %i: returns a usable default, keeps the stored data, and offers it for download', async (_i, bad) => {
+    const repos = createMemoryRepos();
+    await repos.progress.put(bad as never);
+    const doc = await loadProgress(repos, { storage: store(null), now: () => NOW });
+    expect(doc.events).toEqual([]);
+    expect(Array.isArray(doc.unlockedLevels)).toBe(true);
+    // Nothing was overwritten, and the recovery panel can hand back exactly what was stored.
+    expect(await repos.progress.get()).toEqual(bad);
+    const rec = getRecoveryState();
+    expect(rec?.error).toMatch(/damaged/);
+    expect(JSON.parse(rec!.raw!)).toEqual(bad);
+  });
+  it('a healthy document is returned as it is, with no recovery state', async () => {
+    const repos = createMemoryRepos();
+    const ok = { schema: 2 as const, events: [{ k: 'lesson' as const, key: 'l1', at: NOW.toISOString() }], unlockedLevels: [1], profile: { experience: 'beginner' as const, preference: 'text' as const }, weeklyGoal: 3 };
+    await repos.progress.put(ok);
+    expect(await loadProgress(repos, { storage: store(null) })).toEqual(ok);
+    expect(getRecoveryState()).toBeNull();
+  });
+});

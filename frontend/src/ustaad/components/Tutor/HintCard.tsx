@@ -8,6 +8,7 @@ import { useWiringDifficulty } from '../../services/wiringGuidance';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { useTranslatedText } from '../../hooks/useStepTranslation';
 import { TranslationNotice } from './TranslationNotice';
+import { bundledHintText, type CircuitTextLang } from '../../lessons/circuitText';
 import './HintCard.css';
 
 const FULL_XP = 5;
@@ -24,8 +25,8 @@ export interface HintCardProps {
 }
 
 /** One shown hint or solution, translated on demand (only text the learner has opened is translated). */
-function TranslatedLine({ text, className }: { text: string; className?: string }) {
-  const tr = useTranslatedText(text);
+function TranslatedLine({ text, className, bundled }: { text: string; className?: string; bundled?: string }) {
+  const tr = useTranslatedText(text, { bundled });
   return (
     <>
       <span className={className}>{tr.text}</span>
@@ -35,7 +36,9 @@ function TranslatedLine({ text, className }: { text: string; className?: string 
 }
 
 export function HintCard({ lesson, step, done = false, disabled = false, hints = hintSession }: HintCardProps) {
-  const { t } = useUstaadT();
+  const { t, lng } = useUstaadT();
+  // Wire-step hints and solutions have hand-written Hindi and Tamil (task 22.6); other text is translated at runtime.
+  const bundled = (english: string) => bundledHintText(lesson.id, step, english, lng as CircuitTextLang);
   useSyncExternalStore(hints.subscribe, hints.getSnapshot, hints.getSnapshot);
   const [confirming, setConfirming] = useState(false);
   const content = useMemo(() => hints.content(lesson, step), [hints, lesson, step]);
@@ -61,7 +64,7 @@ export function HintCard({ lesson, step, done = false, disabled = false, hints =
           {shown.map((text, i) => (
             <li key={i} className="ustaad-hintcard__item" data-testid={`hint-${i + 1}`}>
               <span className="ustaad-hintcard__badge">{t('hint.level', { level: i + 1, max: MAX_HINT_LEVEL })}</span>
-              <TranslatedLine text={text} className="ustaad-hintcard__text" />
+              <TranslatedLine text={text} bundled={bundled(text)} className="ustaad-hintcard__text" />
             </li>
           ))}
         </ol>
@@ -74,7 +77,7 @@ export function HintCard({ lesson, step, done = false, disabled = false, hints =
         <div className="ustaad-hintcard__solution" data-testid="hint-solution" role="status">
           <strong>{t('hint.solution')}</strong>
           <span className="ustaad-hintcard__assisted">{t('hint.assisted')}</span>
-          <p className="ustaad-hintcard__solution-text"><TranslatedLine text={content.solution} /></p>
+          <p className="ustaad-hintcard__solution-text"><TranslatedLine text={content.solution} bundled={bundled(content.solution)} /></p>
         </div>
       )}
 

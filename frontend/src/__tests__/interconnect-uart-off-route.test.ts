@@ -22,7 +22,10 @@ class Port implements UartControllerPort {
   readonly bus = 'uart' as const;
   readonly name = 'UART2';
   readonly unit = 2;
-  constructor(public route: UartRouting | 'static') {}
+  public route: UartRouting | 'static';
+  constructor(route: UartRouting | 'static') {
+    this.route = route;
+  }
   setTxHandler(): void {}
   setRoutingChangeHandler(): void {}
   receive(): void {}

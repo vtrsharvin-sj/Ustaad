@@ -16,7 +16,7 @@ const PADS = [
 ];
 
 function mount(id: string, socket: boolean): void {
-  const el = document.createElement('div') as HTMLElement & Record<string, unknown>;
+  const el = document.createElement('div') as unknown as HTMLElement & Record<string, unknown>;
   el.id = id;
   el.pinInfo = PADS;
   if (socket) el.boardSocket = { anchorPin: 'D0', accepts: ['xiao-'] };

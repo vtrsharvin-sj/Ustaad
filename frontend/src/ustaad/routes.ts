@@ -6,7 +6,9 @@
  * (for example /learn in task 5.12), add its path here and the nav item appears, with no other
  * change. `'/'` is the index route.
  */
-export const SHELL_PATHS: readonly string[] = ['/', '/learn', '/about'];
+export const SHELL_PATHS: readonly string[] = [
+  '/', '/learn', '/projects', '/playground', '/achievements', '/settings', '/certificate', '/about',
+];
 
 /** Normalise 'about' and '/about' to '/about'. */
 const norm = (p: string): string => (p.startsWith('/') ? p : `/${p}`);

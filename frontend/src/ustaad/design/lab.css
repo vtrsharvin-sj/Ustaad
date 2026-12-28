@@ -1,0 +1,180 @@
+/* Shared lab surfaces. Standalone Velxio never receives these component rules. */
+.u-shell .u-main { margin-inline:auto; max-width:1264px }
+.u-root .u-hero:not(.u-hero--done) {
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);
+  padding:clamp(22px,2.3vw,36px); border-radius:22px;
+}
+.u-hero:not(.u-hero--done) .u-hero__art { display:flex; min-width:0 }
+.u-dash .u-hero__title { font-size:clamp(30px,3vw,46px); line-height:1.13; letter-spacing:-.045em }
+.u-dash .u-hero__next {background:transparent; border:0; padding:0; gap:5px}
+.u-dash .u-hero__lesson {font-size:20px; line-height:1.35}
+.u-dash .u-hero__num {font-size:16px}
+.u-dash .u-hero__tagline {font-size:15px; line-height:1.5; max-width:52ch}
+.u-dash .u-hero__eyebrow, .u-dash .u-cm__eyebrow, .u-onb .u-onb__eyebrow {
+  font: bold 12px/1.6 'JetBrains Mono',monospace; text-transform:uppercase; letter-spacing:.07em
+}
+.u-root:is(:lang(ta),:lang(hi)) :is(.u-hero__title,.u-hero__eyebrow,.u-cm__eyebrow,.u-onb__eyebrow) {font-family:inherit;letter-spacing:normal;line-height:1.45}
+.u-dash .u-cm__bar .uc-progress__track {
+  height:9px; border-radius:3px; mask:repeating-linear-gradient(to right,#000 0 calc(10% - 3px), transparent calc(10% - 3px) 10%);
+}
+.u-dash .u-cm__bar .uc-progress__bar {border-radius:0}
+.u-dash .u-cm__title {font-size:15px;line-height:1.45;display:block;overflow:visible;overflow-wrap:anywhere}
+.u-dash .u-cm__num {display:inline-block; margin-inline-end:5px; font-size:13px}
+.u-dash .u-cm__num::after {content:' ·'}
+.u-dash .u-cm__row { min-height:74px; padding:12px 14px }
+.u-dash .u-cm__grid {gap:12px}
+.u-dash .u-cm__h,.u-dash .u-sec__title {font-size:22px; line-height:1.35; letter-spacing:-.025em}
+.u-dash .u-cm__sub {font-size:13px}
+.u-dash .u-cm__state {width:30px;height:30px}
+.u-dash .u-am__tile {padding:16px}
+.u-dash .u-am__tile .u-am__art {opacity:1}
+.u-workspace .ustaad-panel.u-tutor .u-tutor__text { font-size:16px; line-height:1.62 }
+.u-workspace .u-tutor__header { min-height:56px }
+.u-workspace .u-tutor__status {padding-block:3px 8px}
+.u-workspace .u-tutor__footer {box-shadow:0 -3px 12px #18214309}
+.u-workspace .u-tutor .u-tutor__name { font-size:16px }
+:root[data-theme=light] {
+  --lab-ink:#182143; --lab-orange:#ff974f; --lab-honey:#ffebaa; --lab-violet:#e8eaff;
+  --lab-sky:#e1f4ff; --lab-mint:#dff6e8; --lab-peach:#ffe1c9;
+}
+[data-theme=light] .u-root :is(.u-hero,.u-onb-opt.is-checked,.u-cm__row--current) {
+  border:2px solid var(--lab-ink); box-shadow:4px 4px 0 var(--lab-ink)
+}
+[data-theme=light] .u-root .u-hero {
+  background:radial-gradient(circle,#5f66a02b 1px,transparent 1.3px) right top/16px 16px,
+    linear-gradient(115deg,#fffdf6 0%,#fbf7ff 43%,#dcdffd 80%,#d2eaff);
+  isolation:isolate;
+}
+[data-theme=light] .u-root .u-hero::before {
+  content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(95deg,#fffdf7 0%,#fffdf7ee 32%,transparent 67%)
+}
+[data-theme=light] .u-root .u-hero__eyebrow {
+  align-self:flex-start;background:var(--lab-violet); color:#333a89; padding:4px 10px; border-radius:6px;
+}
+[data-theme=light] .u-side {border-right:1px solid #deddd8; background:#fffefb}
+[data-theme=light] .u-shell .u-top {background:#fff9efed; border-bottom:1px solid #e7dfd5}
+[data-theme=light] .u-side .u-nav__item.is-active {background:var(--lab-violet); color:var(--lab-ink); box-shadow:inset 0 0 0 1px #babbef}
+[data-theme=light] .u-side .u-nav__item.is-active::before {background:var(--u-primary)}
+[data-theme=light] .u-dash .u-cm__row--current {background:var(--lab-honey);box-shadow:3px 3px var(--lab-ink)}
+[data-theme=light] .u-dash .u-cm__state--active {background:var(--lab-ink);color:white;border-color:var(--lab-ink)}
+[data-theme=light] .u-dash .u-cm__state--available {background:#efefff;border:1px solid #c6c9e2}
+[data-theme=light] .u-dash .u-cm__row--assessment {background:var(--lab-peach)}
+[data-theme=light] .u-dash .u-cm__bar .uc-progress__track {background:#d6d8eb}
+[data-theme=light] .u-am__list > li:nth-child(4n+1) {--tile-bg:var(--lab-mint)}
+[data-theme=light] .u-am__list > li:nth-child(4n+2) {--tile-bg:var(--lab-sky)}
+[data-theme=light] .u-am__list > li:nth-child(4n+3) {--tile-bg:var(--lab-violet)}
+[data-theme=light] .u-am__list > li:nth-child(4n) {--tile-bg:var(--lab-peach)}
+[data-theme=light] .u-dash .u-am__tile {background:var(--tile-bg); border:1px solid #18214342}
+[data-theme=light] .u-root.u-onb {background:radial-gradient(circle,#22285c1a 1px,transparent 1.4px) 0 0/20px 20px,linear-gradient(120deg,#fff9ef 24%,#f2f1ff 62%,#def5ff)}
+[data-theme=light] .u-onb .u-onb-opt {background:#fff;border:1px solid #b9bdce}
+[data-theme=light] .u-onb .u-onb-opt.is-checked {background:var(--lab-honey)}
+[data-theme=light] .u-workspace .u-tutor__header {background:var(--lab-violet)}
+[data-theme=light] .u-workspace .ustaad-panel.u-tutor .u-tutor__card {background:#fffdf7;border:1px solid #d8d6cb;border-top:4px solid var(--step-accent)}
+[data-theme=light] .u-workspace .u-tutor__badge {color:var(--lab-ink)}
+[data-theme=light] .u-root .uc-btn.uc-btn--primary,
+[data-theme=light] .u-workspace .ustaad-panel.u-tutor .ustaad-next-btn.u-tutor__primary {
+  background:var(--lab-orange); color:var(--lab-ink); font-weight:700;
+  border:2px solid var(--lab-ink); border-radius:24px; box-shadow:2px 3px 0 var(--lab-ink)
+}
+[data-theme=light] .u-root .uc-btn.uc-btn--primary:hover:not(:disabled):not([aria-disabled=true]) {background:#ffae69}
+[data-theme=light] .u-root .uc-btn.uc-btn--primary:active:not(:disabled) {box-shadow:none;transform:translate(2px,2px)}
+@media (max-width:899px) {
+  .u-root .u-hero:not(.u-hero--done) {grid-template-columns:1fr;gap:12px}
+  .u-hero .lab-scene {max-width:270px}
+}
+@media (max-width:520px) {
+  .u-root .u-hero:not(.u-hero--done) {padding:18px}
+  .u-dash .u-hero__main {gap:8px}
+  .u-hero .lab-scene {max-width:222px}
+  .u-dash .u-hero__cta, .u-dash .u-hero__go {width:100%;min-width:0}
+  .u-dash .u-cm__side {flex-basis:100%;min-width:0}
+}
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  :root:not([data-u-motion=reduce]) .u-dash a:is(.u-cm__row,.u-am__tile,.u-hero__go) {transition:transform 150ms,box-shadow 150ms}
+  :root:not([data-u-motion=reduce]) .u-dash a:is(.u-cm__row,.u-am__tile,.u-hero__go):hover {transform:translateY(-2px);box-shadow:0 4px 0 var(--u-border)}
+}
+.u-mc .u-mc__build-label { display:block; font-size:13px; margin-bottom:3px; }
+.u-mc .u-mc__body {width:100%}
+@media(min-width:1200px){
+  .u-mc .u-tl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--u-border);gap:1px}
+  .u-mc .u-tl__row {border:0;background:var(--u-surface)}
+  .u-mc .u-tl__link {height:100%}
+}
+@keyframes lab-confirm {from {transform:scale(.78);opacity:.3} 65% {transform:scale(1.12)}}
+@keyframes lab-reveal {from {opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:no-preference) {
+  :root:not([data-u-motion=reduce]) .u-wf__row--connected .u-wf__icon {animation:lab-confirm .38s ease-out}
+  :root:not([data-u-motion=reduce]) .u-module-finish__art {animation:lab-confirm .42s ease-out}
+  :root:not([data-u-motion=reduce]) :is(.u-onb__main,.u-dash .u-hero,.u-mc__body:not([hidden])) {animation:lab-reveal .24s ease-out}
+}
+.u-workspace .u-tutor__navrow .u-tutor__nav {white-space:normal; line-height:1.3; padding-inline:10px; overflow-wrap:anywhere}
+.u-workspace .u-tutor__navrow .u-tutor__primary--next {width:auto;flex:1 1 auto;min-width:0;white-space:normal;line-height:1.25}
+.u-workspace .ustaad-quiz-prompt--fill .ustaad-quiz-code code {white-space:pre-wrap;overflow-wrap:anywhere}
+.u-workspace .ustaad-quiz-prompt--fill .ustaad-fill-input {min-height:44px;max-width:100%}
+/* Carry the workbench palette through the learner's saved work and rewards. */
+[data-theme=light] .u-root :is(.u-pcard__thumb,.u-recent__thumb,.u-play__start-art) {
+  background:radial-gradient(#9fadd388 1px,transparent 1.2px) 0 0/16px 16px,linear-gradient(125deg,#f3f2ff,#dfeaff 64%,#dff6ef);
+}
+.u-root :is(.u-pcard__thumb,.u-recent__thumb) svg {width:34%;height:62%;max-width:132px}
+[data-theme=light] .u-root .u-ach__stat {border:1.5px solid #182143;box-shadow:2px 3px 0 #182143;color:#182143;background:#fff0b9}
+[data-theme=light] .u-root .u-ach__stat:nth-child(2) {background:#dff6e8}
+[data-theme=light] .u-root .u-ach__stat:nth-child(3) {background:#e8eaff}
+[data-theme=light] .u-root .u-set__h-icon {display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#e8eaff;color:#3945ae}
+[data-theme=light] .u-root .u-set__card:focus-within {border-color:#3945ae}
+.u-root .u-set__jump a {min-height:40px;display:inline-flex;align-items:center}
+@media (max-width:767px) { .u-root .u-set__jump a {min-height:44px} }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  :root:not([data-u-motion=reduce]) .u-root :is(.u-pcard__thumb,.u-recent__thumb) svg {transition:transform .18s ease-out}
+  :root:not([data-u-motion=reduce]) .u-root :is(.u-pcard__thumb,.u-recent__thumb):hover svg {transform:translateY(-3px) rotate(-3deg)}
+}
+
+/* After-hours workbench. The same learning hierarchy and switch remain visible. */
+[data-theme=dark] .u-root {
+  --lab-night:#101327; --lab-light:#f1f0ff; --lab-orange:#ffa363;
+  --lab-rim:#515884; --lab-lavender:#c4c4ff;
+  --u-bg:#0b1020; --u-surface:#151c34; --u-surface-2:#202944;
+  --u-text:#f3f5ff; --u-text-muted:#b9c5df; --u-border:#364260;
+  --u-accent:#80e8d0; --u-primary:#acb9ff; --u-primary-fill:#454bc2;
+  --u-focus:#ffd39a; --u-success:#69e3ad; --u-danger:#ff9eab;
+}
+[data-theme=dark] .u-root .u-hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  border:2px solid #858dcc;box-shadow:4px 4px #060919;
+  background:radial-gradient(ellipse at 80% 55%,#42538b 0%,transparent 48%),
+    linear-gradient(118deg,#171e3b 24%,#2d2b5d 72%,#22294c)
+}
+[data-theme=dark] .u-root .u-hero::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(#bbc5ff70 1px, transparent 1.2px) 0 0 / 18px 18px;
+  mask-image:linear-gradient(to right,transparent 22%,black)
+}
+[data-theme=dark] .u-root .u-hero__eyebrow {
+  align-self:flex-start;background:#373d70;color:#dedfff;padding:4px 10px;border-radius:6px
+}
+[data-theme=dark] .lab-scene svg {filter:drop-shadow(0 1px 0 #bbc6ff) drop-shadow(0 8px 12px #05082166)}
+[data-theme=dark] .lab-rays {stroke:#ffca77}
+[data-theme=dark] .lab-glow {fill:#ffb044;opacity:.58}
+[data-theme=dark] .u-side {background:#10152b;border-right:1px solid #303952}
+[data-theme=dark] .u-shell .u-top {background:#0b1020f5}
+[data-theme=dark] .u-side .u-nav__item.is-active {background:#303868;color:#f6f5ff;box-shadow:inset 0 0 0 1px #616bb0}
+[data-theme=dark] .u-dash .u-cm__row--current {background:#352b30;border:2px solid #ffc27f;box-shadow:3px 3px #090b15}
+[data-theme=dark] .u-dash .u-cm__row--assessment {background:#302848}
+[data-theme=dark] .u-root .uc-btn.uc-btn--primary,
+[data-theme=dark] .u-workspace .ustaad-panel.u-tutor .ustaad-next-btn.u-tutor__primary {
+  background:#ffa363;color:#171a34;font-weight:700;border:2px solid #ffca9e;
+  border-radius:24px;box-shadow:2px 3px #040815
+}
+[data-theme=dark] .u-root .uc-btn.uc-btn--primary:hover:not(:disabled) {background:#ffbe86}
+[data-theme=dark] .u-root .uc-btn.uc-btn--primary:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+[data-theme=dark] .u-root :is(.u-pcard__thumb,.u-recent__thumb,.u-play__start-art) {
+  background:radial-gradient(#8997cb55 1px,transparent 1.2px) 0 0/16px 16px,linear-gradient(115deg,#252748,#1d4051)
+}
+[data-theme=dark] .u-root .u-ach__stat {background:#352b30;color:#ffcb8f;border-color:#996039}
+[data-theme=dark] .u-root .u-ach__stat:nth-child(2) {background:#143638;color:#89ecc7;border-color:#35796f}
+[data-theme=dark] .u-root .u-ach__stat:nth-child(3) {background:#26294c;color:#c3cbff;border-color:#6269a6}
+[data-theme=dark] .u-root .u-set__h-icon {display:inline-grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#323962;color:#c1c9ff}
+@media(max-width:899px){
+  [data-theme=dark] .u-root .u-hero::before {mask-image:linear-gradient(transparent 52%,black)}
+}
+
+.u-demo-note { font: inherit; font-size: .85rem; padding: .65rem 1rem; text-align:center; background: rgba(130,115,220,.1); }

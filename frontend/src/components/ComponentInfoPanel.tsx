@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 /**
  * Component Info Panel
  *
@@ -219,8 +220,8 @@ export const ComponentInfoPanel: React.FC<ComponentInfoPanelProps> = ({
   // Handlers are read through refs so the listeners bind once per mount.
   const enterRef = React.useRef(onPanelEnter);
   const leaveRef = React.useRef(onPanelLeave);
-  enterRef.current = onPanelEnter;
-  leaveRef.current = onPanelLeave;
+  useLayoutEffect(() => { enterRef.current = onPanelEnter; });
+  useLayoutEffect(() => { leaveRef.current = onPanelLeave; });
   React.useEffect(() => {
     const el = ref.current;
     if (!el) return;

@@ -1,12 +1,24 @@
 import { lazy, Suspense, useEffect, type ReactElement } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { Dashboard, LearningPath, About, NotFound, LessonWorkspace } from './ustaad/pages';
+import {
+  Dashboard,
+  LearningPath,
+  Achievements,
+  Certificate,
+  About,
+  NotFound,
+  LessonWorkspace,
+  Projects,
+  ProjectWorkspace,
+  Playground,
+  Settings,
+} from './ustaad/pages';
 import { AppShell } from './ustaad/components/AppShell/AppShell';
 import { isShellPath } from './ustaad/routes';
 import { OnboardingGate } from './ustaad/components/OnboardingGate';
 import { Onboarding } from './ustaad/pages/lazyOnboarding';
 // Login, Register, ForgotPassword, ResetPassword, Admin, UserProfile,
-// Project, ProjectById — moved to the pro overlay in Phase 3 of the
+// Project, ProjectById â€” moved to the pro overlay in Phase 3 of the
 // OSS split. They register themselves via registerProRoutes() inside
 // mountPro() and appear under /login, /admin, /:username etc. only when
 // the overlay is loaded.
@@ -34,7 +46,9 @@ import { NON_DEFAULT_LOCALES } from './i18n/config';
 import { useProRoutes, useProRoutesSettled } from './lib/proRoutes';
 import { triggerSessionCheck } from './lib/proSession';
 import { MessageDialogHost } from './components/ui/MessageDialogHost';
-import { UstaadMount } from './components/ustaad/UstaadPanel';
+// The docked /editor tutor imports the simulator store (and with it the MCU emulators), so it is lazy:
+// the Ustaad home must not load avr8js or rp2040js up front (task 17.3).
+const UstaadMount = lazy(() => import('./components/ustaad/UstaadPanel').then((m) => ({ default: m.UstaadMount })));
 import './App.css';
 
 /**
@@ -43,10 +57,10 @@ import './App.css';
  * nested under each non-default locale prefix (e.g. `/es/editor`).
  *
  * Index entries (path === '') belong to the locale-prefixed parent's
- * `index` slot — they render at exactly `/<locale>/`.
+ * `index` slot â€” they render at exactly `/<locale>/`.
  */
 /**
- * Root route. The OSS build IS the editor, so '/' goes straight there —
+ * Root route. The OSS build IS the editor, so '/' goes straight there â€”
  * unless a private overlay claims the home page (velxio.dev's landing
  * registers itself with `index: true` via registerProRoutes). Until the
  * overlay's dynamic import settles we render nothing rather than redirect:
@@ -76,18 +90,24 @@ const ROUTES: { path: string; element: ReactElement; index?: boolean }[] = [
   { path: 'about', element: <About /> },
   { path: 'onboarding', element: <Onboarding /> },
   { path: 'learn', element: <LearningPath /> },
+  { path: 'projects', element: <Projects /> },
+  { path: 'projects/:projectId', element: <ProjectWorkspace /> },
+  { path: 'playground', element: <Playground /> },
+  { path: 'settings', element: <Settings /> },
+  { path: 'achievements', element: <Achievements /> },
+  { path: 'certificate', element: <Certificate /> },
   { path: 'learn/:lessonId', element: <LessonWorkspace /> },
   { path: 'examples', element: <ExamplesPage /> },
   // /examples/<id> = SEO landing (preview, badges, "Open in Simulator" CTA).
   // /example/<id>  = live editor with the example pre-loaded; the URL
   //                  stays pinned so links are shareable + bookmarkable.
-  // Singular vs plural is intentional — Google indexes the plural landings.
+  // Singular vs plural is intentional â€” Google indexes the plural landings.
   { path: 'examples/:exampleId', element: <ExampleDetailPage /> },
   { path: 'example/:exampleId', element: <ExampleEditorPage /> },
   // Standalone tool: image to monochrome C byte array for OLED displays.
   { path: 'tools/image-to-code', element: <ImageToCodePage /> },
-  // Everything a VISITOR sees — landing, about, pricing, docs, the SEO
-  // simulator landings, version showcases — moved to the pro overlay
+  // Everything a VISITOR sees â€” landing, about, pricing, docs, the SEO
+  // simulator landings, version showcases â€” moved to the pro overlay
   // (registerProRoutes, see pro pages/marketing). The OSS build is the
   // editor; it ships no marketing site.
 ];
@@ -95,8 +115,8 @@ const ROUTES: { path: string; element: ReactElement; index?: boolean }[] = [
 /**
  * The default locale (English) is served at the root with NO `/en` prefix, so
  * `/en/...` matches no route and renders blank. People reasonably guess `/en/`
- * by analogy with `/es/`, `/zh-cn/`, … — redirect them to the prefix-free path
- * (`/en/project/x` → `/project/x`, `/en` → `/`) instead of a blank page. This
+ * by analogy with `/es/`, `/zh-cn/`, â€¦ â€” redirect them to the prefix-free path
+ * (`/en/project/x` â†’ `/project/x`, `/en` â†’ `/`) instead of a blank page. This
  * keeps the canonical no-prefix English URLs (good for SEO) while handling the
  * guessed ones gracefully.
  */
@@ -119,9 +139,9 @@ function RouteFallback(): ReactElement {
 
 function App() {
   // Pro overlay registers extra routes (login, register, admin, profile,
-  // project-by-slug, …) via registerProRoutes() inside mountPro(). The
+  // project-by-slug, â€¦) via registerProRoutes() inside mountPro(). The
   // subscription is sync external store, so any registration after the
-  // initial render triggers a re-render — no Not-Found flash for routes
+  // initial render triggers a re-render â€” no Not-Found flash for routes
   // the overlay was about to add.
   const proRoutes = useProRoutes();
   // Index entries from the overlay are rendered by RootRoute (the OSS '/'
@@ -150,7 +170,7 @@ function App() {
   }, []);
 
   return (
-    <Router>
+    <Router basename={import.meta.env.BASE_URL}>
       <LocaleSync>
         <Suspense fallback={<RouteFallback />}>
         <Routes>
@@ -175,7 +195,7 @@ function App() {
           )}
 
           {/*
-            Non-default locales — same routes nested under `/<locale>/`.
+            Non-default locales â€” same routes nested under `/<locale>/`.
             We register one branch per locale rather than a `:lang` param
             so React Router doesn't accidentally swallow real top-level
             paths like `/circuit-simulator` as a locale segment.
@@ -205,7 +225,7 @@ function App() {
             </Route>
           ))}
 
-          {/* `/en/...` is the default locale spelled out — redirect to the
+          {/* `/en/...` is the default locale spelled out â€” redirect to the
               canonical prefix-free path instead of rendering a blank page. */}
           <Route path="/en/*" element={<EnPrefixRedirect />} />
           {ComponentGallery && <Route path="/ustaad-dev/components" element={<ComponentGallery />} />}
@@ -213,12 +233,14 @@ function App() {
         </Routes>
         </Suspense>
       </LocaleSync>
-      {/* Global alert() replacement — opened from anywhere (React or plain
+      {/* Global alert() replacement â€” opened from anywhere (React or plain
           .ts) via showMessageDialog() in store/useMessageDialogStore. */}
       <MessageDialogHost />
       {/* Ustaad tutor: part of the main tree (no second React root), so it
           shares context and its own error boundary contains failures. */}
-      <UstaadMount />
+      <Suspense fallback={null}>
+        <UstaadMount />
+      </Suspense>
     </Router>
   );
 }

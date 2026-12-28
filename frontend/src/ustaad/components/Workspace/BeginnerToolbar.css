@@ -35,3 +35,8 @@
 @media (min-width: 768px) { .ubt { flex-wrap: wrap; overflow-x: visible; } }
 .ubt__btn { max-width: 100%; min-width: 0; }
 .ubt { overflow-x: clip; }
+@media (max-width:767px) {
+  .u-workspace .ubt {gap:4px; justify-content:space-evenly; padding:5px 4px}
+  .u-workspace .ubt .ubt__btn[aria-label] { min-width:44px;min-height:44px;padding:0;flex:1 0 44px }
+  .ubt__btn[aria-label] .uc-btn__icon + span { position:absolute; width:1px;height:1px;clip-path:inset(50%);overflow:hidden }
+}

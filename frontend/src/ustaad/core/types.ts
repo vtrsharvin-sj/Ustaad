@@ -76,6 +76,19 @@ export interface Quiz {
   explanation: string;
   concept: string;
   circuit?: CircuitSpec;
+  /** fillCode / predict: other answers that count as correct, compared after `normalizeAnswer` (answer is the canonical form). */
+  acceptedAnswers?: string[];
+  /** One sentence shown after a wrong answer, before the retry. Does not give the answer away. */
+  retryHint?: string;
+  /** Index of the lesson step to reread after a wrong answer. */
+  reviewConceptStep?: number;
+  /**
+   * Module assessments only. When present, the learner answers every question and passes with at
+   * least `passThreshold` (0..1, default 0.6) of them correct. The fields above then describe the
+   * assessment as a whole and `kind` repeats the first question's kind.
+   */
+  questions?: Quiz[];
+  passThreshold?: number;
 }
 
 export interface LessonPart {

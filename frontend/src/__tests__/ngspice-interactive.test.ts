@@ -16,8 +16,7 @@
  * Skipped by default because it requires a live Worker + ~24 MB WASM
  * download, which is too slow / heavy for the regular `npm test` flow.
  * Run explicitly with:
- *     npx vitest run src/__tests__/ngspice-interactive.test.ts \
- *         --reporter verbose
+ *     npm run test:worker
  *
  * In CI we'd run this as a separate "spice-integration" suite with a
  * longer timeout.
@@ -72,7 +71,7 @@ C1 cap 0 1u
 .tran 100us 5ms uic
 .end
       `.trim());
-      await ng.command('tran');
+      await ng.command('run');
 
       const vcap = await ng.readVec('v(cap)');
       expect(vcap.real.length).toBeGreaterThan(10);
@@ -94,6 +93,7 @@ C1 cap 0 1u
     try {
       await ng.init();
       await ng.loadNetlist(`
+* RC source alteration
 Vsrc in 0 DC 5
 R1 in cap 1k
 C1 cap 0 1u
@@ -101,7 +101,7 @@ C1 cap 0 1u
 .end
       `.trim());
       // Run with Vsrc=5V
-      await ng.command('tran');
+      await ng.command('run');
       const v1 = await ng.readVec('v(cap)');
       const final1 = v1.real[v1.real.length - 1];
       expect(final1).toBeGreaterThan(4.5);
@@ -109,7 +109,7 @@ C1 cap 0 1u
       // Drop the source to 1V and run again — fresh transient, so v(cap)
       // starts from initial conditions and asymptotes toward 1V.
       await ng.alter('Vsrc', 1);
-      await ng.command('tran');
+      await ng.command('run');
       const v2 = await ng.readVec('v(cap)');
       const final2 = v2.real[v2.real.length - 1];
       expect(final2).toBeGreaterThan(0.9);

@@ -137,7 +137,7 @@
           if (sl === 'auto') mode = 'system';
           else if (sl === 'dark' || sl === 'light') mode = sl;
           else if (blog === 'dark' || blog === 'light') mode = blog;
-          else mode = 'dark';
+          else mode = /^\/(?:$|(?:onboarding|learn|projects|playground|achievements|settings|certificate|about)(?:\/|$))/.test(location.pathname.slice('%BASE_URL%'.length - 1)) ? 'light' : 'dark';
         }
         var resolved = mode;
         if (mode === 'system') {

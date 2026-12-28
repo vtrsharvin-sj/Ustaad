@@ -71,7 +71,7 @@ describe('ky-040 — attachEvents', () => {
     const sim = makeSimulator();
     const element = makeElement();
 
-    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }));
+    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }), 'test-74');
 
     // All three pins should have been set HIGH on init
     expect(sim.setPinState).toHaveBeenCalledWith(4, true); // SW HIGH
@@ -84,10 +84,10 @@ describe('ky-040 — attachEvents', () => {
     const sim = makeSimulator();
     const element = makeElement();
 
-    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }));
+    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }), 'test-87');
 
     const events = (element.addEventListener as ReturnType<typeof vi.fn>).mock.calls.map(
-      ([event]: [string]) => event,
+      ([event]) => event,
     );
     expect(events).toContain('rotate-cw');
     expect(events).toContain('rotate-ccw');
@@ -107,7 +107,7 @@ describe('ky-040 — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }));
+    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }), 'test-110');
     sim.setPinState.mockClear();
 
     listeners['rotate-cw']?.();
@@ -129,7 +129,7 @@ describe('ky-040 — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }));
+    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }), 'test-132');
     sim.setPinState.mockClear();
 
     listeners['rotate-ccw']?.();
@@ -149,7 +149,7 @@ describe('ky-040 — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }));
+    logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }), 'test-152');
     sim.setPinState.mockClear();
 
     listeners['button-press']?.();
@@ -165,7 +165,7 @@ describe('ky-040 — attachEvents', () => {
     const sim = makeSimulator();
     const element = makeElement();
 
-    const cleanup = logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }));
+    const cleanup = logic.attachEvents!(element, sim as any, pinMap({ CLK: 2, DT: 3, SW: 4 }), 'test-168');
     cleanup();
 
     expect(element.removeEventListener).toHaveBeenCalledWith('rotate-cw', expect.any(Function));
@@ -206,7 +206,7 @@ describe('biaxial-stepper — attachEvents', () => {
         'A2+': 7,
         'B2+': 8,
         'B2-': 9,
-      }),
+      }), 'test-197',
     );
 
     expect(sim.pinManager.onPinChange).toHaveBeenCalledTimes(8);
@@ -231,7 +231,7 @@ describe('biaxial-stepper — attachEvents', () => {
         'A2+': 7,
         'B2+': 8,
         'B2-': 9,
-      }),
+      }), 'test-222',
     );
 
     // Collect handlers indexed by pin number
@@ -270,7 +270,7 @@ describe('biaxial-stepper — attachEvents', () => {
         'A2+': 7,
         'B2+': 8,
         'B2-': 9,
-      }),
+      }), 'test-261',
     );
 
     const handlers: Record<number, (pin: number, s: boolean) => void> = {};
@@ -307,7 +307,7 @@ describe('biaxial-stepper — attachEvents', () => {
         'A2+': 7,
         'B2+': 8,
         'B2-': 9,
-      }),
+      }), 'test-298',
     );
 
     const handlers: Record<number, (pin: number, s: boolean) => void> = {};
@@ -332,7 +332,7 @@ describe('biaxial-stepper — attachEvents', () => {
     el.outerHandAngle = 0;
     el.innerHandAngle = 0;
 
-    logic.attachEvents!(el, sim as any, noPins);
+    logic.attachEvents!(el, sim as any, noPins, 'test-335');
 
     expect(sim.pinManager.onPinChange).not.toHaveBeenCalled();
   });

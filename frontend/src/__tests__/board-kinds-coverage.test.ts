@@ -92,12 +92,12 @@ const ACCEPTED_UNCOVERED: ReadonlySet<BoardKind> = new Set([
 ]);
 
 interface Coverage {
-  byBoardType: Map<BoardKind, string[]>;
+  byBoardType: Map<string, string[]>;
   byBoardsArray: Map<BoardKind, string[]>;
 }
 
 function buildCoverage(): Coverage {
-  const byBoardType = new Map<BoardKind, string[]>();
+  const byBoardType = new Map<string, string[]>();
   const byBoardsArray = new Map<BoardKind, string[]>();
   for (const ex of ALL_EXAMPLES) {
     if (ex.boardType) {

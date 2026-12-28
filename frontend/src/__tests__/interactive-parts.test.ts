@@ -91,7 +91,7 @@ describe('neopixel — attachEvents', () => {
     const logic = PartSimulationRegistry.get('neopixel');
     const el = makeElement();
     const sim = makeSimulator();
-    const cleanup = logic!.attachEvents!(el, sim as any, pinMap({ DIN: 4 }));
+    const cleanup = logic!.attachEvents!(el, sim as any, pinMap({ DIN: 4 }), 'test-94');
     expect(sim.pinManager.onPinChange).toHaveBeenCalledWith(4, expect.any(Function));
     cleanup();
   });
@@ -100,7 +100,7 @@ describe('neopixel — attachEvents', () => {
     const logic = PartSimulationRegistry.get('neopixel');
     const el = makeElement();
     const sim = makeSimulator();
-    const cleanup = logic!.attachEvents!(el, sim as any, noPins);
+    const cleanup = logic!.attachEvents!(el, sim as any, noPins, 'test-103');
     expect(sim.pinManager.onPinChange).not.toHaveBeenCalled();
     expect(() => cleanup()).not.toThrow();
   });
@@ -113,7 +113,7 @@ describe('pir-motion-sensor — attachEvents', () => {
     const logic = PartSimulationRegistry.get('pir-motion-sensor');
     const el = makeElement();
     const sim = makeSimulator();
-    logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }));
+    logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }), 'test-116');
 
     expect(sim.setPinState).toHaveBeenCalledWith(7, false); // idle LOW
     expect(el.addEventListener).toHaveBeenCalledWith('click', expect.any(Function));
@@ -123,11 +123,11 @@ describe('pir-motion-sensor — attachEvents', () => {
     const logic = PartSimulationRegistry.get('pir-motion-sensor');
     const el = makeElement();
     const sim = makeSimulator();
-    logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }));
+    logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }), 'test-126');
 
     // Extract the click handler
     const clickCb = (el.addEventListener as ReturnType<typeof vi.fn>).mock.calls.find(
-      ([event]: [string]) => event === 'click',
+      ([event]) => event === 'click',
     )![1] as () => void;
     clickCb();
 
@@ -139,11 +139,11 @@ describe('pir-motion-sensor — attachEvents', () => {
     const logic = PartSimulationRegistry.get('pir-motion-sensor');
     const el = makeElement();
     const sim = makeSimulator();
-    const cleanup = logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }));
+    const cleanup = logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }), 'test-142');
 
     // Fire a click so the timer is started
     const clickCb = (el.addEventListener as ReturnType<typeof vi.fn>).mock.calls.find(
-      ([event]: [string]) => event === 'click',
+      ([event]) => event === 'click',
     )![1] as () => void;
     clickCb(); // starts the 3s timer
 
@@ -165,9 +165,9 @@ describe('pir-motion-sensor — attachEvents', () => {
       const logic = PartSimulationRegistry.get('pir-motion-sensor');
       const el = makeElement();
       const sim = makeSimulator();
-      const cleanup = logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }));
+      const cleanup = logic!.attachEvents!(el, sim as any, pinMap({ OUT: 7 }), 'test-168');
       const clickCb = (el.addEventListener as ReturnType<typeof vi.fn>).mock.calls.find(
-        ([event]: [string]) => event === 'click',
+        ([event]) => event === 'click',
       )![1] as () => void;
       clickCb();
       expect(asked).toEqual([[sim, 3000]]);
@@ -187,7 +187,7 @@ describe('pir-motion-sensor — attachEvents', () => {
     const logic = PartSimulationRegistry.get('pir-motion-sensor');
     const el = makeElement();
     const sim = makeSimulator();
-    const cleanup = logic!.attachEvents!(el, sim as any, noPins);
+    const cleanup = logic!.attachEvents!(el, sim as any, noPins, 'test-190');
     expect(sim.setPinState).not.toHaveBeenCalled();
     expect(() => cleanup()).not.toThrow();
   });
@@ -313,7 +313,7 @@ describe('membrane-keypad — attachEvents', () => {
 
   const handler = (el: HTMLElement, name: string) =>
     (el.addEventListener as ReturnType<typeof vi.fn>).mock.calls.find(
-      ([ev]: [string]) => ev === name,
+      ([ev]) => ev === name,
     )![1] as (e: Event) => void;
 
   it('asks the board for the matrix, naming every wire in order', () => {
@@ -377,7 +377,7 @@ describe('rotary-dialer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('rotary-dialer');
     const el = makeElement();
     const sim = makeSimulator();
-    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }));
+    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }), 'test-380');
 
     expect(sim.setPinState).toHaveBeenCalledWith(10, true);
     expect(sim.setPinState).toHaveBeenCalledWith(11, true);
@@ -387,7 +387,7 @@ describe('rotary-dialer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('rotary-dialer');
     const el = makeElement();
     const sim = makeSimulator();
-    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }));
+    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }), 'test-390');
 
     expect(el.addEventListener).toHaveBeenCalledWith('dial-start', expect.any(Function));
     expect(el.addEventListener).toHaveBeenCalledWith('dial-end', expect.any(Function));
@@ -397,10 +397,10 @@ describe('rotary-dialer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('rotary-dialer');
     const el = makeElement();
     const sim = makeSimulator();
-    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }));
+    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }), 'test-400');
 
     const startCb = (el.addEventListener as ReturnType<typeof vi.fn>).mock.calls.find(
-      ([ev]: [string]) => ev === 'dial-start',
+      ([ev]) => ev === 'dial-start',
     )![1] as () => void;
     startCb();
 
@@ -411,10 +411,10 @@ describe('rotary-dialer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('rotary-dialer');
     const el = makeElement();
     const sim = makeSimulator();
-    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }));
+    logic!.attachEvents!(el, sim as any, pinMap({ DIAL: 10, PULSE: 11 }), 'test-414');
 
     const endCb = (el.addEventListener as ReturnType<typeof vi.fn>).mock.calls.find(
-      ([ev]: [string]) => ev === 'dial-end',
+      ([ev]) => ev === 'dial-end',
     )![1] as (e: Event) => void;
     endCb(new CustomEvent('dial-end', { detail: { digit: 3 } }));
 
@@ -426,7 +426,7 @@ describe('rotary-dialer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('rotary-dialer');
     const el = makeElement();
     const sim = makeSimulator();
-    const cleanup = logic!.attachEvents!(el, sim as any, noPins);
+    const cleanup = logic!.attachEvents!(el, sim as any, noPins, 'test-429');
     expect(sim.setPinState).not.toHaveBeenCalled();
     expect(() => cleanup()).not.toThrow();
   });

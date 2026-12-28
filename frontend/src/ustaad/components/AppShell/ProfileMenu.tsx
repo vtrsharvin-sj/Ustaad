@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { NAV_ITEMS, SIMULATOR_ITEM } from './navConfig';
 import { PopoverMenu, type MenuItem } from './PopoverMenu';
-import { useTeacherMenuItems } from './TeacherBadge';
 
 /** Up to two initials from a display name. No photos or placeholder avatars. */
 export function initialsOf(name: string): string {
@@ -46,13 +45,11 @@ export function ProfileMenu({ displayName }: ProfileMenuProps) {
     onSelect: () => navigate(SIMULATOR_ITEM.path),
   });
 
-  // Developer section: empty (and compiled out) in production builds.
-  const dev = useTeacherMenuItems();
-  items.push(...dev.items);
-
   return (
     <PopoverMenu
-      label={`${t('profile.menu')}: ${name}`}
+      // The button is named by its content: the visible name, then "Profile menu" for screen readers (WCAG 2.5.3).
+      label={t('profile.menu')}
+      nameFromContent
       triggerClassName="u-profile"
       items={items}
       header={
@@ -68,6 +65,7 @@ export function ProfileMenu({ displayName }: ProfileMenuProps) {
         <>
           <span className="u-avatar" aria-hidden="true">{initialsOf(name)}</span>
           <span className="u-profile__label">{name}</span>
+          <span className="u-pop__sr">{`, ${t('profile.menu')}`}</span>
           <ChevronDown size={14} className="u-profile__chev" aria-hidden="true" />
         </>
       }

@@ -83,7 +83,7 @@ export function BeginnerToolbar({ extraActions = [], hideRunStop = false }: Begi
         className="ubt__btn"
         leadingIcon={<Maximize size={16} />}
         onClick={() => editorActions.zoomToFit()}
-        data-ustaad-target="zoom-fit"
+        title={t('beginnerToolbar.zoomFit')} aria-label={t('beginnerToolbar.zoomFit')} data-ustaad-target="zoom-fit"
       >
         {t('beginnerToolbar.zoomFit')}
       </Button>
@@ -92,7 +92,7 @@ export function BeginnerToolbar({ extraActions = [], hideRunStop = false }: Begi
         leadingIcon={<TerminalSquare size={16} />}
         onClick={() => editorActions.toggleSerial()}
         aria-pressed={serialOpen}
-        data-ustaad-target="serial"
+        title={t('beginnerToolbar.serial')} aria-label={t('beginnerToolbar.serial')} data-ustaad-target="serial"
       >
         {t('beginnerToolbar.serial')}
       </Button>
@@ -104,7 +104,7 @@ export function BeginnerToolbar({ extraActions = [], hideRunStop = false }: Begi
           onClick={a.onClick}
           disabled={a.disabled}
           aria-pressed={a.pressed}
-          data-ustaad-target={a.target}
+          title={a.label} aria-label={a.label} data-ustaad-target={a.target}
         >
           {a.label}
         </Button>

@@ -116,8 +116,10 @@ export class HD44780Decoder {
   private cursorOn = false;
   private cursorBlink = false;
   private cursorInc = true; // I/D bit — true = address increments after each write
-  private shiftOnEntry = false;
-  private twoLine = false;
+  get shiftOnEntry() { return this._shiftOnEntry; }
+  private _shiftOnEntry = false;
+  get twoLine() { return this._twoLine; }
+  private _twoLine = false;
 
   // ── 4-bit assembly state ──────────────────────────────────────────────
   private highNibble: number | null = null;
@@ -134,7 +136,8 @@ export class HD44780Decoder {
    * pairing only AFTER the controller is observed to be in 4-bit
    * mode (Function set with DL=0).
    */
-  private fourBitMode = false;
+  get fourBitMode() { return this._fourBitMode; }
+  private _fourBitMode = false;
 
   constructor(geometry: HD44780Geometry) {
     this.cols = geometry.cols;
@@ -185,13 +188,13 @@ export class HD44780Decoder {
     this.cursorOn = false;
     this.cursorBlink = false;
     this.cursorInc = true;
-    this.shiftOnEntry = false;
-    this.twoLine = false;
+    this._shiftOnEntry = false;
+    this._twoLine = false;
     this.highNibble = null;
     this.highRs = false;
     this.lastEN = false;
     this.backlight = true;
-    this.fourBitMode = false;
+    this._fourBitMode = false;
   }
 
   /** Snapshot the current visible state — useful for tests and UI overlays. */
@@ -267,7 +270,7 @@ export class HD44780Decoder {
     }
     if ((byte & 0xfc) === 0x04) {
       this.cursorInc = (byte & 0x02) !== 0;
-      this.shiftOnEntry = (byte & 0x01) !== 0;
+      this._shiftOnEntry = (byte & 0x01) !== 0;
       return;
     }
     if ((byte & 0xf8) === 0x08) {
@@ -285,8 +288,8 @@ export class HD44780Decoder {
     if ((byte & 0xe0) === 0x20) {
       // Function set: DL (bit 4), N (bit 3), F (bit 2)
       const dl8bit = (byte & 0x10) !== 0;
-      this.fourBitMode = !dl8bit;
-      this.twoLine = (byte & 0x08) !== 0;
+      this._fourBitMode = !dl8bit;
+      this._twoLine = (byte & 0x08) !== 0;
       return;
     }
     if ((byte & 0xc0) === 0x40) {

@@ -36,10 +36,10 @@
 import { DropdownSelect } from '../ui/DropdownSelect';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { BoardInstance } from '../../store/useSimulatorStore';
+import type { BoardInstance } from '../../types/board';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { isTauri, listSerialPorts, type SerialPortInfo } from '../../desktop/tauriBridge';
-import { streamFlash, type FlashEvent } from '../../services/flashService';
+import { streamFlash } from '../../services/flashService';
 import {
   getWebFlashImpl,
   webFlashAvailable,
@@ -192,7 +192,7 @@ export const FlashModal = ({
   // Per flash: it starts from the board's own "Erase flash on upload".
   const canErase = showSettings && isWebMode;
   const [eraseAll, setEraseAll] = useState<boolean>(
-    () => board.boardOptions?.eraseFlashOnUpload === true,
+    () => !!board.boardOptions && 'eraseFlashOnUpload' in board.boardOptions && board.boardOptions.eraseFlashOnUpload === true,
   );
   // The settings box unmounts while the dialog compiles and flashes; what
   // it must remember across that lives here: the proposal the user
@@ -310,7 +310,7 @@ export const FlashModal = ({
       setOwnBuildKey(`${hwFqbn}\n${hash}`);
       return outcome.program;
     },
-    [board, t, ownBuildFor, hwFqbn, activeRevision],
+    [board, t, ownBuildFor, hwFqbn, activeRevision, setOwnBuildKey],
   );
 
   /**

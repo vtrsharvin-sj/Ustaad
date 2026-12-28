@@ -2,7 +2,7 @@
 // state is 'idle' and the header shows nothing, so it never claims a save that did not happen.
 import { useSyncExternalStore } from 'react';
 
-export type SaveState = 'idle' | 'saving' | 'saved' | 'offline' | 'error';
+export type SaveState = 'idle' | 'saving' | 'saved' | 'offline' | 'error' | 'memory';
 
 let state: SaveState = 'idle';
 const listeners = new Set<() => void>();

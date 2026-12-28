@@ -12,7 +12,7 @@ import { PartSimulationRegistry } from './PartSimulationRegistry';
 import { attachSpiDevice } from '../buses';
 import type { AnySimulator, PartSimulationLogic } from './PartSimulationRegistry';
 import { RP2040Simulator } from '../RP2040Simulator';
-import { getADC, setAdcVoltage, emitPropertyChange, elementNumber, analogRailVolts, guestMillis } from './partUtils';
+import { setAdcVoltage, emitPropertyChange, elementNumber, analogRailVolts, guestMillis } from './partUtils';
 import { isSyntheticChipPin } from '../customChips/syntheticPins';
 import { traceDetailed } from '../PinTrace';
 import { solveFeedsAdcPad } from '../spice/solveFedAdcPads';

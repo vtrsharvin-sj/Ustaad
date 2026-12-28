@@ -1,0 +1,93 @@
+/* My Projects page, project cards, toolbar and dialogs. Tokens only. */
+.u-projects { display: flex; flex-direction: column; gap: var(--u-space-4); min-width: 0; }
+.u-projects__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--u-space-3); }
+.u-projects__intro { min-width: 0; flex: 1 1 260px; }
+.u-projects__title { margin: 0; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
+.u-projects__title:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 4px; border-radius: 4px; }
+.u-projects__lead { margin: var(--u-space-1) 0 0; font-size: 15px; line-height: 24px; color: var(--u-text-muted); }
+.u-projects__actions { display: flex; flex-wrap: wrap; gap: var(--u-space-2); }
+.u-projects__count { margin: 0; font-size: 14px; line-height: 20px; color: var(--u-text-muted); }
+
+/* Toolbar */
+.u-ptool { display: flex; flex-wrap: wrap; gap: var(--u-space-3); align-items: flex-end; }
+/* Selects size to their longest option (Tamil labels are long) instead of a fixed width. */
+.u-ptool__field { display: flex; flex-direction: column; gap: 4px; min-width: 180px; flex: 0 0 auto; }
+.u-ptool__field select.u-pinput { width: auto; min-width: 100%; padding-right: var(--u-space-6); }
+.u-ptool__field--search { flex: 1 1 260px; }
+.u-ptool__label { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--u-text-muted); }
+.u-ptool__searchbox { position: relative; display: flex; align-items: center; }
+.u-ptool__icon { position: absolute; left: 12px; color: var(--u-text-muted); pointer-events: none; }
+.u-ptool__clear {
+  position: absolute; right: 2px; display: inline-flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border: 0; border-radius: var(--u-radius); background: transparent; color: var(--u-text-muted); cursor: pointer;
+}
+.u-ptool__clear:hover { background: var(--u-surface-2); color: var(--u-text); }
+.u-ptool__clear:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 1px; }
+.u-pinput {
+  width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 var(--u-space-3);
+  border-radius: var(--u-radius); border: 1px solid var(--u-border); background: var(--u-surface); color: var(--u-text); font: inherit; font-size: 15px;
+}
+.u-pinput--search { padding-left: 36px; padding-right: 44px; }
+.u-pinput:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 1px; }
+.u-pinput[aria-invalid='true'] { border-color: var(--u-danger); }
+/* The browser's own clear button is replaced by ours. */
+.u-pinput--search::-webkit-search-cancel-button { display: none; }
+
+/* Grid */
+.u-pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u-space-4); list-style: none; margin: 0; padding: 0; }
+.u-pgrid > li { min-width: 0; display: flex; }
+.u-pgrid__skel { border-radius: var(--u-radius-lg); display: block; }
+
+/* Card */
+.u-pcard { display: flex; flex-direction: column; width: 100%; position: relative; }
+.u-pcard__link { display: block; color: inherit; border-radius: var(--u-radius-lg) var(--u-radius-lg) 0 0; overflow: hidden; }
+.u-pcard__thumb {
+  display: flex; align-items: center; justify-content: center; aspect-ratio: 16 / 9;
+  background: var(--u-surface-2); border-bottom: 1px solid var(--u-border); overflow: hidden;
+}
+.u-pcard__thumb img { width: 100%; height: 100%; object-fit: cover; }
+.u-pcard__thumb svg { width: 72px; height: 72px; }
+.u-pcard__info { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--u-space-2); padding: var(--u-space-3) var(--u-space-2) var(--u-space-3) var(--u-space-4); min-width: 0; }
+.u-pcard__text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.u-pcard__name { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.u-pcard__open { color: inherit; text-decoration: none; display: inline-block; min-height: 24px; }
+.u-pcard__open:hover { text-decoration: underline; }
+.u-pcard__open:focus-visible, .u-pcard__link:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; border-radius: 4px; }
+.u-pcard__meta { display: flex; flex-wrap: wrap; gap: 0 var(--u-space-2); margin: 0; font-size: 13px; line-height: 20px; color: var(--u-text-muted); }
+.u-pcard__menu {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 44px; height: 44px; border: 0; border-radius: var(--u-radius); background: transparent; color: var(--u-text-muted); cursor: pointer;
+  margin-top: -8px;
+}
+.u-pcard__menu:hover { background: var(--u-surface-2); color: var(--u-text); }
+.u-pcard__menu:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 1px; }
+.u-pcard .u-pop__menu { z-index: 20; }
+.u-pcard .u-pop__item { min-height: 44px; }
+
+/* Starter templates (shown only when registered) */
+.u-ptpl { display: flex; flex-direction: column; gap: var(--u-space-3); }
+.u-ptpl__title { margin: 0; font-size: 18px; line-height: 28px; font-weight: 600; }
+.u-ptpl__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--u-space-3); list-style: none; margin: 0; padding: 0; }
+.u-ptpl__grid > li { display: flex; min-width: 0; }
+.u-ptpl__card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; text-align: start; font: inherit; color: inherit; min-height: 44px; cursor: pointer; }
+.u-ptpl__name { font-size: 15px; font-weight: 600; }
+.u-ptpl__desc, .u-ptpl__board { font-size: 13px; line-height: 20px; color: var(--u-text-muted); }
+
+/* Dialog form */
+.u-pform { display: flex; flex-direction: column; gap: var(--u-space-2); }
+.u-pform__label { font-size: 14px; line-height: 20px; font-weight: 600; }
+.u-pform__error { margin: 0; min-height: 20px; font-size: 13px; line-height: 20px; color: var(--u-danger); }
+
+@media (max-width: 1100px) {
+  .u-pgrid, .u-ptpl__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .u-projects__title { font-size: 26px; line-height: 34px; }
+  .u-ptool__field { flex: 1 1 100%; min-width: 0; }
+  .u-ptool__field select.u-pinput { width: 100%; }
+}
+@media (max-width: 599px) {
+  .u-pgrid, .u-ptpl__grid { grid-template-columns: minmax(0, 1fr); }
+  .u-projects__actions { width: 100%; }
+  .u-projects__actions > * { flex: 1 1 auto; }
+}

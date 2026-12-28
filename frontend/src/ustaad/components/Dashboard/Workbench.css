@@ -1,0 +1,36 @@
+.lab-scene {
+  color: #182143; background: transparent; border: 0; cursor: pointer; padding: 0;
+  display: grid; justify-items: center; width: min(100%, 444px); border-radius: 16px;
+  font: 650 13px/1.5 var(--u-font-sans, system-ui);
+}
+.lab-scene svg { width: 100%; display:block; overflow:visible }
+.lab-toggle {
+  display: inline-flex; gap: 9px; align-items:center; border-radius: 30px; padding: 6px 13px;
+  background: #fffdf7; border: 2px solid; box-shadow: 2px 2px #182143;
+}
+.lab-toggle i { background:#c3c7da; border-radius:30px; width:32px; height:18px; border: 2px solid; display:flex; align-items:center }
+.lab-toggle i::before { content:""; width:12px; height:12px; margin-left:1px; border-radius:50%; background:#182143; }
+.lab-scene[aria-pressed=true] i { background:#73e2ba }
+.lab-scene[aria-pressed=true] i::before { transform: translateX(14px) }
+.lab-scene:active .lab-toggle { transform:translate(2px,2px); box-shadow:none }
+@keyframes lab-walk {
+  from { transform:translateX(-54px) }
+  to { transform:translateX(0) }
+}
+@keyframes lab-hop { 50% { transform:translateY(-5px) } }
+@keyframes lab-signal { from { stroke-dashoffset:96 } to { stroke-dashoffset:0 } }
+@keyframes lab-light { from { opacity:0 } to { opacity:1 } }
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-u-motion=reduce]) .lab-toggle i::before {transition:transform .18s}
+  :root:not([data-u-motion=reduce]) .lab-bot {animation:lab-walk 1.3s steps(9), lab-hop .45s ease 1.35s 2}
+  :root:not([data-u-motion=reduce]) .lab-current path:first-child {animation:lab-signal 1.4s linear 2}
+  :root:not([data-u-motion=reduce]) .lab-current {animation:lab-light .35s ease-out}
+  :root:not([data-u-motion=reduce]) .lab-scene:hover .lab-bot { translate:0 -3px }
+}
+@keyframes lab-connect {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@keyframes lab-ignite {from {opacity:0;transform:scale(.72)} 75% {transform:scale(1.06)}}
+@media (prefers-reduced-motion:no-preference) {
+  :root:not([data-u-motion=reduce]) .lab-lead {stroke-dasharray:1 1;animation:lab-connect .62s ease-out both}
+  :root:not([data-u-motion=reduce]) .lab-current {animation:lab-light .18s ease .55s backwards}
+  :root:not([data-u-motion=reduce]) :is(.lab-rays,.lab-glow) {transform-origin:373px 74px;animation:lab-ignite .34s ease .65s backwards}
+}

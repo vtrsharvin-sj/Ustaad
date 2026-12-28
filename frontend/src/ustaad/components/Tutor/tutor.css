@@ -41,7 +41,7 @@
   padding: 0 10px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--u-xp) 14%, transparent);
-  color: var(--u-xp);
+  color: var(--u-xp-ink, var(--u-xp));
   font-size: 13px;
   line-height: 20px;
   font-weight: 600;
@@ -469,6 +469,9 @@
   resize: none;
 }
 .u-tutor__textarea::placeholder { color: var(--u-text-muted); opacity: 1; }
+/* The placeholder stays on one line; a long translation is cut with an ellipsis instead of wrapping out of the box. */
+.u-tutor__textarea { text-overflow: ellipsis; }
+.u-tutor__textarea::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-tutor__textarea:focus-visible { border-color: var(--u-primary); outline-offset: 0; }
 .u-tutor__mic, .u-tutor__send {
   flex: 0 0 auto;
@@ -629,3 +632,20 @@
 .u-aistatus--compact .u-aistatus__toggle:focus-visible { outline: 2px solid var(--u-focus, var(--u-primary)); outline-offset: -2px; }
 .u-aistatus--compact .u-aistatus__more { grid-column: 1 / -1; display: grid; gap: 4px; padding: 0 12px 8px 0; }
 .u-aistatus--compact .u-aistatus__more p { margin: 0; overflow-wrap: anywhere; }
+
+/* Checkpoint 12: long Tamil/Hindi button labels wrap instead of pushing the panel wider than the screen. */
+@media (max-width: 767px) {
+  .u-tutor__nav, .u-tutor__primary { white-space: normal; min-width: 0; }
+  .u-tutor__navrow { min-width: 0; max-width: 100%; }
+  .u-tutor__actions { max-width: 100%; }
+  .ustaad-panel.u-tutor .u-tutor__primary--next { min-width: 0; line-height: 1.25; padding-block: 6px; }
+}
+
+/* Checkpoint 12: narrow tutor on tablets (768-1100px): labels wrap, quick actions become one scrolling strip. */
+.u-tutor__nav, .u-tutor__primary { min-width: 0; }
+@media (min-width: 768px) and (max-width: 1100px) {
+  .u-tutor__nav, .u-tutor__primary { white-space: normal; line-height: 1.25; }
+  .u-tutor__navrow { min-width: 0; max-width: 100%; }
+  .u-tutor__quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .u-tutor__chip { flex: 0 0 auto; }
+}

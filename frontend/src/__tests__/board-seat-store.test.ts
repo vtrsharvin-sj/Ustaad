@@ -398,7 +398,7 @@ describe('custom chips see a seated board through the strips', () => {
 // ── Review fixes (adversarial review of stage 1, 2026-11-18) ────────────────
 
 /** Re-mount the board element as another kind and start from a clean canvas. */
-function useKind(kind: string, over: Partial<BoardInstance> = {}) {
+function selectKind(kind: string, over: Partial<BoardInstance> = {}) {
   mountBoard(BOARD, kind);
   useSimulatorStore.setState({
     boards: [board({ boardKind: kind as BoardInstance['boardKind'], ...over })],
@@ -427,7 +427,7 @@ describe('a nudge never flips a seated board end for end', () => {
   ];
   it.each(KINDS)('%s keeps its rotation on small drags', (kind) => {
     for (const [dx, dy] of NUDGES) {
-      useKind(kind);
+      selectKind(kind);
       seatByDrag(kind);
       const before = theBoard();
       expect(before.seatedOn, `${kind} seated`).toBe('bb1');
@@ -528,7 +528,7 @@ describe('R and the drag', () => {
 
   it('R on a seated board flips it in place, on the same holes, for an off-centre header', () => {
     for (const kind of ['esp32-cam', 'xiao-esp32-c3']) {
-      useKind(kind);
+      selectKind(kind);
       seatByDrag(kind);
       const r0 = theBoard().rotation!;
       const holes = new Set(holesOf().values());
@@ -711,7 +711,7 @@ describe('second review round', () => {
 
   it('after R in a preview, the same pointer keeps the flipped seat in place', () => {
     for (const kind of ['esp32-cam', 'esp32', 'xiao-esp32-c3']) {
-      useKind(kind);
+      selectKind(kind);
       const at = holeWorld(BB, '30t.e')!;
       const size = boardSize(kind);
       const p = { x: at.x - size.w / 2 + 3, y: at.y - size.h / 2 + 2 };
@@ -774,7 +774,7 @@ describe('second review round', () => {
 describe('third review round', () => {
   it('a running seated board carried by its breadboard stays on its holes at the drop and on cancel', () => {
     for (const ending of ['end', 'cancel'] as const) {
-      useKind(KIND);
+      selectKind(KIND);
       seatByDrag(KIND);
       const seated = theBoard();
       useSimulatorStore.setState({ boards: [{ ...seated, running: true }] });
@@ -800,7 +800,7 @@ describe('third review round', () => {
     // reach the half turn used to be the only seat in range, and the board
     // came back flipped end for end (esp32 seated over 30b.f, up and back).
     for (const dist of [77, 85, 120, 200]) {
-      useKind('esp32');
+      selectKind('esp32');
       seatByDrag('esp32', '30b.f');
       const seated = theBoard();
       const holes = holesOf();
@@ -814,7 +814,7 @@ describe('third review round', () => {
   });
 
   it('after R in a preview, the board is under the pointer again once it leaves the breadboard', () => {
-    useKind('esp32-cam');
+    selectKind('esp32-cam');
     const at = holeWorld(BB, '30t.e')!;
     const size = boardSize('esp32-cam');
     st().beginBoardDrag(BOARD);

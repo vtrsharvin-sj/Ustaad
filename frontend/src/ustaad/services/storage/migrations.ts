@@ -90,6 +90,26 @@ export function isProgressDocV2(v: unknown): v is ProgressDoc {
   return !!v && typeof v === 'object' && (v as { schema?: unknown }).schema === 2;
 }
 
+/**
+ * True when a schema-2 document has the shape the rest of the app relies on (events, unlocked modules,
+ * profile and goal). A document that fails this is treated as damaged: it is left untouched in storage and
+ * the learner is offered the raw data (requirement 18.5).
+ */
+export function hasValidProgressShape(v: unknown): boolean {
+  if (!isProgressDocV2(v)) return false;
+  const d = v as unknown as Record<string, unknown>;
+  const ev = d.events;
+  if (!Array.isArray(ev)) return false;
+  for (const e of ev) {
+    if (!e || typeof e !== 'object') return false;
+    const x = e as Record<string, unknown>;
+    if ((x.k !== 'step' && x.k !== 'quiz' && x.k !== 'lesson') || typeof x.key !== 'string' || typeof x.at !== 'string') return false;
+  }
+  if (!Array.isArray(d.unlockedLevels) || d.unlockedLevels.some((n) => typeof n !== 'number')) return false;
+  const p = d.profile;
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return false;
+  return typeof d.weeklyGoal === 'number' && Number.isFinite(d.weeklyGoal);
+}
 /** Migrate a legacy v1 object. Idempotent on schema-2 documents (returned unchanged). */
 export function migrateProgress(input: unknown, now: string = new Date().toISOString()): ProgressDoc {
   if (isProgressDocV2(input)) return input;
@@ -164,9 +184,14 @@ export async function loadProgress(repos: Repos, opts: LoadProgressOptions = {})
   try {
     const stored = await repos.progress.get();
     if (stored) {
-      if (isProgressDocV2(stored)) return stored;
-      // Unknown shape in the store: do not touch it.
-      throw new Error('Stored progress has an unsupported schema');
+      if (hasValidProgressShape(stored)) return stored;
+      // Unknown or damaged shape in the store: do not touch it, and keep it for "Download raw data".
+      try {
+        raw = JSON.stringify(stored);
+      } catch {
+        raw = null;
+      }
+      throw new Error(isProgressDocV2(stored) ? 'Stored progress is damaged' : 'Stored progress has an unsupported schema');
     }
     raw = storage ? storage.getItem(LEGACY_PROGRESS_KEY) : null;
     if (raw === null) return defaultProgressDoc();

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ToastProvider } from '../design/components/Toast';
 import { UstaadI18nProvider } from '../i18n/UstaadI18nProvider';
+import { useAppearance } from '../hooks/useAppearance';
 import { ProgressNotifier } from './ProgressNotifier';
 
 /**
@@ -9,6 +10,7 @@ import { ProgressNotifier } from './ProgressNotifier';
  * module-level stores, so they need no provider.
  */
 export function UstaadProviders({ children }: { children?: ReactNode }) {
+  useAppearance();
   return (
     <UstaadI18nProvider>
       <ToastProvider>

@@ -66,7 +66,10 @@ export default async function run({ chromium, config }) {
       check(m.n > 0 && m.canvas.w > 0, ` ${vp.w}: no parts measured (canvas ${m.canvas.w}x${m.canvas.h})`);
       report.push(`${vp.w}x${vp.h} ${id}: zoom ${m.zoom.toFixed(2)} parts ${m.n} margins L${Math.round(m.left)} T${Math.round(m.top)} R${Math.round(m.right)} B${Math.round(m.bottom)} occupancy ${(m.occupancy * 100).toFixed(0)}% canvas ${m.canvas.w}x${m.canvas.h}`);
       check(m.left >= MIN_MARGIN && m.top >= MIN_MARGIN && m.right >= MIN_MARGIN && m.bottom >= MIN_MARGIN, `${id} ${vp.w}: parts outside canvas margins: ${report.at(-1)}`);
-      check(m.occupancy >= MIN_OCCUPANCY[vp.w], `${id} ${vp.w}: occupancy ${m.occupancy.toFixed(2)} < ${MIN_OCCUPANCY[vp.w]}: ${report.at(-1)}`);
+      // A wide circuit in a tall phone canvas cannot reach the area target; it is framed well when it fills
+      // the limiting axis (side margins within 3 x MIN_MARGIN).
+      const axisFilled = m.left + m.right <= 6 * MIN_MARGIN || m.top + m.bottom <= 6 * MIN_MARGIN;
+      check(m.occupancy >= MIN_OCCUPANCY[vp.w] || axisFilled, `${id} ${vp.w}: occupancy ${m.occupancy.toFixed(2)} < ${MIN_OCCUPANCY[vp.w]}: ${report.at(-1)}`);
       await page.screenshot({ path: path.join(out, `framing-${id}-${vp.w}.png`) });
 
       if (id === 'l2') {
@@ -89,7 +92,15 @@ export default async function run({ chromium, config }) {
         const f = await page.evaluate(measure);
         report.push(`  after Fit: zoom ${f.zoom.toFixed(2)} margins L${Math.round(f.left)} T${Math.round(f.top)} R${Math.round(f.right)} B${Math.round(f.bottom)} occupancy ${(f.occupancy * 100).toFixed(0)}%`);
         check(f.left >= MIN_MARGIN && f.top >= MIN_MARGIN && f.right >= MIN_MARGIN && f.bottom >= MIN_MARGIN, 'Fit left parts outside the margins');
-        check(f.occupancy >= MIN_OCCUPANCY[vp.w] - 0.02, 'Fit occupancy too small');
+        // The compact phone toolbar leaves a taller canvas. A wide circuit
+        // cannot fill more area than an aspect-preserving fit allows.
+        const width = f.canvas.w - f.left - f.right;
+        const height = f.canvas.h - f.top - f.bottom;
+        const scale = Math.min((f.canvas.w - 2 * MIN_MARGIN) / width, (f.canvas.h - 2 * MIN_MARGIN) / height);
+        const maxArea = f.occupancy * scale ** 2;
+        const required = MIN_OCCUPANCY[vp.w] - 0.02;
+        const limited = maxArea < required && scale <= 1.05 && Math.min(f.left + f.right, f.top + f.bottom) <= 6 * MIN_MARGIN;
+        check(f.occupancy >= required || limited, 'Fit occupancy too small: ' + report.at(-1) + ', max ' + maxArea);
         // Auto framing follows a later resize again once Fit cleared the manual flag.
         await page.setViewportSize({ width: vp.w, height: vp.h });
         await page.waitForTimeout(1500);

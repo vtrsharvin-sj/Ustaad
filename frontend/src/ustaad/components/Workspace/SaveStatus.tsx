@@ -1,4 +1,4 @@
-import { AlertCircle, Check, CloudOff, Loader2 } from 'lucide-react';
+import { AlertCircle, Check, CloudOff, HardDrive, Loader2 } from 'lucide-react';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { useSaveStatus, type SaveState } from '../../services/saveStatus';
 
@@ -7,6 +7,7 @@ const ICONS: Record<Exclude<SaveState, 'idle'>, React.ReactNode> = {
   saved: <Check size={14} aria-hidden="true" />,
   offline: <CloudOff size={14} aria-hidden="true" />,
   error: <AlertCircle size={14} aria-hidden="true" />,
+  memory: <HardDrive size={14} aria-hidden="true" />,
 };
 
 export interface SaveStatusProps {

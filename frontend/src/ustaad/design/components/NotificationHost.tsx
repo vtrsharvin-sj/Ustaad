@@ -5,6 +5,8 @@ import { I18nextProvider } from 'react-i18next';
 import { ustaadI18n } from '../../i18n/instance';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { notifications, type NotificationItem, type NotificationSeverity } from '../../services/notifications';
+import { ACHIEVEMENTS } from '../../core/gamification';
+import { AchievementBadge } from '../badges';
 import { IconButton } from './IconButton';
 import { cx } from './util';
 
@@ -19,6 +21,7 @@ const NotificationView: React.FC<{ item: NotificationItem }> = ({ item }) => {
   const { t } = useUstaadT();
   const [paused, setPaused] = useState(false);
   const { id, duration, revision } = item;
+  const badgeId = ACHIEVEMENTS.find((a) => a.id === item.badge)?.id;
 
   // The timer restarts when a duplicate updates the item (revision) and while hover/focus ends.
   useEffect(() => {
@@ -37,7 +40,11 @@ const NotificationView: React.FC<{ item: NotificationItem }> = ({ item }) => {
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
     >
-      <span className="uc-toast__icon" aria-hidden="true">{ICONS[item.severity]}</span>
+      {badgeId ? (
+        <AchievementBadge id={badgeId} earned size={36} className="uc-toast__badge" />
+      ) : (
+        <span className="uc-toast__icon" aria-hidden="true">{ICONS[item.severity]}</span>
+      )}
       <div className="uc-toast__text">
         <div className="uc-toast__title">{item.title}</div>
         {item.description && <div className="uc-toast__desc">{item.description}</div>}

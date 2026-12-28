@@ -276,7 +276,7 @@ describe('Pushbutton — attachEvents', () => {
     const logic = PartSimulationRegistry.get('pushbutton')!;
     const el = makeElement({ pressed: false });
     const sim = makeSimulator();
-    logic.attachEvents!(el, sim as any, pinHelper(7));
+    logic.attachEvents!(el, sim as any, pinHelper(7), 'test-279');
 
     const events = (el.addEventListener as ReturnType<typeof vi.fn>).mock.calls.map(
       (c: unknown[]) => c[0],
@@ -297,7 +297,7 @@ describe('Pushbutton — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinHelper(7));
+    logic.attachEvents!(el, sim as any, pinHelper(7), 'test-300');
     pressHandler();
 
     expect(sim.setPinState).toHaveBeenCalledWith(7, false);
@@ -316,7 +316,7 @@ describe('Pushbutton — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinHelper(7));
+    logic.attachEvents!(el, sim as any, pinHelper(7), 'test-319');
     releaseHandler();
 
     expect(sim.setPinState).toHaveBeenCalledWith(7, true);
@@ -327,7 +327,7 @@ describe('Pushbutton — attachEvents', () => {
     const logic = PartSimulationRegistry.get('pushbutton')!;
     const el = makeElement();
     const sim = makeSimulator();
-    const cleanup = logic.attachEvents!(el, sim as any, pinHelper(2));
+    const cleanup = logic.attachEvents!(el, sim as any, pinHelper(2), 'test-330');
     cleanup();
     expect(
       (el.removeEventListener as ReturnType<typeof vi.fn>).mock.calls.length,
@@ -338,7 +338,7 @@ describe('Pushbutton — attachEvents', () => {
     const logic = PartSimulationRegistry.get('pushbutton')!;
     const el = makeElement();
     const sim = makeSimulator();
-    expect(() => logic.attachEvents!(el, sim as any, noPins)()).not.toThrow();
+    expect(() => logic.attachEvents!(el, sim as any, noPins, 'test-341')()).not.toThrow();
   });
 });
 
@@ -357,7 +357,7 @@ describe('Pushbutton-6mm — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinHelper(4));
+    logic.attachEvents!(el, sim as any, pinHelper(4), 'test-360');
     pressHandler();
     expect(sim.setPinState).toHaveBeenCalledWith(4, false);
     expect((el as any).pressed).toBe(true);
@@ -371,7 +371,7 @@ describe('Slide-switch — attachEvents', () => {
     const logic = PartSimulationRegistry.get('slide-switch')!;
     const el = makeElement({ value: 1 });
     const sim = makeSimulator();
-    logic.attachEvents!(el, sim as any, pinHelper(5));
+    logic.attachEvents!(el, sim as any, pinHelper(5), 'test-374');
     expect(sim.setPinState).toHaveBeenCalledWith(5, true);
   });
 
@@ -379,7 +379,7 @@ describe('Slide-switch — attachEvents', () => {
     const logic = PartSimulationRegistry.get('slide-switch')!;
     const el = makeElement({ value: 0 });
     const sim = makeSimulator();
-    logic.attachEvents!(el, sim as any, pinHelper(5));
+    logic.attachEvents!(el, sim as any, pinHelper(5), 'test-382');
     expect(sim.setPinState).toHaveBeenCalledWith(5, false);
   });
 
@@ -395,7 +395,7 @@ describe('Slide-switch — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinHelper(6));
+    logic.attachEvents!(el, sim as any, pinHelper(6), 'test-398');
     (el as any).value = 1;
     changeHandler();
 
@@ -406,7 +406,7 @@ describe('Slide-switch — attachEvents', () => {
     const logic = PartSimulationRegistry.get('slide-switch')!;
     const el = makeElement({ value: 0 });
     const sim = makeSimulator();
-    expect(() => logic.attachEvents!(el, sim as any, noPins)()).not.toThrow();
+    expect(() => logic.attachEvents!(el, sim as any, noPins, 'test-409')()).not.toThrow();
   });
 });
 
@@ -429,7 +429,7 @@ describe('DIP-switch-8 — attachEvents', () => {
       '7A': 8,
       '8A': 9,
     });
-    logic.attachEvents!(el, sim as any, helper);
+    logic.attachEvents!(el, sim as any, helper, 'test-432');
 
     expect(sim.setPinState.mock.calls.length).toBe(8);
     expect(sim.setPinState).toHaveBeenCalledWith(2, true); // switch 1 ON
@@ -450,7 +450,7 @@ describe('DIP-switch-8 — attachEvents', () => {
     );
 
     const helper = pinMap({ '1A': 2 });
-    logic.attachEvents!(el, sim as any, helper);
+    logic.attachEvents!(el, sim as any, helper, 'test-453');
 
     (el as any).values = [1, 0, 0, 0, 0, 0, 0, 0];
     changeHandler();
@@ -471,7 +471,7 @@ describe('LED-bar-graph — attachEvents', () => {
       return isNaN(idx) || idx < 1 || idx > 10 ? null : idx + 1;
     };
 
-    logic.attachEvents!(el, sim as any, helper);
+    logic.attachEvents!(el, sim as any, helper, 'test-474');
     expect(sim.pinManager.onPinChange.mock.calls.length).toBe(10);
   });
 
@@ -488,7 +488,7 @@ describe('LED-bar-graph — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ A1: 2 }));
+    logic.attachEvents!(el, sim as any, pinMap({ A1: 2 }), 'test-491');
     callbacks[0](2, true);
     expect((el as any).values[0]).toBe(1);
   });
@@ -505,7 +505,7 @@ describe('LED-bar-graph — attachEvents', () => {
       return isNaN(idx) ? null : idx;
     };
 
-    const cleanup = logic.attachEvents!(el, sim as any, helper);
+    const cleanup = logic.attachEvents!(el, sim as any, helper, 'test-508');
     cleanup();
     expect(unsubMock).toHaveBeenCalledTimes(10);
   });
@@ -520,7 +520,7 @@ describe('7segment — attachEvents', () => {
     const sim = makeSimulator();
 
     const helper = pinMap({ A: 2, B: 3, C: 4, D: 5, E: 6, F: 7, G: 8, DP: 9 });
-    logic.attachEvents!(el, sim as any, helper);
+    logic.attachEvents!(el, sim as any, helper, 'test-523');
 
     expect(sim.pinManager.onPinChange.mock.calls.length).toBe(8);
   });
@@ -538,7 +538,7 @@ describe('7segment — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ A: 2 }));
+    logic.attachEvents!(el, sim as any, pinMap({ A: 2 }), 'test-541');
     segACallback(2, true);
     expect((el as any).values[0]).toBe(1); // 'A' is index 0
   });
@@ -551,7 +551,7 @@ describe('7segment — attachEvents', () => {
     sim.pinManager.onPinChange.mockReturnValue(unsubMock);
 
     const helper = pinMap({ A: 2, B: 3, C: 4, D: 5, E: 6, F: 7, G: 8, DP: 9 });
-    const cleanup = logic.attachEvents!(el, sim as any, helper);
+    const cleanup = logic.attachEvents!(el, sim as any, helper, 'test-554');
     cleanup();
     expect(unsubMock).toHaveBeenCalledTimes(8);
   });
@@ -573,7 +573,7 @@ describe('7segment — attachEvents', () => {
 
     // First attach while digits=1 (mid-build): subscribes COM pins only.
     const pins1 = pinMap({ 'COM.1': 30, 'COM.2': 31, DIG1: 10, DIG2: 11, DIG3: 12, DIG4: 13, A: 2 });
-    const cleanup1 = logic.attachEvents!(el, sim as any, pins1);
+    const cleanup1 = logic.attachEvents!(el, sim as any, pins1, 'test-576');
     expect(subscribed).toContain(30); // COM.1 (single-digit mode)
     expect(subscribed).not.toContain(10); // DIG1 not subscribed yet
     cleanup1();
@@ -589,7 +589,7 @@ describe('7segment — attachEvents', () => {
         return () => {};
       },
     );
-    logic.attachEvents!(el, sim as any, pins1);
+    logic.attachEvents!(el, sim as any, pins1, 'test-592');
     expect(subscribed).toEqual(expect.arrayContaining([10, 11, 12, 13])); // DIG1..4
 
     // And the display actually lights: segment A high + DIG1 selected.
@@ -613,7 +613,7 @@ describe('7segment — attachEvents', () => {
         return () => {};
       },
     );
-    logic.attachEvents!(el, sim as any, pinMap({ A: 2, CLN: 10 }));
+    logic.attachEvents!(el, sim as any, pinMap({ A: 2, CLN: 10 }), 'test-616');
     clnCallback(10, true);
     expect((el as any).colon).toBe(true);
     expect((el as any).colonValue).toBe(true);
@@ -885,7 +885,7 @@ describe('RGB LED — attachEvents', () => {
     const el = makeElement({ ledRed: 0, ledGreen: 0, ledBlue: 0 });
     const sim = makeSimulator();
 
-    logic.attachEvents!(el, sim as any, pinMap({ R: 9, G: 10, B: 11 }));
+    logic.attachEvents!(el, sim as any, pinMap({ R: 9, G: 10, B: 11 }), 'test-888');
 
     expect(sim.pinManager.onPinChange.mock.calls.length).toBe(3);
     expect(sim.pinManager.onPwmChange.mock.calls.length).toBe(3);
@@ -909,7 +909,7 @@ describe('RGB LED — attachEvents', () => {
     );
     sim.pinManager.onPwmChange.mockReturnValue(() => {});
 
-    logic.attachEvents!(el, sim as any, pinMap({ R: 9, COM: -1 }));
+    logic.attachEvents!(el, sim as any, pinMap({ R: 9, COM: -1 }), 'test-912');
     digitalCbs[9](9, true);
     expect((el as any).ledRed).toBe(1);
     digitalCbs[9](9, false);
@@ -930,7 +930,7 @@ describe('RGB LED — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ G: 10, COM: -1 }));
+    logic.attachEvents!(el, sim as any, pinMap({ G: 10, COM: -1 }), 'test-933');
     pwmCbs[10](10, 0.5);
     expect((el as any).ledGreen).toBe(0.5); // the element's 0-1 brightness
   });
@@ -949,7 +949,7 @@ describe('RGB LED — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ B: 11, COM: -1 }));
+    logic.attachEvents!(el, sim as any, pinMap({ B: 11, COM: -1 }), 'test-952');
     pwmCbs[11](11, 1.0);
     expect((el as any).ledBlue).toBe(1);
   });
@@ -962,7 +962,7 @@ describe('RGB LED — attachEvents', () => {
     sim.pinManager.onPinChange.mockReturnValue(unsubMock);
     sim.pinManager.onPwmChange.mockReturnValue(unsubMock);
 
-    const cleanup = logic.attachEvents!(el, sim as any, pinMap({ R: 9, G: 10, B: 11 }));
+    const cleanup = logic.attachEvents!(el, sim as any, pinMap({ R: 9, G: 10, B: 11 }), 'test-965');
     cleanup();
     expect(unsubMock).toHaveBeenCalledTimes(6);
   });
@@ -984,7 +984,7 @@ describe('Potentiometer — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 })); // A0 = pin 14
+    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 }), 'test-987'); // A0 = pin 14
     inputHandler();
 
     expect(adc.channelValues[0]).toBeCloseTo(2.5, 1); // channel 0 = A0
@@ -1003,7 +1003,7 @@ describe('Potentiometer — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 }));
+    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 }), 'test-1006');
     inputHandler();
 
     expect(adc.channelValues[0]).toBeCloseTo(0, 5);
@@ -1022,7 +1022,7 @@ describe('Potentiometer — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 }));
+    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 }), 'test-1025');
     inputHandler();
 
     expect(adc.channelValues[0]).toBeCloseTo(5.0, 2);
@@ -1032,7 +1032,7 @@ describe('Potentiometer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('potentiometer')!;
     const el = makeElement({ value: '100' });
     const sim = makeSimulator(makeADC());
-    expect(() => logic.attachEvents!(el, sim as any, noPins)()).not.toThrow();
+    expect(() => logic.attachEvents!(el, sim as any, noPins, 'test-1035')()).not.toThrow();
   });
 });
 
@@ -1052,7 +1052,7 @@ describe('Slide-potentiometer — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 }));
+    logic.attachEvents!(el, sim as any, pinMap({ SIG: 14 }), 'test-1055');
     inputHandler();
 
     expect(adc.channelValues[0]).toBeCloseTo(2.5, 1);
@@ -1101,7 +1101,7 @@ describe('Photoresistor-sensor — attachEvents', () => {
     const el = makeElement({ ledDO: false });
     const sim = makeSimulator(makeADC());
 
-    logic.attachEvents!(el, sim as any, pinMap({ AO: 14, DO: 4 }));
+    logic.attachEvents!(el, sim as any, pinMap({ AO: 14, DO: 4 }), 'test-1104');
     expect((el as unknown as { ledDO: boolean }).ledDO).toBe(true);
     expect(sim.setPinState).toHaveBeenCalledWith(4, false);
     expect(sim.pinManager.onPinChange).not.toHaveBeenCalled();
@@ -1117,7 +1117,7 @@ describe('Analog-joystick — attachEvents', () => {
     const el = makeElement();
     const sim = makeSimulator(adc);
 
-    logic.attachEvents!(el, sim as any, pinMap({ VRX: 14, VRY: 15 }));
+    logic.attachEvents!(el, sim as any, pinMap({ VRX: 14, VRY: 15 }), 'test-1120');
 
     expect(adc.channelValues[0]).toBeCloseTo(2.5, 1); // A0 = X
     expect(adc.channelValues[1]).toBeCloseTo(2.5, 1); // A1 = Y
@@ -1135,7 +1135,7 @@ describe('Analog-joystick — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ SW: 2 }));
+    logic.attachEvents!(el, sim as any, pinMap({ SW: 2 }), 'test-1138');
     pressHandler();
     expect(sim.setPinState).toHaveBeenCalledWith(2, false);
     expect((el as any).pressed).toBe(true);
@@ -1153,7 +1153,7 @@ describe('Analog-joystick — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ SW: 2 }));
+    logic.attachEvents!(el, sim as any, pinMap({ SW: 2 }), 'test-1156');
     releaseHandler();
     expect(sim.setPinState).toHaveBeenCalledWith(2, true);
     expect((el as any).pressed).toBe(false);
@@ -1175,7 +1175,7 @@ describe('Analog-joystick — attachEvents', () => {
       },
     );
 
-    logic.attachEvents!(el, sim as any, pinMap({ VRX: 14, VRY: 15 }));
+    logic.attachEvents!(el, sim as any, pinMap({ VRX: 14, VRY: 15 }), 'test-1178');
     moveHandler();
 
     expect(adc.channelValues[0]).toBeCloseTo(0.0, 1); // X = -1 → 0V (full left)
@@ -1228,7 +1228,7 @@ describe('Buzzer — attachEvents', () => {
     const el = makeElement({ playing: false });
     const sim = makeSimulator();
 
-    logic.attachEvents!(el, sim as any, pinMap({ '1': 3 }));
+    logic.attachEvents!(el, sim as any, pinMap({ '1': 3 }), 'test-1231');
 
     expect(sim.pinManager.onPwmChange.mock.calls.length).toBeGreaterThanOrEqual(1);
     expect(sim.pinManager.onPinChange.mock.calls.length).toBeGreaterThanOrEqual(1);
@@ -1258,7 +1258,7 @@ describe('Buzzer — attachEvents', () => {
     TrackingCtx.prototype = Object.create(PrevMock.prototype);
     vi.stubGlobal('AudioContext', TrackingCtx);
 
-    logic.attachEvents!(el, sim as any, pinMap({ '1': 3 }));
+    logic.attachEvents!(el, sim as any, pinMap({ '1': 3 }), 'test-1261');
     pwmCallback(3, 0.5); // 50% duty cycle → should start tone
 
     expect(audioCtxCreated).toBe(true);
@@ -1272,7 +1272,7 @@ describe('Buzzer — attachEvents', () => {
     sim.pinManager.onPwmChange.mockReturnValue(unsubMock);
     sim.pinManager.onPinChange.mockReturnValue(unsubMock);
 
-    const cleanup = logic.attachEvents!(el, sim as any, pinMap({ '1': 3 }));
+    const cleanup = logic.attachEvents!(el, sim as any, pinMap({ '1': 3 }), 'test-1275');
     cleanup();
     expect(unsubMock).toHaveBeenCalledTimes(2);
   });
@@ -1283,7 +1283,7 @@ describe('Buzzer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('buzzer')!;
     const el = makeElement({ playing: false });
     const sim = makeSimulator();
-    logic.attachEvents!(el, sim as any, (name: string) => (name === '1' ? -1 : name === '2' ? 8 : null));
+    logic.attachEvents!(el, sim as any, (name: string) => (name === '1' ? -1 : name === '2' ? 8 : null), 'test-1286');
     expect(sim.pinManager.onPwmChange.mock.calls.map((c: unknown[]) => c[0])).toEqual([8]);
     expect(sim.pinManager.onPinChange.mock.calls.map((c: unknown[]) => c[0])).toEqual([8]);
   });
@@ -1291,7 +1291,7 @@ describe('Buzzer — attachEvents', () => {
   it('is silent with lead 1 in the air: the circuit is open', () => {
     const logic = PartSimulationRegistry.get('buzzer')!;
     const sim = makeSimulator();
-    logic.attachEvents!(makeElement({ playing: false }), sim as any, pinMap({ '2': 8 }));
+    logic.attachEvents!(makeElement({ playing: false }), sim as any, pinMap({ '2': 8 }), 'test-1294');
     expect(sim.pinManager.onPinChange).not.toHaveBeenCalled();
   });
 
@@ -1299,7 +1299,7 @@ describe('Buzzer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('buzzer')!;
     const el = makeElement({ playing: false });
     const sim = makeSimulator();
-    logic.attachEvents!(el, sim as any, pinMap({ '1': 3, '2': 8 }));
+    logic.attachEvents!(el, sim as any, pinMap({ '1': 3, '2': 8 }), 'test-1302');
     expect(sim.pinManager.onPinChange.mock.calls.map((c: unknown[]) => c[0])).toEqual([3]);
   });
 
@@ -1307,7 +1307,7 @@ describe('Buzzer — attachEvents', () => {
     const logic = PartSimulationRegistry.get('buzzer')!;
     const el = makeElement({ playing: false });
     const sim = makeSimulator();
-    expect(() => logic.attachEvents!(el, sim as any, noPins)()).not.toThrow();
+    expect(() => logic.attachEvents!(el, sim as any, noPins, 'test-1310')()).not.toThrow();
   });
 });
 
@@ -1321,7 +1321,7 @@ describe('LCD1602 — attachEvents', () => {
     const el = makeElement({ characters: null, cursor: false, blink: false });
     const sim = makeSimulator();
 
-    logic.attachEvents!(el, sim as any, LCD_PINS);
+    logic.attachEvents!(el, sim as any, LCD_PINS, 'test-1324');
     expect(sim.pinManager.onPinChange.mock.calls.length).toBe(6);
   });
 
@@ -1332,7 +1332,7 @@ describe('LCD1602 — attachEvents', () => {
     const sim = makeSimulator();
     sim.pinManager.onPinChange.mockReturnValue(unsubMock);
 
-    const cleanup = logic.attachEvents!(el, sim as any, LCD_PINS);
+    const cleanup = logic.attachEvents!(el, sim as any, LCD_PINS, 'test-1335');
     cleanup();
     expect(unsubMock).toHaveBeenCalledTimes(6);
   });
@@ -1342,7 +1342,7 @@ describe('LCD1602 — attachEvents', () => {
     const el = makeElement({ characters: null });
     // Simulator without pinManager
     const sim = { getADC: vi.fn(), setPinState: vi.fn(), cpu: { data: new Uint8Array(512) } };
-    expect(() => logic.attachEvents!(el, sim as any, LCD_PINS)()).not.toThrow();
+    expect(() => logic.attachEvents!(el, sim as any, LCD_PINS, 'test-1345')()).not.toThrow();
   });
 });
 
@@ -1355,7 +1355,7 @@ describe('LCD2004 — attachEvents', () => {
     const sim = makeSimulator();
 
     const pins = pinMap({ RS: 2, E: 3, D4: 4, D5: 5, D6: 6, D7: 7 });
-    logic.attachEvents!(el, sim as any, pins);
+    logic.attachEvents!(el, sim as any, pins, 'test-1358');
     expect(sim.pinManager.onPinChange.mock.calls.length).toBe(6);
   });
 });

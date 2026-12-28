@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 async function place(tag: string, part: string, props: Record<string, unknown>) {
-  const el = Object.assign(document.createElement(tag), props) as HTMLElement & {
+  const el = Object.assign(document.createElement(tag), props) as unknown as HTMLElement & {
     updateComplete: Promise<unknown>;
   };
   document.body.appendChild(el);

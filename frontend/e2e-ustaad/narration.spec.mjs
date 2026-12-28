@@ -40,7 +40,7 @@ export default async function run({ chromium, config }) {
     await page.waitForSelector('.ustaad-step-card', { timeout: 45000 });
     await page.waitForTimeout(1500);
 
-    const dots = page.locator('.ustaad-step-dot');
+    const dots = page.locator('.u-tutor__stepdot');
     const n = await dots.count();
     check(n >= 4, `expected at least 4 steps, found ${n}`);
     for (let i = 1; i < Math.min(n, 6); i++) {
@@ -79,3 +79,4 @@ export default async function run({ chromium, config }) {
     await browser.close();
   }
 }
+

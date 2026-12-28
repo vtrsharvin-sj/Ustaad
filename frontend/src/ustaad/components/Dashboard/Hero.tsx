@@ -187,6 +187,7 @@ export function Hero({ greeting, level, lesson, step, resuming, isNew, doneLink,
             <span className="u-hero__num">{t('lesson.number', { num: lesson.num })} —</span> {loc?.title ?? lesson.title}
             {loc?.fallback && <> <EnglishMarker /></>}
           </h2>
+          <p className="u-hero__tagline">{loc?.tagline ?? lesson.tagline}</p>
           <ul className="u-hero__meta">
             {resuming && (
               <li className="u-hero__resume">
@@ -212,7 +213,7 @@ export function Hero({ greeting, level, lesson, step, resuming, isNew, doneLink,
           </Link>
         </div>
       </div>
-      <div className="u-hero__art" aria-hidden="true">
+      <div className="u-hero__art">
         <HeroScene illustration={lesson.illustration} />
       </div>
     </section>

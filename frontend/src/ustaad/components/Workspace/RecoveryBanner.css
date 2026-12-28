@@ -1,0 +1,20 @@
+.u-recovery {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--u-space-2, 8px) var(--u-space-3, 12px);
+  padding: var(--u-space-2, 8px) var(--u-space-4, 16px);
+  background: var(--u-surface-2);
+  border-bottom: 1px solid var(--u-accent);
+  color: var(--u-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.u-recovery__text {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.u-recovery__actions {
+  display: inline-flex;
+  gap: var(--u-space-2, 8px);
+}

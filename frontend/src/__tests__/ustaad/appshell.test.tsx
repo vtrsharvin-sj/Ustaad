@@ -42,9 +42,14 @@ const renderShell = async (path: string) => {
 describe('nav config', () => {
   it('marks only registered routes available', () => {
     const avail = NAV_ITEMS.filter((i) => i.available).map((i) => i.path).sort();
-    expect(avail).toEqual(['/', '/about', '/learn']);
-    expect(visibleNav('primary').map((i) => i.id)).toEqual(['dashboard', 'learn']);
+    // Every planned destination has a page since Phase 7 (My Projects, Playground, Settings).
+    expect(avail).toEqual(['/', '/about', '/achievements', '/learn', '/playground', '/projects', '/settings']);
+    expect(visibleNav('primary').map((i) => i.id)).toEqual(['dashboard', 'learn', 'projects', 'playground', 'achievements', 'settings']);
     expect(visibleNav('footer').map((i) => i.id)).toEqual(['about']);
+  });
+  it('leaves out items whose page is not registered', () => {
+    const items = NAV_ITEMS.map((i) => (i.id === 'playground' ? { ...i, available: false } : i));
+    expect(visibleNav('primary', items).map((i) => i.id)).not.toContain('playground');
   });
   it('derives initials without placeholders', () => {
     expect(initialsOf('Priya Nair')).toBe('PN');
@@ -61,15 +66,18 @@ describe('AppShell', () => {
     expect(host.querySelector('.u-side a[href="/"]')?.getAttribute('aria-current')).toBeNull();
     expect(host.querySelector('.u-nav__item.is-active')).toBe(current[0]);
   });
-  it('does not render nav items whose pages do not exist', async () => {
+  it('renders a link for every registered page plus the simulator', async () => {
     await renderShell('/');
-    expect(host.querySelector('.u-side a[href="/learn"]')).toBeTruthy();
-    expect(host.querySelector('.u-side a[href="/projects"]')).toBeNull();
-    expect(host.querySelector('.u-side a[href="/editor"]')).toBeTruthy();
+    for (const path of ['/', '/learn', '/projects', '/playground', '/achievements', '/settings', '/about', '/editor']) {
+      expect(host.querySelector(`.u-side a[href="${path}"]`), path).toBeTruthy();
+    }
   });
   it('shows "Learner" when there is no display name', async () => {
     await renderShell('/');
-    expect(host.querySelector('.u-profile')?.getAttribute('aria-label')).toMatch(/Learner/);
+    // Named by its content: the visible name first, then the visually hidden purpose.
+    const btn = host.querySelector('.u-profile');
+    expect(btn?.getAttribute('aria-label')).toBeNull();
+    expect(btn?.textContent).toMatch(/Learner, Profile menu/);
   });
 });
 

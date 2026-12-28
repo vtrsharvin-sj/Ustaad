@@ -1,20 +1,22 @@
 // View of the circuit-complete celebration (task 9.15): a compact, non-blocking card in the tutor step
 // area plus a brief spark burst on the canvas. Under reduced motion the burst is not drawn and the card
 // keeps its static check mark. Pure view: the connected component supplies the state and the actions.
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Play, X } from 'lucide-react';
 import type { Celebration } from '../../services/circuitCelebration';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { useTranslatedText } from '../../hooks/useStepTranslation';
 import { TranslationNotice } from '../Tutor/TranslationNotice';
+import { getCircuitExplain } from '../../lessons/circuitExplain';
+import { bundledExplainText, type CircuitTextLang } from '../../lessons/circuitText';
 import './CircuitComplete.css';
 
 export const BURST_MS = 600;
 
 /** A labelled explanation paragraph; the authored English text is translated into the active language. */
-function Explain({ label, text, testId }: { label: string; text: string; testId: string }) {
-  const tr = useTranslatedText(text);
+function Explain({ label, text, testId, bundled }: { label: string; text: string; testId: string; bundled?: string }) {
+  const tr = useTranslatedText(text, { bundled });
   return (
     <p className="ucc__text" data-testid={testId}>
       <strong>{label}: </strong>
@@ -57,8 +59,9 @@ export interface CircuitCompleteViewProps {
 
 /** Renders nothing unless a celebration is open for exactly this step. */
 export function CircuitCompleteView({ celebration: c, lessonId, step, reducedMotion, anchor, onRun, onDismiss }: CircuitCompleteViewProps) {
-  const { t } = useUstaadT();
+  const { t, lng } = useUstaadT();
   const [burst, setBurst] = useState<{ id: number; x: number; y: number } | null>(null);
+  const endBurst = useCallback(() => setBurst(null), []);
   const id = c && c.lessonId === lessonId && c.step === step ? c.id : null;
 
   // One burst per celebration, positioned when it starts.
@@ -79,11 +82,13 @@ export function CircuitCompleteView({ celebration: c, lessonId, step, reducedMot
   }, [id, reducedMotion]);
 
   if (!c || id === null) return null;
+  // Hand-written Hindi and Tamil for the authored explanation (task 22.6); anything else is translated at runtime.
+  const local = (english: string) => bundledExplainText(lessonId, step, english, lng as CircuitTextLang, getCircuitExplain(lessonId, step));
   const status = c.stage === 'lit' ? t('celebration.lit') : c.stage === 'running' ? t('celebration.running') : null;
 
   return (
     <>
-      {burst && burst.id === id && <SparkBurst x={burst.x} y={burst.y} onDone={() => setBurst(null)} />}
+      {burst && burst.id === id && <SparkBurst key={burst.id} x={burst.x} y={burst.y} onDone={endBurst} />}
       <section className="ucc" data-testid="circuit-complete" data-stage={c.stage} aria-live="polite" aria-label={t('celebration.title')}>
         <header className="ucc__head">
           <span className="ucc__check" data-testid="celebration-check" aria-hidden="true">
@@ -99,8 +104,8 @@ export function CircuitCompleteView({ celebration: c, lessonId, step, reducedMot
             <X size={16} aria-hidden="true" />
           </button>
         </header>
-        {c.why && <Explain label={t('celebration.why')} text={c.why} testId="celebration-why" />}
-        {c.expected && <Explain label={t('celebration.expected')} text={c.expected} testId="celebration-expected" />}
+        {c.why && <Explain label={t('celebration.why')} text={c.why} testId="celebration-why" bundled={local(c.why)} />}
+        {c.expected && <Explain label={t('celebration.expected')} text={c.expected} testId="celebration-expected" bundled={local(c.expected)} />}
         {c.stage === 'celebrating' ? (
           <button type="button" className="ucc__run" data-testid="celebration-run" onClick={onRun}>
             <Play size={16} aria-hidden="true" />

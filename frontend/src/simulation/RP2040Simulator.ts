@@ -162,16 +162,21 @@ export class IdleSpinDetector {
   /** The pins at the last turn, null if it did not look at them. */
   private gpioAtLastIter: number | null = null;
 
+  private readonly threshold: number;
+  private readonly pinTurns: number;
+  private readonly maxStride: number;
+  private readonly maxLoopSpan: number;
+  private readonly maxIterInstructions: number;
   constructor(
-    private readonly threshold = 32,
+    threshold = 32,
     /**
      * On how many turns before it reports a spin it looks at the pins. On all of
      * them it sees whatever moves one now and then, a PIO for instance. A board
      * whose skips stop at every such move can do with the last turns, which show
      * what the loop itself moves.
      */
-    private readonly pinTurns = threshold,
-    private readonly maxStride = 256,
+    pinTurns = threshold,
+    maxStride = 256,
     /**
      * How wide the loop body may be, in bytes of PC range, and still count as
      * an idle spin.
@@ -187,7 +192,7 @@ export class IdleSpinDetector {
      * 128 bytes is comfortably more than any busy-wait and comfortably less
      * than a bytecode dispatch.
      */
-    private readonly maxLoopSpan = 128,
+    maxLoopSpan = 128,
     /**
      * How many instructions one iteration may take and still be a busy-wait.
      *
@@ -198,8 +203,14 @@ export class IdleSpinDetector {
      * compare, branch. Twenty-four leaves room for the compare-and-branch
      * variants without admitting a VM.
      */
-    private readonly maxIterInstructions = 24,
-  ) {}
+    maxIterInstructions = 24,
+  ) {
+    this.threshold = threshold;
+    this.pinTurns = pinTurns;
+    this.maxStride = maxStride;
+    this.maxLoopSpan = maxLoopSpan;
+    this.maxIterInstructions = maxIterInstructions;
+  }
 
   /** Instructions seen since the last time this loop closed. */
   private sinceIter = 0;

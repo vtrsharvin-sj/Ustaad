@@ -24,3 +24,7 @@ public/monaco/
 *.sln
 *.sw?
 data/*
+.pages-data/
+
+.vitest-attachments/
+src/__tests__/__screenshots__/

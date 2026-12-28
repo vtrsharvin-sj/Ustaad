@@ -122,10 +122,15 @@ export interface TranslatedText {
  * One piece of English text (quiz question, feedback, hint, solution, celebration explanation) in
  * the active language. Pass `enabled: false` to skip translating (for example, a hint not yet shown).
  */
-export function useTranslatedText(text: string, opts: { key?: string; enabled?: boolean } = {}): TranslatedText {
+export function useTranslatedText(
+  text: string,
+  opts: { key?: string; enabled?: boolean; /** Hand-written translation in the active language: used as is, no request is made. */ bundled?: string } = {},
+): TranslatedText {
   const lang = useTranslateLang();
-  const enabled = opts.enabled ?? true;
+  // With a bundled translation the hook below still runs (disabled), so the hook order never changes.
+  const enabled = (opts.enabled ?? true) && opts.bundled === undefined;
   const r = useTranslatedFields(opts.key ?? 'txt', [{ key: opts.key, text: enabled ? text : '' }], enabled ? lang : 'en-IN');
+  if (opts.bundled !== undefined) return { text: opts.bundled, status: 'done', error: undefined, retry: r.retry };
   return { text: enabled ? r.texts[0] : text, status: enabled ? r.status : 'idle', error: r.error, retry: r.retry };
 }
 

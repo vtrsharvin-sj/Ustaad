@@ -97,7 +97,7 @@ const TINY85_PB0_HEX = ':0A0000000FEF07BB01E008BBFFCFC4\n' + ':00000001FF\n';
  *   word = 1011 1 10 1 0000 1000 = 0xBD08 → bytes 0x08 0xBD
  * Checksum: 0xBB
  */
-const TINY85_PWM_HEX = ':0A0000000FEF07BB00E808BDFFCFBB\n' + ':00000001FF\n';
+
 
 // ─── Lifecycle ────────────────────────────────────────────────────────────────
 
@@ -320,7 +320,7 @@ describe('ATtiny85 — PWM monitoring', () => {
     const sim = new AVRSimulator(pm, 'tiny85');
     sim.loadHex(EMPTY_HEX);
 
-    const cbs: Record<number, ReturnType<typeof vi.fn>> = {};
+    const cbs: Record<number, ReturnType<typeof vi.fn<(pin: number, duty: number, time?: number) => void>>> = {};
     const uniquePins = [...new Set(TINY85_PWM_MAP.map((m) => m.pin))];
     uniquePins.forEach((pin) => {
       cbs[pin] = vi.fn();

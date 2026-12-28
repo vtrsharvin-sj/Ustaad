@@ -63,6 +63,10 @@ export default async function xpCorrectness({ chromium, config }) {
   await page.getByRole('menuitemradio', { name: '\u0939\u093f\u0902\u0926\u0940' }).click();
   await settle();
   check(xpOf(await readDoc()) === 0, 'switching language awards 0 XP');
+  // Back to English so the label checks below read English text.
+  await page.getByRole('button', { name: /^(Language|भाषा)/ }).first().click();
+  await page.getByRole('menuitemradio', { name: 'English' }).click();
+  await settle();
 
   // Navigate with Preview / Previous: nothing is awarded and step 2 is not complete.
   const countText = async () => (await page.locator('.ustaad-step-count').first().innerText()).trim();
@@ -70,7 +74,7 @@ export default async function xpCorrectness({ chromium, config }) {
   await page.getByTestId('next-step').click();
   await page.waitForFunction((b) => document.querySelector('.ustaad-step-count')?.textContent?.trim() !== b, before);
   check((await page.getByTestId('got-it').count()) === 1, 'step 2 still asks for "Got it" after previewing it');
-  await page.getByRole('button', { name: /Previous step/ }).click();
+  await page.getByTestId('prev-step').click();
   await settle();
   check(xpOf(await readDoc()) === 0, 'Next/Previous navigation awards 0 XP');
   check((await page.getByTestId('next-step').innerText()).includes('Preview'), 'Next on an unfinished step reads "Preview next step"');
@@ -97,7 +101,7 @@ export default async function xpCorrectness({ chromium, config }) {
   check(xpOf(await readDoc()) === 5, 'reopening the topic keeps XP at 5');
 
   // Finishing by clicking through must not complete the topic.
-  const dots = page.locator('.ustaad-step-dot');
+  const dots = page.locator('.u-tutor__stepdot');
   const n = await dots.count();
   await dots.nth(n - 1).click();
   await page.getByTestId('next-step').click().catch(() => {});
@@ -110,4 +114,6 @@ export default async function xpCorrectness({ chromium, config }) {
   await ctx.close();
   await browser.close();
 }
+
+
 

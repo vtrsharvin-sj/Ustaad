@@ -1,5 +1,5 @@
 import './Stm32BluePillElement';
-import { createElement, useEffect, useRef } from 'react';
+import { createElement, useEffect } from 'react';
 import type { BoardKind, BoardLedVisuals } from '../../types/board';
 
 interface Stm32BoardProps {
@@ -22,17 +22,13 @@ export const Stm32Board = ({
   onboardLeds,
   powered = false,
 }: Stm32BoardProps) => {
-  const ref = useRef<HTMLElement & { onboardLeds?: BoardLedVisuals; powered?: boolean }>(null);
-
+  const tag = `velxio-${boardKind}`;
   useEffect(() => {
-    if (!ref.current) return;
-    ref.current.onboardLeds = onboardLeds;
-    ref.current.powered = powered;
-  }, [onboardLeds, powered]);
+    const element = document.getElementById(id) as (HTMLElement & { onboardLeds?: BoardLedVisuals; powered?: boolean }) | null;
+    if (!element || element.localName !== tag) return;
+    element.onboardLeds = onboardLeds;
+    element.powered = powered;
+  }, [id, tag, onboardLeds, powered]);
 
-  return createElement(`velxio-${boardKind}`, {
-    id,
-    ref,
-    style: { position: 'absolute', left: x, top: y },
-  });
+  return createElement(tag, { id, style: { position: 'absolute', left: x, top: y } });
 };

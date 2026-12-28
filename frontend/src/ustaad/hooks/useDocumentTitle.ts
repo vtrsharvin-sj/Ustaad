@@ -12,8 +12,19 @@ export function useDocumentTitle(page: string | null | undefined): void {
   useEffect(() => {
     if (!page) return;
     const previous = document.title;
-    document.title = `${page} \u2014 ${brand}`;
+    const wanted = `${page} \u2014 ${brand}`;
+    document.title = wanted;
+    // The topic workspace embeds Velxio's EditorPage, which is lazy-loaded and sets its own
+    // SEO title (useSEO) when it mounts. Re-apply ours whenever something else replaces it.
+    const observer =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver(() => {
+            if (document.title !== wanted) document.title = wanted;
+          });
+    observer?.observe(document.head, { subtree: true, childList: true, characterData: true });
     return () => {
+      observer?.disconnect();
       document.title = previous;
     };
   }, [page, brand]);

@@ -59,11 +59,12 @@ describe('RecentProjects', () => {
     expect(host.querySelector('[aria-busy="true"]')).not.toBeNull();
   });
 
-  it('empty: honest copy and a real action to /editor, no fake cards', async () => {
+  it('empty: honest copy and a real action to the Circuit Playground, no fake cards', async () => {
     await render();
     expect(text()).toContain('No projects yet');
     expect(host.querySelectorAll('.u-recent__card').length).toBe(0);
-    expect(host.querySelector<HTMLAnchorElement>('a[href="/editor"]')).not.toBeNull();
+    expect(host.querySelector<HTMLAnchorElement>('a[href="/playground"]')?.textContent).toContain('Circuit Playground');
+    // "View all" appears only when there is something to view.
     expect(host.querySelector('a[href="/projects"]')).toBeNull();
   });
 
@@ -81,7 +82,10 @@ describe('RecentProjects', () => {
     expect(text()).toContain('ESP32');
     expect(host.querySelectorAll('img[src^="data:image/png"]').length).toBe(1);
     expect(host.querySelectorAll('.u-recent__thumb svg').length).toBe(2);
-    expect(host.querySelector('a[href^="/projects"]')).toBeNull();
+    // My Projects and the project workspace exist (Phase 7): every card opens its project, and View all
+    // goes to the list. No other link is rendered.
+    const hrefs = [...host.querySelectorAll('a')].map((a) => a.getAttribute('href'));
+    expect(hrefs.sort()).toEqual(['/projects', '/projects/b', '/projects/c', '/projects/d']);
   });
 
   it('error: shows an alert with Retry that recovers', async () => {

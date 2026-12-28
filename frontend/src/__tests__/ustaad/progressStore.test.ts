@@ -53,7 +53,7 @@ describe('progressStore', () => {
     const docAfterFirst = s.getSnapshot().doc;
     const second = await s.recordEvents(ev);
     expect(first.xp).toBe(25);
-    expect(second).toEqual({ xp: 0, levelsUnlocked: [], lessonsCompleted: [] });
+    expect(second).toEqual({ xp: 0, levelsUnlocked: [], lessonsCompleted: [], achievements: [] });
     expect(s.getSnapshot().doc).toBe(docAfterFirst);
     expect(seen).toHaveLength(1);
     // Concurrent duplicates also award once.

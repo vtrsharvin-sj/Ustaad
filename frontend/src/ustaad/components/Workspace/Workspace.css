@@ -225,3 +225,13 @@
   .u-ws__actions .u-save { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .u-ws .u-ws__actions .u-chip, .u-ws .u-ws__actions .uc-iconbtn { height: 40px; min-width: 44px; }
 }
+
+/* Checkpoint 12: phone header never clips in Tamil/Hindi. The save status shows its icon (the text stays in the
+   aria-label and the tooltip), and the mode labels tighten. */
+@media (max-width: 767px) {
+  .u-ws__actions .u-save { gap: 0; min-width: 24px; justify-content: center; }
+  .u-ws__actions .u-save .u-save__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .u-ws__actions .u-mode .uc-seg__opt { padding-inline: 6px; gap: 4px; }
+  :lang(ta) .u-ws__actions .u-mode .uc-seg__opt, :lang(hi) .u-ws__actions .u-mode .uc-seg__opt { font-size: 12px; padding-inline: 5px; }
+  :lang(ta) .u-ws__actions .u-mode .uc-seg__opt svg, :lang(hi) .u-ws__actions .u-mode .uc-seg__opt svg { display: none; }
+}

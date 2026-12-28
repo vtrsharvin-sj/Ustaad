@@ -31,16 +31,12 @@ function makeShim() {
     sendSensorDetach: vi.fn(),
     sendBusTopology: vi.fn(),
   };
-  const host: PiLineHost & {
-    attach: ReturnType<typeof vi.fn>;
-    update: ReturnType<typeof vi.fn>;
-    detach: ReturnType<typeof vi.fn>;
-  } = {
+  const host = {
     attach: vi.fn(),
     update: vi.fn(),
     detach: vi.fn(),
     ownsPin: (pin: number) => pin === 17,
-  };
+  } satisfies PiLineHost;
   const shim = new PiBridgeShim({
     boardId: 'pi-1',
     boardKind: 'raspberry-pi-4',

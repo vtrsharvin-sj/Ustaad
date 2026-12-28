@@ -173,7 +173,7 @@ function serialFrames(onReady: () => void, onFrame: (f: FrameLine) => void): (ch
 /** A loaded board: its SPI adapter, a production frame-loop tick, and the SoC
  *  registers a guest store reaches (for the reg-frame workload). */
 interface Board {
-  spi: { onByte: ((mosi: number) => void) | null };
+
   sim: unknown;
   /** Serial listener; installed before the first tick, as Run does. */
   setSerial(fn: (ch: string) => void): void;
@@ -228,14 +228,13 @@ const AVR_UNO: BoardDef = {
     // ATmega328P data space: PORTB 0x25 (D9 = PB1 = D/C, D10 = PB2 = CS), SPDR 0x4E.
     const PORTB = 0x25;
     const SPDR = 0x4e;
+    const SPCR = 0x4c;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const cpu = (sim as any).cpu as { data: Uint8Array; writeData(addr: number, v: number): void };
+    const cpu = (sim as any).cpu as { cycles: number; nextClockEvent: {cycles:number} | null; tick(): void; data: Uint8Array; writeData(addr: number, v: number): void };
     const portBit = (bit: number, level: boolean) =>
       cpu.writeData(PORTB, level ? cpu.data[PORTB] | (1 << bit) : cpu.data[PORTB] & ~(1 << bit));
     return {
-      get spi() {
-        return sim.spi!;
-      },
+
       sim,
       dc: 9,
       setSerial(fn) {
@@ -250,7 +249,16 @@ const AVR_UNO: BoardDef = {
       regs: {
         dc: (level) => portBit(1, level),
         cs: (level) => portBit(2, level),
-        byte: (v) => cpu.writeData(SPDR, v),
+        byte: (v) => {
+          // Direct register workload bypasses setup(). Enable SPI master
+          // before the first transfer, as SPI.begin() would on the Uno.
+          if (!(cpu.data[SPCR] & 0x40)) cpu.writeData(SPCR, 0x50);
+          cpu.writeData(SPDR, v);
+          // A register-only frame runs without the instruction loop.
+          cpu.cycles += 32;
+          // Each tick consumes only one event. Drain timers due alongside SPI.
+          while (cpu.nextClockEvent && cpu.nextClockEvent.cycles <= cpu.cycles) cpu.tick();
+        },
       },
     };
   },
@@ -280,9 +288,7 @@ const RP2040_PICO: BoardDef = {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (sim as any).rp2040 as { writeUint32(a: number, v: number): void; readUint32(a: number): number };
     return {
-      get spi() {
-        return sim.spi;
-      },
+
       sim,
       dc: 20,
       setSerial(fn) {

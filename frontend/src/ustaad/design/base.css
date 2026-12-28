@@ -49,3 +49,43 @@
 .u-workspace :where(*):focus-visible {
   outline-color: var(--u-focus);
 }
+/* Beginner mode: Velxio's SPICE summary pill ("DC  2 nets | 0 ms", ElectricalOverlay) is a developer readout
+   that covers the top of the circuit; it stays in Advanced mode. Per-net voltage labels on hover are kept. */
+.u-workspace .app[data-workspace-mode='beginner'] .canvas-content svg > g[transform='translate(12, 12)'] {
+  display: none;
+}
+/* Task 17.9: the active-board selector in the canvas header stays on one line at narrow widths. */
+.u-workspace .board-selector { white-space: nowrap; min-width: max-content; }
+/* Task 17.1: Velxio's filled primary controls carry white text; the white-text shade keeps them at 4.5:1.
+   (Text that uses the primary colour as its foreground keeps --u-primary.) */
+.u-workspace :is(.tb-btn-libraries, .add-component-btn) {
+  background: var(--u-primary-fill);
+}
+/* Task 17.1: the circuit canvas and the parts on it take keyboard focus, but Velxio draws no ring.
+   Inset on the canvas so it is not clipped by the panel; around each part. Pointer focus is unchanged. */
+.u-workspace .canvas-content:focus-visible {
+  outline: 2px solid var(--u-focus);
+  outline-offset: -3px;
+}
+.u-workspace .canvas-content [tabindex]:focus-visible,
+:root[data-u-input='keyboard'] .u-workspace .canvas-content :is(wokwi-arduino-uno, wokwi-arduino-nano, wokwi-arduino-mega, wokwi-esp32-devkit-v1, [class^='wokwi-'], [class*=' wokwi-']):focus {
+  outline: 2px solid var(--u-focus);
+  outline-offset: 2px;
+}
+
+/* Settings > Accessibility. */
+
+/* Larger text: page content in the shell is scaled with zoom; block widths still fill the container. */
+:root[data-u-text='115'] .u-main,
+:root[data-u-text='130'] .u-main { zoom: var(--u-text-scale); }
+
+/* High-contrast focus: a thick ring with a contrasting halo, visible on any surface. */
+:root[data-u-focus='high'] :focus-visible {
+  outline: 3px solid var(--u-focus-high, #ffffff) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 6px var(--u-focus-high-halo, #000000) !important;
+}
+:root[data-theme='light'][data-u-focus='high'] {
+  --u-focus-high: #000000;
+  --u-focus-high-halo: #ffffff;
+}

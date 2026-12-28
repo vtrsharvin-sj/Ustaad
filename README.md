@@ -1,29 +1,34 @@
 # उस्ताद Ustaad: learn electronics with a voice teacher
 
-Ustaad teaches electronics and Arduino from zero in **English, हिंदी and தமிழ்**. It runs inside the
+Ustaad teaches electronics and Arduino from zero in **English, हिन्दी and தமிழ்**. It runs inside the
 [Velxio](https://github.com/davidmonterocrespo24/velxio) circuit simulator, with an AI teacher built on
-Sarvam AI docked next to the canvas.
+Sarvam AI beside the canvas. Built for the Sarvam Year-End Hackathon 2026 (track: *Learn a New Skill*).
 
-Built for the Sarvam Year-End Hackathon 2026 (track: *Learn a New Skill*).
+## What learners get
 
-## What a lesson looks like
+- **A course of 5 modules and 50 topics.** Each topic has steps in order: Learn, Wire, Code, Run, Quiz.
+  Topic 1 starts at "What is an LED?". Every module ends with an assessment.
+- **Guided wiring.** The tutor highlights the next wire, checks the circuit, names the mistake (reversed LED,
+  missing resistor, wrong pin, short circuit) and gives three hints before it offers the solution.
+- **Voice and language.** The tutor reads steps aloud, takes spoken questions, and answers in the learner's
+  language. Step text, quizzes and wiring hints for every topic are bundled in Hindi and Tamil, so they work
+  even when the translation service is unreachable.
+- **Quizzes and progress.** Five question kinds, graded on the device where the answer is exact and by Sarvam
+  Prism for open answers. XP: 5 per step (2 with the solution), 10 per quiz, 20 per topic, each earned once.
+  Module N+1 opens after 7 topics of module N and its assessment. Achievements, a weekly goal, a streak and a
+  printable certificate.
+- **My Projects and the Circuit Playground.** Build your own circuits with the full simulator. Projects have
+  thumbnails, autosave with crash recovery, import and export in Velxio's `.vlx` format, and six starter
+  templates (Blinking LED, Traffic light, Push-button LED, Temperature monitor, Ultrasonic distance, Buzzer
+  alarm).
+- **Settings.** Language, theme, text size, reduced motion, strong focus outline, narration, wiring help,
+  workspace modes, display name, weekly goal, data export and import, full backup and restore, and erase.
 
-1. Pick one of **50 lessons** in 5 levels. Lesson 1 starts at "What is an LED?".
-2. The simulator loads the board, parts and sketch for that lesson.
-3. The Ustaad panel walks through the steps in order: **Learn → Wire → Code → Run → Quiz**.
-   Each step can be read aloud, translated to Hindi or Tamil, or explained again in simpler words.
-4. The quiz answer is graded. A wrong answer gets a hint that does not give the answer away.
-5. If the code does not compile, **Explain error** describes the compiler message in your language.
-6. You can ask anything at any time by typing, or by holding the mic button and speaking.
-
-Each completed lesson gives 10 points. Level 2 unlocks at 70 points, Level 3 at 140, Level 4 at 210 and
-Level 5 at 280. A "teacher / demo mode" checkbox unlocks every level.
-
-| Level | Board | Topics |
+| Module | Board | Topics |
 |---|---|---|
 | 1 | Arduino Uno | LED, resistor, setup/loop, blink, variables, loops, functions, PWM, Serial |
-| 2 | Arduino Uno | Push buttons, pull-ups, edge detection, state machines, millis() |
-| 3 | Arduino Uno | Buzzer, melodies, potentiometer, analogRead, PWM dimmer, RGB LED, servo |
+| 2 | Arduino Uno | Push buttons, pull-ups, edge detection, state machines, millis(), potentiometer |
+| 3 | Arduino Uno | Buzzer, melodies, analogRead, PWM dimmer, RGB LED, servo |
 | 4 | Arduino Nano | Thermistor, temperature alarm, light sensor, ultrasonic distance, PIR, DHT22 |
 | 5 | Uno, Mega, ESP32 | Doorbell project, uploading to a real Arduino, Mega, ESP32, debugging, smart-home capstone |
 
@@ -31,53 +36,92 @@ Level 5 at 280. A "teacher / demo mode" checkbox unlocks every level.
 
 | Product | Model / API | Used for |
 |---|---|---|
-| Sarvam 105B | `sarvam-105b-conversations`, `/v2/chat/completions` | Tutor chat, step explanations, compile-error help, quiz hints |
-| Bulbul | `bulbul:v4-flash`, `/text-to-speech` | Reading lessons and replies aloud |
+| Sarvam 105B | `sarvam-105b-conversations`, `/v2/chat/completions` | Tutor chat, step explanations, compile-error help |
+| Bulbul | `bulbul:v4-flash`, `/text-to-speech` | Reading steps and replies aloud |
 | Saaras | `saaras:v4`, `/speech-to-text` | Voice questions and spoken quiz answers |
-| Mayura | `mayura:v1`, `/translate` | Translating lesson steps to Hindi and Tamil |
-| Sarvam Prism | `sarvam-prism`, `/v2/systemone` (Decisions API) | Grading quiz answers (yes/no probability) |
+| Mayura | `mayura:v1`, `/translate` | Translating text that has no bundled Hindi or Tamil |
+| Sarvam Prism | `sarvam-prism`, `/v2/systemone` (Decisions API) | Grading open quiz answers |
 
-The browser never sees the API key. All calls go through the backend routes in
-`backend/app/api/routes/ustaad.py` (`/api/ustaad/chat`, `/tts`, `/stt`, `/translate`, `/score-quiz`).
+The browser never sees the API key. Every call goes through the backend routes in
+`backend/app/api/routes/ustaad.py` (`/api/ustaad/chat`, `/tts`, `/stt`, `/translate`, `/score-quiz`, `/health`).
+Without a key the course still works in text: lessons, wiring checks, quizzes with exact answers, progress
+and projects need no AI.
 
 ## Run it locally
 
-Requirements: Python 3.11+, Node 20+, and [arduino-cli](https://arduino.github.io/arduino-cli/) with the
-`arduino:avr` core (add `esp32:esp32` for the ESP32 lessons).
+Requirements: Python 3.11+, Node 20+ (24 recommended), and [arduino-cli](https://arduino.github.io/arduino-cli/)
+with the `arduino:avr` core (add `esp32:esp32` for the ESP32 topics).
 
 ```bash
-# backend
+# backend (port 8001)
 cd backend
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt      # Windows; use .venv/bin/pip on Linux/macOS
 cp .env.example .env                                # then set SARVAM_API_KEY in .env
-.venv/Scripts/python -m uvicorn app.main:app --port 8001
+python run_velxio.py
 
-# frontend (second terminal)
+# frontend (second terminal, port 5173)
 cd frontend
 npm install
-npx vite                                            # http://localhost:5173/editor
+npx vite                                            # http://localhost:5173
 ```
 
-Vite proxies `/api` to the backend on port 8001. Never commit `backend/.env`.
+On Windows, `start_backend.bat` and `start_frontend.bat` in this folder do the same. Open
+<http://localhost:5173> in the same browser profile each time, because progress lives in that profile.
+
+### Environment variables
+
+| Variable | Where | Purpose |
+|---|---|---|
+| `SARVAM_API_KEY` | `backend/.env` | Enables the AI teacher, voice and translation. Optional. |
+| `FRONTEND_URL` | `backend/.env` | CORS origin when the frontend runs on its own dev server. |
+| `VELXIO_LICENSE_KEY` | Docker build only | Velxio's QEMU downloads. Not needed for Uno, Nano, Mega or ESP32 topics in the browser. |
+
+`.env` files are ignored by Git. Never commit a key, and never put one in frontend code or `VITE_*` variables:
+the browser bundle is public.
+
+## Where your data lives
+
+Progress, projects, topic workspaces and preferences are stored **only in this browser, on this device**
+(IndexedDB database `ustaad`, and `localStorage` for preferences). Nothing is sent to a server. Clearing the
+browser data removes it, so use **Settings > Your data** to download a progress file or a full backup. If
+IndexedDB is unavailable (some private modes) Ustaad keeps working in memory and says so. Teacher mode, which
+opens every module, exists only in development builds.
+
+## Tests
+
+```bash
+cd frontend
+npx tsc -b                      # type check (Velxio itself has pre-existing errors; none are in Ustaad files)
+npx eslint src/ustaad src/components/ustaad src/__tests__/ustaad
+npx vitest run                  # unit, property and component tests
+npx vite build && node scripts/check-ustaad-chunks.mjs
+node e2e-ustaad/run.mjs         # browser specs (dev server and backend running); one spec: node e2e-ustaad/run.mjs a11y
+node e2e-ustaad/topic-matrix.mjs   # all 50 topics in the browser
+cd ../backend && pytest
+```
+
+The browser specs use the locally installed Chromium from Playwright's cache. Results of the last full run are
+in `docs/ustaad-final-report.md`, and the per-topic matrix is `docs/ustaad-topic-matrix.md`.
 
 ## Where the Ustaad code lives
 
-| File | Purpose |
+| Path | Purpose |
 |---|---|
-| `frontend/src/components/editor/NewProjectDialog.tsx` | Lesson picker (replaces Velxio's starter dialog), lessons 1–23, 31–33, 41–43 |
-| `frontend/src/components/ustaad/lessonsExtra.ts` | Lessons 24–30, 34–40, 44–50 |
-| `frontend/src/components/ustaad/UstaadPanel.tsx` | AI teacher panel docked on the right |
-| `frontend/src/components/ustaad/progress.ts` | Points and level unlocks (localStorage) |
-| `backend/app/api/routes/ustaad.py` | Sarvam API routes |
+| `frontend/src/ustaad/` | The learning platform: pages, components, `core/` (pure logic), `services/`, `lessons/`, `i18n/` |
+| `frontend/src/components/ustaad/UstaadPanel.tsx` | The docked tutor for the plain `/editor` page |
+| `frontend/e2e-ustaad/` | Browser specs, journeys and review screenshots |
+| `backend/app/api/routes/ustaad.py` | Sarvam proxy with validation and rate limiting |
+| `docs/ustaad-architecture.md` | Notes for contributors |
+| `.kiro/specs/ustaad-learning-platform/` (workspace root) | Requirements, design and task list |
 
-## Credits and licence
+## Credits and licences
 
-- **[Velxio](https://github.com/davidmonterocrespo24/velxio)** by David Montero Crespo: the simulator, editor
-  and compiler backend. Licensed under **AGPLv3** (see `LICENSE`; commercial terms in
-  `COMMERCIAL_LICENSE.md`). The original Velxio README is kept as `README.velxio.md`.
-- **[@wokwi/elements](https://github.com/wokwi/wokwi-elements)**: the board and component graphics (MIT).
-- **[avr8js](https://github.com/wokwi/avr8js)**: the AVR CPU emulator that runs the Arduino sketches (MIT).
-- **[Sarvam AI](https://www.sarvam.ai)**: speech, language and decision models.
-
-Because Velxio is AGPLv3, this modified version is published under AGPLv3 too, with full source.
+- **Velxio** (AGPL-3.0, copyright its authors) is the simulator, editor and component library. Ustaad changes
+  Velxio only at a few small seams listed in `docs/ustaad-architecture.md`. See `LICENSE`,
+  `COMMERCIAL_LICENSE.md` and `README.velxio.md`. Source for this project is public in its repository, as the
+  AGPL requires for network use.
+- **wokwi-elements** and **avr8js** (MIT) draw the parts and run AVR code.
+- **Sarvam AI** provides the language, voice and translation models listed above.
+- The Inter font is used under the SIL Open Font License.
+- The About page in the app lists every credit and links to the licences.

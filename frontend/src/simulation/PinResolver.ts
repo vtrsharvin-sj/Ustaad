@@ -69,7 +69,7 @@ export interface PinResolver {
  */
 export interface PinResolverContext {
   /** All components currently on the canvas — used by the wire-trace logic. */
-  components: Component[];
+  components: Pick<Component, 'id'>[];
   /** All boards on the canvas. */
   boards: BoardInstance[];
   /** All wires on the canvas. */

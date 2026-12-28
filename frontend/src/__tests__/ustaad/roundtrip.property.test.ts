@@ -38,6 +38,10 @@ const arbPrefs: fc.Arbitrary<Prefs> = fc.record({
   panelSizes: fc.dictionary(key, fc.integer({ min: 0, max: 2000 }), { maxKeys: 4 }),
   lastLesson: fc.option(fc.record({ id: fc.stringMatching(/^l[0-9]{1,2}$/), step: fc.nat({ max: 30 }) }), { nil: null }),
   lastProjectId: fc.option(fc.uuid(), { nil: null }),
+  editorFontSize: fc.integer({ min: 12, max: 20 }),
+  reduceMotion: fc.constantFrom('system', 'reduce') as fc.Arbitrary<Prefs['reduceMotion']>,
+  textScale: fc.constantFrom(100, 115, 130) as fc.Arbitrary<Prefs['textScale']>,
+  highContrastFocus: fc.boolean(),
 });
 
 describe('Property 2: Session and workspace round trip', () => {

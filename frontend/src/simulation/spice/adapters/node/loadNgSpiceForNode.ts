@@ -29,17 +29,18 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 /**
  * Subset of the emscripten Module surface we use.  The vendored
  * build adds plenty more, but we only depend on these.
  */
 export interface NgSpiceEmscriptenModule {
-  cwrap: (
+  cwrap: <T extends string | null>(
     name: string,
-    returnType: string | null,
+    returnType: T,
     argTypes: readonly string[],
-  ) => (...args: unknown[]) => unknown;
+  ) => (...args: unknown[]) => T extends 'number' ? number : T extends 'string' ? string : unknown;
   addFunction: (fn: (...args: unknown[]) => unknown, signature: string) => number;
   removeFunction: (ptr: number) => void;
   UTF8ToString: (ptr: number) => string;
@@ -81,11 +82,8 @@ export interface LoadNgSpiceConfig {
 }
 
 function defaultWasmDir(): string {
-  // Resolve relative to this file's package location.  `new URL(...).pathname`
-  // is portable ESM — no `fileURLToPath` (not available in the browser
-  // build shim).  This path is only reached in Node test contexts where
-  // import.meta.url is a file:// URL.
-  const here = new URL(import.meta.url).pathname;
+  // Decode spaces and use native Windows drive letters in this Node-only adapter.
+  const here = fileURLToPath(import.meta.url);
   return path.resolve(here, '../../../../../../public/wasm/ngspice-interactive');
 }
 

@@ -273,6 +273,15 @@ export async function compileCode(
     }
   ).__velxio_prebuilt_firmware__?.(files, board);
   if (prebuilt) return prebuilt;
+  if (import.meta.env.MODE === 'pages' && getApiBase() === '/api') {
+    if (!extras?.forHardware && files.length === 1 && /\.ino$/i.test(files[0].name)) {
+      const { findStarter } = await import('./starterFirmware');
+      const hex = await findStarter(board, files[0].content);
+      if (hex) return {success:true, hex_content:hex, stdout:'Running the precompiled starter.', stderr:''};
+    }
+    return {success:false, stdout:'', stderr:'',
+      error:'This build needs a compiler server. Try the original Arduino starter in the web demo.'};
+  }
 
   // Python alone, for a compiler of C++: a main.py on a board that does not run
   // it. With no sketch among the files the server builds an empty one, so this

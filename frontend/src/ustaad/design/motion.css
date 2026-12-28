@@ -54,3 +54,27 @@
   .u-press, .u-lift { transition: none; }
   .u-press:active, .u-lift:hover { transform: none; }
 }
+
+/* Settings > Accessibility > "Always reduce": same effect as the operating-system preference. */
+:root[data-u-motion='reduce'] {
+  --u-dur-fast: 0ms;
+  --u-dur: 0ms;
+  --u-dur-slow: 0ms;
+}
+:root[data-u-motion='reduce'] .u-fade-in,
+:root[data-u-motion='reduce'] .u-rise-in,
+:root[data-u-motion='reduce'] .u-pulse,
+:root[data-u-motion='reduce'] .u-shimmer { animation: none; }
+:root[data-u-motion='reduce'] .u-press,
+:root[data-u-motion='reduce'] .u-lift { transition: none; }
+:root[data-u-motion='reduce'] .u-press:active,
+:root[data-u-motion='reduce'] .u-lift:hover { transform: none; }
+/* Catch-all for component stylesheets that animate on their own. */
+:root[data-u-motion='reduce'] :is(.u-root, .uc, .u-workspace) *,
+:root[data-u-motion='reduce'] :is(.u-root, .uc, .u-workspace) *::before,
+:root[data-u-motion='reduce'] :is(.u-root, .uc, .u-workspace) *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

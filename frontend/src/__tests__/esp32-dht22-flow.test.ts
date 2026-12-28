@@ -440,6 +440,7 @@ describe('Race condition fix — sensors arrive before firmware', () => {
     // The very first message should be start_esp32 with sensors included
     const firstMsg = ws.messages[0];
     expect(firstMsg.type).toBe('start_esp32');
+    if (!Array.isArray(firstMsg.data.sensors)) throw new Error('Missing sensor array');
     expect(firstMsg.data.sensors).toHaveLength(1);
     expect(firstMsg.data.sensors[0].sensor_type).toBe('dht22');
     expect(firstMsg.data.sensors[0].pin).toBe(4);

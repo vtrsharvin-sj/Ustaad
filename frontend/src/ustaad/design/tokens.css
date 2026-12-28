@@ -22,6 +22,7 @@
   --u-accent: #22d3ee;
   --u-success: #10b981;
   --u-xp: #f59e0b;
+  --u-xp-ink: #f59e0b;
   --u-danger: #f05252;
   --u-focus: #7dd3fc;
 
@@ -31,20 +32,22 @@
 }
 
 :root[data-theme='light'] {
-  --u-bg: #f7f9fc;
+  --u-bg: #fff9ef;
   --u-surface: #ffffff;
-  --u-surface-2: #eef2f8;
-  --u-border: #d5dce8;
-  --u-text: #0e1525;
-  --u-text-muted: #4a5873;
-  --u-primary: #1d5fd6;
-  --u-primary-fill: #1d5fd6;
+  --u-surface-2: #f0f1fc;
+  --u-border: #d6d7e3;
+  --u-text: #182143;
+  --u-text-muted: #47536a;
+  --u-primary: #3945ae;
+  --u-primary-fill: #3945ae;
   --u-on-primary: #ffffff;
-  --u-accent: #0e7490;
-  --u-success: #047857;
-  --u-xp: #b45309;
-  --u-danger: #c81e1e;
-  --u-focus: #1d4ed8;
+  --u-accent: #125d70;
+  --u-success: #116743;
+  --u-xp: #93420e;
+  /* XP text on its tinted chip: #93420e reaches only 4.1:1 there. */
+  --u-xp-ink: #92400e;
+  --u-danger: #aa2638;
+  --u-focus: #3045c9;
 
   --u-shadow-1: 0 1px 2px rgb(14 21 37 / 0.08);
   --u-shadow-2: 0 8px 24px rgb(14 21 37 / 0.12);

@@ -1,4 +1,5 @@
 {
+  "bench": { "toggle": "LED preview", "goal": "Build your first circuit in your language." },
   "app": {
     "name": "Ustaad",
     "tagline": "Learn electronics and Arduino by building real circuits"
@@ -94,7 +95,8 @@
     "levelUnlockedHint": "New topics are ready for you.",
     "recoveryTitle": "Your saved progress could not be read",
     "recoveryBody": "Nothing was changed or deleted. You can download the raw data and keep it safe.",
-    "downloadRaw": "Download raw data"
+    "downloadRaw": "Download raw data",
+    "achievementUnlocked": "Achievement unlocked: {{name}}"
   },
   "onboarding": {
     "stepOf": "Step {{current}} of {{total}}",
@@ -299,7 +301,65 @@
     "recent": "Recent projects",
     "viewAll": "View all projects",
     "emptyTitle": "No projects yet",
-    "emptyDescription": "Start from a template or open the Circuit Playground to build your own circuit."
+    "emptyDescription": "Start from a template or open the Circuit Playground to build your own circuit.",
+    "lead": "Your own circuits and sketches. They are saved on this device and kept separate from the course topics.",
+    "new": "New project",
+    "import": "Import project",
+    "defaultName": "Untitled project",
+    "copySuffix": " copy",
+    "count_one": "{{count}} project",
+    "count_other": "{{count}} projects",
+    "countFiltered": "Showing {{shown}} of {{total}}",
+    "errorTitle": "Your projects could not load",
+    "emptyBody": "Create a project to build your own circuit. Your work is saved on this device as you go.",
+    "createFirst": "Create your first project",
+    "templatesTitle": "Or start from a template",
+    "noMatchTitle": "No projects match",
+    "noMatchBody": "Try a different name or board.",
+    "clearFilters": "Clear filters",
+    "toolbarLabel": "Find projects",
+    "search": "Search projects",
+    "searchPlaceholder": "Search by name",
+    "clearSearch": "Clear search",
+    "boardFilter": "Board",
+    "allBoards": "All boards",
+    "sortBy": "Sort by",
+    "sort": {
+      "updated": "Last edited",
+      "name": "Name",
+      "created": "Date created"
+    },
+    "menuFor": "Actions for {{name}}",
+    "menu": {
+      "open": "Open",
+      "rename": "Rename",
+      "duplicate": "Duplicate",
+      "export": "Export",
+      "delete": "Delete"
+    },
+    "renameTitle": "Rename project",
+    "nameLabel": "Project name",
+    "nameError": {
+      "empty": "Enter a name for the project.",
+      "tooLong": "Use {{max}} characters or fewer.",
+      "duplicate": "Another project already has this name."
+    },
+    "deleteTitle": "Delete “{{name}}”?",
+    "deleteBody": "This removes the project from this device. It cannot be undone.",
+    "deleteConfirm": "Delete project",
+    "createFailed": "The project could not be created",
+    "renamed": "Renamed to “{{name}}”",
+    "renameFailed": "The project could not be renamed",
+    "duplicated": "Created “{{name}}”",
+    "duplicateFailed": "The project could not be duplicated",
+    "deleted": "Deleted “{{name}}”",
+    "deleteFailed": "The project could not be deleted",
+    "exportFailed": "The project could not be exported",
+    "imported": "Project imported",
+    "importFailed": "The project could not be imported",
+    "fileTooLarge": "The file is larger than 10 MB.",
+    "openBeforeExport": "Open this project once before exporting it.",
+    "downloadBlocked": "The browser blocked the download. Allow downloads for this site and try again."
   },
   "about": {
     "title": "About & Credits",
@@ -330,7 +390,10 @@
     "openEditorDesc": "The full simulator with every advanced control.",
     "back": "Back to home",
     "newTab": "(opens in a new tab)",
-    "licence": "Licence"
+    "licence": "Licence",
+    "licencesTitle": "Open-source licences",
+    "licencesIntro": "Ustaad is built on free and open-source software. These are the libraries it ships with and the licence each one uses. The full licence texts come with each package, and Ustaad’s own licence is in the LICENSE file of the source repository.",
+    "licencesLibs": "Interface and storage libraries"
   },
   "theme": {
     "toLight": "Switch to light theme",
@@ -443,7 +506,8 @@
       "saving": "Saving…",
       "saved": "Saved",
       "offline": "Offline",
-      "error": "Not saved"
+      "error": "Not saved",
+      "memory": "Only in this tab"
     },
     "helpLabel": "Help",
     "help": {
@@ -524,7 +588,7 @@
   },
   "circuitReset": {
     "title": "Reset this circuit?",
-    "body": "Wires you added are removed and the circuit goes back to where this topic started. The setup wires and your code stay. You can undo this.",
+    "body": "Wires you added are removed, any parts of this topic you deleted come back, and the circuit returns to where this topic started. The setup wires and your code stay. You can undo this.",
     "cancel": "Cancel",
     "confirm": "Reset circuit",
     "done": "Circuit reset. Undo brings your wires back."
@@ -894,5 +958,426 @@
       "confirmNo": "Keep my code",
       "noFile": "There is no code file to change."
     }
+  },
+  "achievements": {
+    "firstSpark": {
+      "name": "First Spark",
+      "condition": "Complete your first step."
+    },
+    "firstCircuit": {
+      "name": "First Circuit",
+      "condition": "Complete your first wiring step."
+    },
+    "ledMaster": {
+      "name": "LED Master",
+      "condition": "Complete every topic in Module 1 (Topics 1 to 10)."
+    },
+    "debugDetective": {
+      "name": "Debug Detective",
+      "condition": "Complete Topic 48."
+    },
+    "sensorExplorer": {
+      "name": "Sensor Explorer",
+      "condition": "Complete every topic in Module 4 (Topics 31 to 40)."
+    },
+    "arduinoArchitect": {
+      "name": "Arduino Architect",
+      "condition": "Complete all 50 topics."
+    }
+  },
+  "gamification": {
+    "xp": {
+      "step": "Step completed",
+      "stepAssisted": "Step completed with the solution shown",
+      "quiz": "Quiz answered correctly",
+      "topic": "Topic completed"
+    }
+  },
+  "quiz": {
+    "region": "Quiz",
+    "questionOf": "Question {{n}} of {{total}}",
+    "true": "True",
+    "false": "False",
+    "check": "Check answer",
+    "checking": "Checking…",
+    "correct": "Correct",
+    "incorrect": "Incorrect",
+    "selected": "Selected",
+    "offlineCheck": "The AI grader is unavailable, so a keyword check was used.",
+    "yourOutput": "Output the program prints",
+    "outputPlaceholder": "Type the output",
+    "fillLabel": "Missing code",
+    "fillPlaceholder": "code",
+    "answerLabel": "Your answer",
+    "answerPlaceholder": "Type your answer…",
+    "answerHintVoice": "You can also speak your answer with the microphone.",
+    "circuitCheck": "Check my circuit",
+    "circuitDone": "Circuit complete: every connection is correct.",
+    "circuitMissing": "{{n}} connection(s) still missing or wrong.",
+    "circuitNone": "The circuit has not been checked yet.",
+    "circuitUnavailable": "There is no circuit to check here.",
+    "mistakeList": "Choose the mistake",
+    "next": "Next question",
+    "seeResults": "See results",
+    "score": "Score: {{correct}} of {{total}}",
+    "passed": "Passed",
+    "notPassed": "Not passed yet",
+    "passMark": "You need at least {{pct}}% to pass.",
+    "retryFailed": "Retry the questions I missed",
+    "assessment": "Module assessment",
+    "progress": "Question progress",
+    "conceptLabel": "Concept",
+    "explanationLabel": "Why",
+    "hintLabel": "Hint",
+    "xpEarned": "+{{xp}} XP",
+    "xpPending": "Checking your XP…",
+    "xpAlready": "Already earned — no extra XP",
+    "nextLabel": "Next",
+    "nextCorrect": "Continue to the next step.",
+    "nextFinish": "Finish the topic.",
+    "nextRetry": "Read the hint, then try again.",
+    "nextAssessmentRetry": "Retry the questions you missed or start the whole assessment again.",
+    "nextAssessmentPassed": "Continue to the next step.",
+    "tryAgain": "Try again",
+    "reviewConcept": "Review the concept",
+    "whyWrong": "Why was my answer wrong?",
+    "restart": "Retry the whole assessment",
+    "feedback": "Answer feedback",
+    "assessmentPassedXp": "Assessment passed"
+  },
+  "achPage": {
+    "title": "Achievements",
+    "lead": "Your badges, skills and progress, all counted from the work you have really done.",
+    "summary": "Summary",
+    "longest": "Longest streak",
+    "goal": {
+      "label": "Weekly goal",
+      "progress": "{{count}} of {{goal}} topics this week",
+      "met": "Goal reached this week. Well done!",
+      "edit": "Topics per week",
+      "hint": "Topics you finish from Monday to Sunday count toward your goal."
+    },
+    "badges": "Badges",
+    "earnedCount": "{{earned}} of {{total}} earned",
+    "earned": "Earned",
+    "notEarned": "Not earned yet",
+    "earnedOn": "Earned on {{date}}",
+    "imported": "Imported from an earlier version",
+    "skills": "Skill mastery",
+    "skillCount": "{{done}} of {{total}} topics",
+    "modules": "Module progress",
+    "moduleCount": "{{done}} of {{total}} topics",
+    "history": "XP history",
+    "emptyTitle": "No XP yet",
+    "showMore": "Show more ({{left}} left)",
+    "where": "Topic {{num}}: {{title}}",
+    "whereStep": "Topic {{num}}: {{title}}, step {{step}}",
+    "certificate": "Course certificate",
+    "certReady": "You have completed all 50 topics. Your certificate is ready.",
+    "certOpen": "View certificate",
+    "certRemaining_one": "{{count}} topic left before you can get your certificate.",
+    "certRemaining_other": "{{count}} topics left before you can get your certificate."
+  },
+  "complete": {
+    "topic": {
+      "title": "Topic {{num}} complete",
+      "reviewedTitle": "Topic {{num}} reviewed",
+      "reviewedBody": "You revisited this topic. Your progress and XP are unchanged.",
+      "skills": "Skills learned",
+      "xpEarned": "+{{count}} XP earned in this topic",
+      "xpNone": "No new XP (already earned)",
+      "module": "Module {{n}} progress",
+      "moduleCount": "{{done}} of {{total}} topics complete",
+      "rule": {
+        "open": "Module {{next}} is unlocked.",
+        "both_one": "To unlock Module {{next}}: complete {{count}} more Module {{n}} topic and the Module {{n}} assessment (Topic {{num}}).",
+        "both_other": "To unlock Module {{next}}: complete {{count}} more Module {{n}} topics and the Module {{n}} assessment (Topic {{num}}).",
+        "lessons_one": "To unlock Module {{next}}: complete {{count}} more topic.",
+        "lessons_other": "To unlock Module {{next}}: complete {{count}} more topics.",
+        "challenge": "To unlock Module {{next}}: complete the Module {{n}} assessment (Topic {{num}})."
+      },
+      "newAchievements": "New achievements",
+      "nextLine": "Up next: Topic {{num}} · {{title}}",
+      "next": "Next topic",
+      "nextNone": "No other topic is open yet. Check the learning path.",
+      "review": "Review topic",
+      "path": "Back to learning path"
+    },
+    "module": {
+      "unlockedTitle": "Module {{n}} unlocked",
+      "completeTitle": "Module {{n}} complete",
+      "courseTitle": "Course complete",
+      "unlockedBody": "You can now start Module {{n}}: {{title}}.",
+      "completeBody": "You finished all {{total}} topics in Module {{n}}: {{title}}.",
+      "courseBody": "You finished all {{total}} topics of Electronics & Arduino.",
+      "objectives": "In Module {{n}} you will",
+      "start": "Start Module {{n}}",
+      "close": "Not now",
+      "certificate": "View certificate"
+    }
+  },
+  "certPage": {
+    "pageTitle": "Certificate",
+    "title": "Certificate of Completion",
+    "presents": "This certificate is presented to",
+    "completed": "for completing all {{modules}} modules and {{topics}} topics of",
+    "completedOn": "Completed on {{date}}",
+    "dateUnknown": "Completion date unavailable for progress imported from an earlier version.",
+    "xp": "Total XP",
+    "skills": "Skills mastered",
+    "footer": "Issued by this Ustaad installation. Progress is stored on this device; this certificate is not a verified credential.",
+    "nameLabel": "Name on the certificate",
+    "nameHint": "Enter your name to print it on the certificate.",
+    "nameSave": "Save name",
+    "nameSaved": "Name saved",
+    "print": "Print certificate",
+    "pdfHint": "To save a PDF copy, choose “Save as PDF” as the destination in the print dialog.",
+    "notReadyTitle": "Your certificate is not ready yet",
+    "toPath": "Go to the learning path"
+  },
+  "autosave": {
+    "quotaTitle": "Save failed: storage is full",
+    "quotaBody": "Your work is still open in this tab and nothing was deleted. Export it so it is safe, or free some space. Ustaad keeps trying.",
+    "exportProject": "Export project",
+    "recoveryLabel": "Unsaved changes",
+    "recoveryBody": "Unsaved changes from {{when}} were found. Restore them?",
+    "restore": "Restore unsaved changes",
+    "discard": "Discard"
+  },
+  "projectWorkspace": {
+    "rename": "Project name: {{name}}. Rename",
+    "corruptTitle": "This project could not be opened",
+    "corruptBody": "The saved data is damaged. Nothing was changed. Go back and export or delete it.",
+    "back": "Back to projects",
+    "untitled": "Project",
+    "renameHint": "Rename project",
+    "nameLabel": "Project name",
+    "nameError": {
+      "empty": "Give the project a name.",
+      "tooLong": "Use at most {{max}} characters.",
+      "notOpen": "The project is not open."
+    },
+    "notFoundTitle": "This project was not found",
+    "notFoundBody": "It may have been deleted, or it was saved in another browser. Your other projects are safe.",
+    "toProjects": "Go to My Projects",
+    "loadFailedTitle": "The project could not be opened",
+    "loadFailedBody": "Nothing was changed. Try again, or go back to your projects."
+  },
+  "playground": {
+    "lead": "Build any circuit you like with the full simulator. Your work is saved in My Projects.",
+    "emptyTitle": "Empty Arduino Uno",
+    "emptyBody": "One board, a blank sketch and every part in the library. Opens in Advanced mode.",
+    "start": "Start building",
+    "myProjects": "Open My Projects",
+    "templatesBody": "Each template is a complete, working circuit from a topic you can change freely.",
+    "projectName": "Playground"
+  },
+  "templates": {
+    "blink": {
+      "name": "Blinking LED",
+      "description": "An LED on pin 13 that turns on and off every second."
+    },
+    "traffic-light": {
+      "name": "Traffic light",
+      "description": "Red, yellow and green LEDs in a timed sequence."
+    },
+    "button-led": {
+      "name": "Push-button LED",
+      "description": "A button with INPUT_PULLUP lights an LED while pressed."
+    },
+    "temperature": {
+      "name": "Temperature monitor",
+      "description": "An NTC sensor reports the temperature on the Serial Monitor."
+    },
+    "ultrasonic": {
+      "name": "Ultrasonic distance",
+      "description": "An HC-SR04 measures distance in centimetres."
+    },
+    "buzzer-alarm": {
+      "name": "Buzzer alarm",
+      "description": "Press the button to sound the buzzer and light the LED."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "lead": "Change how Ustaad looks, sounds and teaches. Everything is saved on this device and applies straight away.",
+    "jump": "Jump to a section",
+    "saved": "Saved",
+    "profile": {
+      "title": "Profile",
+      "nameLabel": "Display name",
+      "nameHint": "Shown in the menu, on the dashboard and on your certificate. Leave empty to be called \"Learner\".",
+      "namePlaceholder": "Your name",
+      "nameSaved": "Name saved"
+    },
+    "language": {
+      "title": "Language",
+      "hint": "Changes every Ustaad screen straight away. Code and pin names stay the same."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "theme": "Theme",
+      "dark": "Dark",
+      "light": "Light",
+      "system": "Match device",
+      "hint": "Also applies to the code editor and simulator."
+    },
+    "voice": {
+      "title": "Voice and narration",
+      "auto": "Read each step aloud automatically",
+      "autoHint": "Ustaad speaks when you move to a new step. You can still press Listen at any time.",
+      "speed": "Speaking speed",
+      "provider": "Voice",
+      "providerAuto": "Automatic",
+      "providerSarvam": "Sarvam voice",
+      "providerBrowser": "Browser voice",
+      "providerAutoDesc": "Uses the Sarvam voice and offers the browser voice when Sarvam is not available.",
+      "providerSarvamDesc": "Natural Indian-language voice from Sarvam AI. Needs an internet connection.",
+      "providerBrowserDesc": "Uses a voice installed on this device. Works offline if your device has a voice for the language.",
+      "test": "Test voice",
+      "stopTest": "Stop",
+      "sample": "Hello, I am Ustaad. Let us build a circuit together.",
+      "testing": "Playing a sample sentence",
+      "testUnavailable": "The voice is not available right now. Try the browser voice or check again later."
+    },
+    "tutor": {
+      "title": "AI tutor",
+      "status": "Status",
+      "available": "The AI tutor is ready.",
+      "unknown": "Not checked yet.",
+      "checkAgain": "Check again",
+      "checking": "Checking…",
+      "note": "Topics, circuit checks, hints that come with a topic and quizzes work even when the AI tutor is not available."
+    },
+    "guidance": {
+      "title": "Guidance and workspace",
+      "wiring": "Wiring help for new topics",
+      "wiringHint": "You can still change it for a single topic while you work.",
+      "topicsMode": "Workspace for topics",
+      "projectsMode": "Workspace for personal projects",
+      "beginner": "Beginner",
+      "advanced": "Advanced",
+      "modeHint": "Beginner shows only the tools the current step needs. Advanced shows every editor and simulator control."
+    },
+    "editor": {
+      "title": "Code editor",
+      "fontSize": "Font size",
+      "fontSizeValue": "{{size}} px",
+      "sample": "Sample code at your chosen size",
+      "hint": "Applies to the code editor in topic workspaces."
+    },
+    "access": {
+      "title": "Accessibility",
+      "motion": "Motion",
+      "motionSystem": "Follow my device",
+      "motionReduce": "Always reduce",
+      "motionHint": "Reducing motion turns off animations and celebrations. If your device already asks for less motion, Ustaad follows it.",
+      "textSize": "Text size",
+      "textHint": "Makes the text on pages larger. The workspace and tutor panel keep their own size.",
+      "focus": "High-contrast focus ring",
+      "focusHint": "Draws a thick two-colour outline around the control you reach with the keyboard."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "hint": "These work in topic workspaces.",
+      "shortcut": "Shortcut",
+      "action": "What it does",
+      "undo": "Undo the last circuit change",
+      "redo": "Redo a circuit change",
+      "pinPick": "Pick a pin to start or finish a wire",
+      "tab": "Move to the next or previous control"
+    },
+    "learning": {
+      "title": "Learning",
+      "goal": "Weekly goal",
+      "goalHint": "Topics you want to finish each week.",
+      "goalValue_one": "{{count}} topic a week",
+      "goalValue_other": "{{count}} topics a week",
+      "replay": "Replay onboarding",
+      "replayHint": "Choose your language, experience and learning style again. Your progress is kept."
+    },
+    "data": {
+      "title": "Your data",
+      "notice": "Your progress is saved only on this device and browser. Nothing is sent to a server and there are no accounts.",
+      "storage": "Storage on this device",
+      "mode": "Saved in",
+      "modeIndexeddb": "Browser database (IndexedDB)",
+      "modeMemory": "Temporary memory only. Progress is lost when you close this tab.",
+      "used": "Used",
+      "quota": "Available to Ustaad",
+      "notReported": "Your browser does not report this.",
+      "loading": "Reading storage information…",
+      "progress": {
+        "title": "Progress backup",
+        "desc": "Save your progress as a file, or load a file you saved earlier.",
+        "export": "Export progress",
+        "import": "Import progress",
+        "exported": "Progress file saved",
+        "exportFailed": "The file could not be saved",
+        "dialogTitle": "Replace your progress?",
+        "dialogBody": "The file {{name}} will replace the progress on this device. A copy of your current progress is kept first.",
+        "colNow": "Now",
+        "colFile": "In the file",
+        "topics": "Topics completed",
+        "xp": "XP",
+        "modules": "Modules unlocked",
+        "lowers": "This file has less progress than you have now. If you replace it, you will lose the difference.",
+        "replace": "Replace progress",
+        "done": "Progress imported",
+        "readFailed": "The file could not be read"
+      },
+      "backup": {
+        "title": "Full backup",
+        "desc": "Progress, personal projects and topic work in one file.",
+        "export": "Export full backup",
+        "restore": "Restore full backup",
+        "exported": "Backup file saved",
+        "dialogTitle": "Restore this backup?",
+        "dialogBody": "The file {{name}} will replace your progress. Its projects and topic work are added, and replace items with the same ID. Other projects stay as they are.",
+        "projects": "Projects",
+        "workspaces": "Topic workspaces",
+        "replace": "Restore backup",
+        "done": "Backup restored"
+      },
+      "errors": {
+        "tooLarge": "The file is too large to be a Ustaad file.",
+        "notJson": "The file is not a valid Ustaad file.",
+        "wrongKind": "This file was not made by Ustaad, or it is the wrong kind of file for this button.",
+        "wrongSchema": "This file comes from a different version of Ustaad and cannot be used.",
+        "invalid": "The file is damaged or has unexpected content."
+      },
+      "recovery": {
+        "title": "Saved data check",
+        "ok": "No problems were found with your saved data.",
+        "problem": "Your saved progress could not be read. Nothing was changed or deleted. Download the raw data and keep it safe.",
+        "download": "Download raw data"
+      },
+      "erase": {
+        "title": "Erase all data",
+        "desc": "Removes progress, projects, topic work, saved translations and preferences from this device. This cannot be undone. Export a backup first if you may want it back.",
+        "button": "Erase all Ustaad data on this device",
+        "dialogTitle": "Erase everything?",
+        "dialogBody": "All progress, projects and settings on this device will be deleted. The page will reload and start again from the beginning.",
+        "typePrompt": "Type {{word}} to confirm",
+        "inputLabel": "Confirmation word",
+        "confirm": "Erase everything",
+        "failed": "Data could not be erased completely"
+      }
+    },
+    "about": {
+      "title": "About",
+      "desc": "Credits, the AI services Ustaad uses and the licences of the open-source software behind it.",
+      "link": "About and credits",
+      "licences": "Open-source licences"
+    }
+  },
+  "projectAsk": {
+    "title": "Ask Ustaad",
+    "hint": "Ask about your circuit or code. Ustaad can see this project's board, parts, wires and sketch.",
+    "label": "Your question",
+    "send": "Ask",
+    "thinking": "Ustaad is thinking",
+    "unavailable": "The AI tutor is not available right now. Your project is not affected.",
+    "failed": "Ustaad could not answer. Try again."
   }
 }

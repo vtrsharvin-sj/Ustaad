@@ -4,6 +4,7 @@
 // Responsibilities: load (and migrate) the progress document once, apply progress events
 // idempotently through the pure core (addEvent + withUnlocks), persist through ProgressRepo,
 // notify subscribers, and report what each batch of events newly awarded.
+import { newlyEarned } from '../core/gamification';
 import { addEvent, unlockedLevels, withUnlocks, xp, type ProgLesson } from '../core/progression';
 import { defaultProgressDoc, loadProgress, type LoadProgressOptions } from './storage/migrations';
 import { initStorage } from './storage/db';
@@ -26,9 +27,11 @@ export interface Award {
   levelsUnlocked: number[];
   /** Lesson ids whose lesson event was new. */
   lessonsCompleted: string[];
+  /** Achievement ids earned for the first time in this call. */
+  achievements: string[];
 }
 
-export const NO_AWARD: Award = Object.freeze({ xp: 0, levelsUnlocked: [], lessonsCompleted: [] }) as Award;
+export const NO_AWARD: Award = Object.freeze({ xp: 0, levelsUnlocked: [], lessonsCompleted: [], achievements: [] }) as Award;
 
 export interface ProgressStoreDeps {
   getRepos: () => Promise<Repos>;
@@ -126,6 +129,7 @@ export function createProgressStore(deps: ProgressStoreDeps) {
       xp: xp(doc) - xp(before),
       levelsUnlocked: unlockedLevels(doc, deps.lessons).filter((l) => !prevLevels.has(l)),
       lessonsCompleted: newLessons,
+      achievements: newlyEarned(before, doc, deps.lessons),
     };
     commit(doc);
     awardListeners.forEach((l) => l(award));
@@ -169,6 +173,16 @@ export function createProgressStore(deps: ProgressStoreDeps) {
     setWeeklyGoal(n: number): Promise<void> {
       if (!Number.isInteger(n) || n < 1 || n > 50) return Promise.resolve();
       return update((d) => (d.weeklyGoal === n ? d : { ...d, weeklyGoal: n }));
+    },
+    /**
+     * Replace the whole document (Settings import, restore, erase). The caller has already asked the
+     * learner to confirm. Levels that the new document makes eligible are unlocked as usual.
+     */
+    async replaceDoc(next: ProgressDoc): Promise<void> {
+      await init();
+      if (!repos) return;
+      commit(withUnlocks(next, deps.lessons));
+      await writes;
     },
     /** Resolves when every queued save has finished (tests, and before navigation away). */
     flush: async (): Promise<void> => {

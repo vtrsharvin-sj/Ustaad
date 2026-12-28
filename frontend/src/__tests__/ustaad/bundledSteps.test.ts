@@ -12,7 +12,6 @@ import {
 } from '../../ustaad/services/translationService';
 import { createMemoryCacheRepo } from '../../ustaad/services/storage/memoryRepo';
 
-const IDS = Array.from({ length: 10 }, (_, i) => `l${i + 1}`);
 const LANGS = [
   { lang: 'hi-IN' as const, script: /[\u0900-\u097F]/, banned: /स्तर|पाठ|लेवल/ },
   { lang: 'ta-IN' as const, script: /[\u0B80-\u0BFF]/, banned: /நிலை|பாடம்|பாடங்கள்|சவால்/ },
@@ -20,13 +19,21 @@ const LANGS = [
 
 describe.each(LANGS)('bundled steps: $lang', ({ lang, script, banned }) => {
   const table = BUNDLED_STEPS[lang];
+  const IDS = Object.keys(table).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
 
-  it('covers topics l1-l10 with the lesson content version', () => {
-    expect(Object.keys(table).sort()).toEqual([...IDS].sort());
-    for (const id of IDS) expect(table[id]?.v).toBe(getLesson(id)?.contentVersion);
+  it('covers at least Module 1 and every entry matches a lesson content version', () => {
+    for (let n = 1; n <= 10; n++) expect(IDS).toContain(`l${n}`);
+    for (const id of IDS) {
+      expect(getLesson(id), id).toBeTruthy();
+      expect(table[id]?.v).toBe(getLesson(id)?.contentVersion);
+    }
   });
 
-  it.each(IDS)('%s: same step count, tokens preserved, clean text', (id) => {
+  it('every bundled topic: same step count, tokens preserved, clean text', () => {
+    for (const id of IDS) checkTopic(id);
+  });
+
+  function checkTopic(id: string) {
     const lesson = getLesson(id)!;
     const entry = table[id]!;
     expect(entry.steps).toHaveLength(lesson.steps.length);
@@ -47,7 +54,7 @@ describe.each(LANGS)('bundled steps: $lang', ({ lang, script, banned }) => {
       const kinds = (s: string) => parseStepText(s).map((b) => b.kind);
       expect(kinds(tr.content), `${lang} ${id}#${i} block structure`).toEqual(kinds(en.content));
     });
-  });
+  }
 });
 
 describe('translateStep with bundled content', () => {
@@ -81,9 +88,9 @@ describe('translateStep with bundled content', () => {
   });
 
   it('a topic without bundled text, or a missing step, uses the network path', async () => {
-    expect(bundledStep('l15', 0, 1, 'ta-IN')).toBeNull();
+    expect(bundledStep('l999', 0, 1, 'ta-IN')).toBeNull();
     expect(bundledStep('l1', 99, 1, 'ta-IN')).toBeNull();
-    const r = await translateStep(fields('l15'), 'ta-IN');
+    const r = await translateStep({ lessonId: 'l999', step: 0, contentVersion: 1, heading: 'Heading', content: 'Body text' }, 'ta-IN');
     expect(r.content.source).toBe('network');
   });
 });

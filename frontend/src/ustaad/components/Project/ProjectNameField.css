@@ -1,0 +1,9 @@
+.u-pname__btn { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--u-text); font-size: 15px; font-weight: 600; cursor: pointer; }
+.u-pname__btn:hover { background: var(--u-surface-2); border-color: var(--u-border); }
+.u-pname__btn:focus-visible, .u-pname__input:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }
+.u-pname__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.u-pname { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.u-pname__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.u-pname__input { min-width: 0; width: min(280px, 60vw); min-height: 36px; box-sizing: border-box; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--u-border); background: var(--u-bg); color: var(--u-text); font: inherit; font-weight: 600; }
+.u-pname__input[aria-invalid='true'] { border-color: var(--u-danger); }
+.u-pname__error { color: var(--u-danger); font-size: 13px; line-height: 20px; }

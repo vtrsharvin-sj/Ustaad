@@ -56,7 +56,7 @@ import { relayWorkerChipEvent, workerChipsStarted } from './customChips/chipOutp
  * Map any ESP32-family board kind to the 3 base QEMU machine types understood
  * by the backend esp_qemu_manager.
  */
-export function toQemuBoardType(kind: BoardKind): 'esp32' | 'esp32-s3' | 'esp32-c3' | 'esp32-c6' {
+export function toQemuBoardType(kind: BoardKind | 'esp32-c6'): 'esp32' | 'esp32-s3' | 'esp32-c3' | 'esp32-c6' {
   // Overlay-registered boards carry their base chip in the registry.
   const proFam = getProBoard(kind)?.esp32Family;
   // Chips with NO QEMU machine anywhere (backend esp_qemu_manager knows
@@ -402,7 +402,7 @@ export class Esp32Bridge {
    * explicitly remaps via `Serial.setPins()`.
    */
   private uart0TxPin(): number {
-    switch (this.boardKind) {
+    switch (String(this.boardKind)) {
       case 'esp32-s3':
       case 'xiao-esp32-s3':
       case 'arduino-nano-esp32':

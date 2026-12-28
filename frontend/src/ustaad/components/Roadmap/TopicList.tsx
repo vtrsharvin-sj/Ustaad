@@ -63,7 +63,8 @@ function TopicRow({ lesson, state, isRecommended, resumeStep }: TopicRowProps) {
           {body}
         </div>
       ) : (
-        <Link className="u-tl__link" to={`/learn/${lesson.id}?step=${step}`} aria-label={`${t('path.mod.open', { num: lesson.num, title: loc.title })}. ${statusText}`}>
+        // The visible text (number, title, minutes, status) is the accessible name, so speech-input users can say what they see.
+        <Link className="u-tl__link" to={`/learn/${lesson.id}?step=${step}`} title={t('path.mod.open', { num: lesson.num, title: loc.title })}>
           {body}
         </Link>
       )}

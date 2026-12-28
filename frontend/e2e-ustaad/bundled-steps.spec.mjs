@@ -9,6 +9,19 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = { 'ta-IN': /[\u0B80-\u0BFF]/, 'hi-IN': /[\u0900-\u097F]/ };
 const SHORT = { 'ta-IN': 'ta', 'hi-IN': 'hi' };
+// Topics with bundled text in both languages, read from the same files the app bundles.
+function bundledIds() {
+  const dir = path.join(here, '..', 'src', 'ustaad', 'lessons', 'i18n');
+  const sets = ['hi', 'ta'].map((l) => {
+    const re = new RegExp(`^steps(\\.[a-z0-9]+)?\\.${l}\\.json$`);
+    const ids = new Set();
+    for (const f of fs.readdirSync(dir).filter((n) => re.test(n))) {
+      for (const id of Object.keys(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')))) ids.add(id);
+    }
+    return ids;
+  });
+  return new Set([...sets[0]].filter((id) => sets[1].has(id)));
+}
 async function openTutor(page, width) {
   if (width < 768) {
     const tab = page.locator('[data-testid="mobile-tabs"] [data-tab="tutor"]');
@@ -51,7 +64,7 @@ export default async function run({ chromium, config }) {
           );
           await page.evaluate(async (u) => (await import(u)).progressStore.setOnboarded({}), url);
 
-          for (const id of ['l1', 'l4']) {
+          for (const id of ['l1', 'l4', 'l14', 'l19']) {
             await page.goto(`${config.baseUrl}/learn/${id}?step=0`);
             await openTutor(page, width);
             const body = await page.locator('.ustaad-step-content').innerText();
@@ -61,6 +74,9 @@ export default async function run({ chromium, config }) {
             // Code and values stay as written.
             if (id === 'l4') check(body.includes('pinMode(pin, OUTPUT)') && body.includes('digitalWrite(pin, HIGH)') && body.includes('1000ms'), `${tag} l4: code and values unchanged`);
             if (id === 'l1') check(body.includes('ANODE (A)') && body.includes('CATHODE (C)'), `${tag} l1: pin labels unchanged`);
+            if (id === 'l14') check(body.includes('digitalWrite(13, ledOn);') && body.includes('ledOn = !ledOn;'), `${tag} l14: code unchanged`);
+            if (id === 'l19') check(body.includes('analogRead(A0)') && body.includes('map(value, 0, 1023, 0, 255)'), `${tag} l19: code and values unchanged`);
+            if (id === 'l14' || id === 'l19') await page.screenshot({ path: path.join(out, `bundled-m2-${SHORT[lang]}-${id}-${theme}-${width}.png`) });
             if (id === 'l1') {
               // Overflow / clipping check on the step card.
               const overflow = await page.evaluate(() => {
@@ -74,13 +90,16 @@ export default async function run({ chromium, config }) {
           check(translateCalls === 0, `${tag}: zero translate requests for bundled topics (${translateCalls})`);
 
           // A topic without bundled text still uses the service: English and the notice.
-          await page.goto(`${config.baseUrl}/learn/l15?step=0`);
-          await openTutor(page, width);
-          await page.waitForSelector('[data-testid="translation-fallback"]', { timeout: 30000 });
-          const eng = await page.locator('.ustaad-step-content').innerText();
-          check(!SCRIPT[lang].test(eng), `${tag} l15: English fallback text`);
-          check(translateCalls > 0, `${tag} l15: the network path was tried`);
-          if (width === 1366 && theme === 'dark') await page.screenshot({ path: path.join(out, `bundled-${SHORT[lang]}-l15-fallback.png`) });
+          const missingId = Array.from({ length: 50 }, (_, k) => `l${k + 1}`).find((id) => !bundledIds().has(id));
+          if (missingId) {
+            await page.goto(`${config.baseUrl}/learn/${missingId}?step=0`);
+            await openTutor(page, width);
+            await page.waitForSelector('[data-testid="translation-fallback"]', { timeout: 30000 });
+            const eng = await page.locator('.ustaad-step-content').innerText();
+            check(!SCRIPT[lang].test(eng), `${tag} ${missingId}: English fallback text`);
+            check(translateCalls > 0, `${tag} ${missingId}: the network path was tried`);
+            if (width === 1366 && theme === 'dark') await page.screenshot({ path: path.join(out, `bundled-${SHORT[lang]}-fallback.png`) });
+          }
           await ctx.close();
         }
       }

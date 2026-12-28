@@ -38,6 +38,8 @@ export interface ProjectDoc {
   createdAt: string;
   updatedAt: string;
   thumbnail?: string;
+  /** Revision of the last verified autosave (monotonic, ms-based). Absent on documents saved before 15.3. */
+  savedRev?: number;
   payload: WorkspacePayload;
 }
 
@@ -53,6 +55,8 @@ export interface LessonWorkspaceDoc {
   activeGroupId?: string;
   /** Board shown on the canvas when saved. */
   activeBoardId?: string | null;
+  /** Revision of the last verified autosave (see ProjectDoc.savedRev). */
+  savedRev?: number;
   savedAt: string;
 }
 

@@ -99,8 +99,8 @@ export function exampleToBuildNetlistInput(
 
   const wires = example.wires.map((w) => ({
     id: w.id,
-    start: { componentId: w.start.componentId, pinName: w.start.pinName },
-    end: { componentId: w.end.componentId, pinName: w.end.pinName },
+    start: { x: 0, y: 0, componentId: w.start.componentId, pinName: w.start.pinName },
+    end: { x: 0, y: 0, componentId: w.end.componentId, pinName: w.end.pinName },
     color: '#666',
     waypoints: [],
   }));

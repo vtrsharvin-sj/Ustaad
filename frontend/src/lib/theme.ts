@@ -77,7 +77,7 @@ export function readStoredMode(): ThemeMode {
   const blog = readKey(MIRROR_BLOG);
   if (blog === 'dark' || blog === 'light') return blog;
 
-  return 'dark';
+  return typeof location !== 'undefined' && /^\/(?:$|(?:onboarding|learn|projects|playground|achievements|settings|certificate|about)(?:\/|$))/.test(location.pathname.slice(import.meta.env.BASE_URL.length - 1)) ? 'light' : 'dark';
 }
 
 export function systemPrefers(): ResolvedTheme {

@@ -837,6 +837,7 @@ export const retroIntelExamples: ExampleProject[] = [
   },
   {
     id: 'galaksija-z80-computer',
+    code: '',
     title: 'Galaksija — 1983 Z80 home computer',
     description:
       'A real 1983 Yugoslav home computer (Voja Antonić, public-domain ROM) built from ' +

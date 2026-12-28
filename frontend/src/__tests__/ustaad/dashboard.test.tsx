@@ -11,6 +11,7 @@ import { setUstaadLanguage } from '../../ustaad/i18n/instance';
 import { getLesson } from '../../ustaad/lessons';
 import { progressStore } from '../../ustaad/services/progressStore';
 import { updatePrefs } from '../../ustaad/services/storage/prefs';
+import { defaultProgressDoc } from '../../ustaad/services/storage/migrations';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -117,6 +118,18 @@ describe('Dashboard', () => {
     expect(cta()?.textContent).toContain('Continue learning');
   });
 
+  it('a learner who opened a topic but finished no step is resuming, not "not started yet"', async () => {
+    await progressStore.replaceDoc(defaultProgressDoc()); // the store is shared with the tests above
+    await render(<Dashboard />);
+    await act(async () => {
+      await progressStore.init();
+      updatePrefs({ lastLesson: { id: 'l4', step: 4 } });
+    });
+    expect(progressStore.getSnapshot().doc.events).toHaveLength(0);
+    expect(host.querySelector('.u-hero__resume')?.textContent).toMatch(/Resume at step 5 of 5/);
+    expect(text()).not.toContain('You have not started yet');
+    expect(cta()?.getAttribute('href')).toContain('/learn/l4');
+  });
   it('shows a loading skeleton, not zeros, while progress loads', async () => {
     function Loading() {
       return <DashboardView progress={{ ...useProgress(), loading: true }} />;

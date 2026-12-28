@@ -32,7 +32,7 @@ async function waitFor(check: () => void, ms = 2000): Promise<void> {
     }
   }
 }
-const input = { lessonId: 'l15', contentVersion: 1, step: 0, heading: 'Wire the LED', content: 'Connect 5V to the LED.' };
+const input = { lessonId: 'l999', contentVersion: 1, step: 0, heading: 'Wire the LED', content: 'Connect 5V to the LED.' };
 const prefixing = () =>
   vi.fn(async (_u: unknown, init?: RequestInit) => new Response(JSON.stringify({ translated: `TA: ${JSON.parse(String(init?.body)).text}` })));
 

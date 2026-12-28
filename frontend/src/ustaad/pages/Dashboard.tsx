@@ -72,7 +72,8 @@ export function DashboardView({ progress }: { progress: ProgressView }) {
   const lesson = rec ? (getLesson(rec.lessonId) ?? null) : null;
   const step = rec && lesson ? Math.min(Math.max(rec.step, 0), lesson.steps.length - 1) : 0;
   const resuming = !!lesson && (step > 0 || progress.lessonState(lesson) === 'active');
-  const isNew = progress.doc.events.length === 0;
+  // A learner who has opened a topic and is resuming it is not new, even before the first step is completed.
+  const isNew = progress.doc.events.length === 0 && !resuming;
   const currentModule = lesson?.level ?? progress.stats.currentLevel;
 
   // The learning path and certificate pages arrive in later tasks; link only to what exists.

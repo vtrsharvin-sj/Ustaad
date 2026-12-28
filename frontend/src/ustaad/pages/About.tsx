@@ -1,6 +1,7 @@
-﻿import { Link } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { Bot, Mic, AudioLines, Languages, ClipboardCheck, Cpu, Library, Type, Code2, ExternalLink, ArrowRight } from 'lucide-react';
+import { Scale, Bot, Mic, AudioLines, Languages, ClipboardCheck, Cpu, Library, Type, Code2, ExternalLink, ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card, Badge } from '../design/components';
 import { useUstaadT } from '../i18n/useUstaadT';
@@ -23,6 +24,19 @@ const AI_PRODUCTS: { name: string; model: string; icon: ReactNode; descKey: stri
   { name: 'Sarvam Prism', model: 'sarvam-prism', icon: <ClipboardCheck size={18} />, descKey: 'about.aiGrading' },
 ];
 
+/** Everything Ustaad ships with and the licence it is used under. Names and licence ids are not translated. */
+const LICENCES: { name: string; licence: string; descKey: string }[] = [
+  { name: 'Ustaad', licence: 'AGPLv3', descKey: 'about.sourceDesc' },
+  { name: 'Velxio', licence: 'AGPLv3', descKey: 'about.velxioDesc' },
+  { name: '@wokwi/elements', licence: 'MIT', descKey: 'about.wokwiDesc' },
+  { name: 'avr8js', licence: 'MIT', descKey: 'about.avrDesc' },
+  { name: 'rp2040js', licence: 'MIT', descKey: 'about.rpDesc' },
+  { name: 'Inter, JetBrains Mono, Noto Sans', licence: 'SIL OFL 1.1', descKey: 'about.fontsDesc' },
+  { name: 'React, React Router, i18next, Zustand, Zod, Monaco Editor', licence: 'MIT', descKey: 'about.licencesLibs' },
+  { name: 'Lucide icons', licence: 'ISC', descKey: 'about.licencesLibs' },
+  { name: 'idb-keyval', licence: 'Apache-2.0', descKey: 'about.licencesLibs' },
+];
+
 function ExtLink({ href, children }: { href: string; children: ReactNode }) {
   const { t } = useUstaadT();
   return (
@@ -38,6 +52,12 @@ function ExtLink({ href, children }: { href: string; children: ReactNode }) {
 export function About() {
   const { t } = useUstaadT();
   useDocumentTitle(t('nav.about'));
+  const { hash } = useLocation();
+  // /about#licences: React Router does not scroll to hashes, so do it here.
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' });
+  }, [hash]);
   const libs = [
     { name: '@wokwi/elements', licence: 'MIT', href: URLS.wokwi, desc: t('about.wokwiDesc') },
     { name: 'avr8js', licence: 'MIT', href: URLS.avr8js, desc: t('about.avrDesc') },
@@ -123,6 +143,24 @@ export function About() {
             <ExtLink href={URLS.agpl}>{t('about.viewLicence')}</ExtLink>
           </div>
         </Card>
+      </section>
+
+      <section id="licences" aria-labelledby="about-licences" className="u-about__section">
+        <h2 id="about-licences"><Scale size={20} aria-hidden="true" /> {t('about.licencesTitle')}</h2>
+        <p className="u-about__intro">{t('about.licencesIntro')}</p>
+        <ul className="u-about__grid">
+          {LICENCES.map((l) => (
+            <li key={l.name}>
+              <Card className="u-about__card">
+                <div className="u-about__row">
+                  <strong>{l.name}</strong>
+                  <Badge tone={l.licence === 'AGPLv3' ? 'primary' : 'success'}>{l.licence}</Badge>
+                </div>
+                <p>{t(l.descKey)}</p>
+              </Card>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <div className="u-page__actions">

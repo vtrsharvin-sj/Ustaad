@@ -113,6 +113,13 @@ describe('every example', () => {
     // a load of 30), while such a pattern costs 0.6 to 2.6 s and a longer limit
     // lets it by.
     const time = (file: string, text: string) => {
+      // Windows process CPU accounting is quantized in ~15.6 ms ticks,
+      // turning adjacent samples of the same work into 0 and 31 ms.
+      if (process.platform === 'win32') {
+        const start = performance.now();
+        codePieces(file, text);
+        return performance.now() - start;
+      }
       const from = process.cpuUsage();
       codePieces(file, text);
       const { user, system } = process.cpuUsage(from);

@@ -6,6 +6,12 @@ export type PrefLang = 'en-IN' | 'hi-IN' | 'ta-IN';
 /** 'auto' = Sarvam first, and the browser voice is offered (never forced) when Sarvam is unavailable. */
 export type NarrationProviderPref = 'auto' | 'sarvam' | 'browser';
 export type WiringDifficulty = 'guided' | 'practice' | 'challenge';
+/** 'system' follows the operating system; 'reduce' always reduces motion. (Ustaad cannot force motion on against an OS request.) */
+export type MotionPref = 'system' | 'reduce';
+export type TextScale = 100 | 115 | 130;
+export const EDITOR_FONT_MIN = 12;
+export const EDITOR_FONT_MAX = 20;
+export const EDITOR_FONT_DEFAULT = 13;
 
 export interface Prefs {
   lang: PrefLang;
@@ -19,6 +25,12 @@ export interface Prefs {
   panelSizes: Record<string, number>;
   lastLesson: { id: string; step: number } | null;
   lastProjectId: string | null;
+  /** Code editor font size in lesson workspaces (px, 12 to 20). */
+  editorFontSize: number;
+  reduceMotion: MotionPref;
+  textScale: TextScale;
+  /** Thicker two-colour focus ring. */
+  highContrastFocus: boolean;
 }
 
 export const DEFAULT_PREFS: Prefs = {
@@ -31,6 +43,10 @@ export const DEFAULT_PREFS: Prefs = {
   panelSizes: {},
   lastLesson: null,
   lastProjectId: null,
+  editorFontSize: EDITOR_FONT_DEFAULT,
+  reduceMotion: 'system',
+  textScale: 100,
+  highContrastFocus: false,
 };
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -69,6 +85,13 @@ export function sanitizePrefs(raw: unknown): Prefs {
     panelSizes,
     lastLesson,
     lastProjectId: typeof raw.lastProjectId === 'string' && raw.lastProjectId ? raw.lastProjectId : null,
+    editorFontSize:
+      typeof raw.editorFontSize === 'number' && Number.isInteger(raw.editorFontSize) && raw.editorFontSize >= EDITOR_FONT_MIN && raw.editorFontSize <= EDITOR_FONT_MAX
+        ? raw.editorFontSize
+        : d.editorFontSize,
+    reduceMotion: oneOf(raw.reduceMotion, ['system', 'reduce'] as const, d.reduceMotion),
+    textScale: raw.textScale === 115 || raw.textScale === 130 ? raw.textScale : 100,
+    highContrastFocus: typeof raw.highContrastFocus === 'boolean' ? raw.highContrastFocus : d.highContrastFocus,
   };
 }
 

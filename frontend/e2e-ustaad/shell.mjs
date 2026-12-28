@@ -61,7 +61,7 @@ for (const [vpName, vp] of [['1366', { width: 1366, height: 768 }], ['768', { wi
       await page.getByRole('button', { name: /^Language/ }).click();
       await page.screenshot({ path: out(`lang-menu-${theme}`), clip: { x: 900, y: 0, width: 466, height: 260 } });
       await page.keyboard.press('Escape');
-      await page.getByRole('button', { name: /^Profile menu/ }).click();
+      await page.getByRole('button', { name: /Profile menu/ }).click();
       await page.waitForTimeout(350);
       await page.screenshot({ path: out(`profile-menu-${theme}`), clip: { x: 900, y: 0, width: 466, height: 320 } });
       await page.keyboard.press('Escape');

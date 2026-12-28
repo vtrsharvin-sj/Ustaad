@@ -18,6 +18,8 @@ export interface NotificationInput {
   key?: string;
   /** ms until auto-dismiss; 0 keeps it until dismissed. Defaults come from the severity. */
   duration?: number;
+  /** Achievement id: the host draws that badge in place of the severity icon. */
+  badge?: string;
   /** Optional single action button (for example Retry). The host dismisses the notification after it runs. */
   action?: { label: string; onClick: () => void };
 }
@@ -29,6 +31,7 @@ export interface NotificationItem {
   description?: string;
   severity: NotificationSeverity;
   duration: number;
+  badge?: string;
   action?: { label: string; onClick: () => void };
   /** Bumped when a duplicate updates the item, so the host restarts its timer. */
   revision: number;
@@ -75,6 +78,7 @@ export const notifications = {
       existing.description = input.description;
       existing.severity = severity;
       existing.duration = duration;
+      existing.badge = input.badge;
       existing.action = input.action;
       existing.revision += 1;
       commit();
@@ -87,6 +91,7 @@ export const notifications = {
       description: input.description,
       severity,
       duration,
+      badge: input.badge,
       action: input.action,
       revision: 0,
     };

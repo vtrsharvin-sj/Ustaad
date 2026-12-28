@@ -37,11 +37,18 @@ class Pins implements BoardPins {
 
 class Port implements SpiControllerPort {
   readonly bus = 'spi' as const;
+  readonly unit: number;
+  readonly name: string;
+  public route: SpiRouting | 'static';
   constructor(
-    readonly unit: number,
-    readonly name: string,
-    public route: SpiRouting | 'static',
-  ) {}
+    unit: number,
+    name: string,
+    route: SpiRouting | 'static',
+  ) {
+    this.unit = unit;
+    this.name = name;
+    this.route = route;
+  }
   setFrameHandler(): void {}
   setBlockHandler(): void {}
   setHardwareCsHandler(): void {}
@@ -54,7 +61,10 @@ class Port implements SpiControllerPort {
 }
 
 class Circuit implements NetResolver {
-  constructor(private readonly kind: string) {}
+  private readonly kind: string;
+  constructor(kind: string) {
+    this.kind = kind;
+  }
   resolve(ref: PinRef): ResolvedPin {
     if (ref.kind === 'board') return { kind: 'board', boardId: ref.boardId, pin: ref.pin };
     return { kind: 'floating' };

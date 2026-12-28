@@ -128,8 +128,6 @@ import {
   type TimedSim,
 } from '../simulation/Interconnect';
 import {
-  SENSOR_CONTROLS,
-  getSensorControl,
   getSensorControlForComponent,
   projectSensorValues,
 } from '../simulation/sensorControlConfig';
@@ -1605,6 +1603,7 @@ const simulatorMap = new BusBoundSimulatorMap<
   | RP2040Simulator
   | RiscVSimulator
   | Esp32C3Simulator
+  | ProBoardSimulator
   | Esp32BridgeShim
   | Stm32BridgeShim
   | PiBridgeShim
@@ -1903,7 +1902,7 @@ function isRiscVEsp32Kind(kind: BoardKind): boolean {
 }
 
 // ── Component type ────────────────────────────────────────────────────────
-interface Component {
+export interface Component {
   id: string;
   metadataId: string;
   x: number;
@@ -2114,6 +2113,7 @@ interface SimulatorState {
     | RP2040Simulator
     | RiscVSimulator
     | Esp32C3Simulator
+    | ProBoardSimulator
     | Esp32BridgeShim
     | Stm32BridgeShim
     | PiBridgeShim
@@ -3471,7 +3471,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
         return {
           boards: [...s.boards, newBoard],
           activeBoardId: nextActive,
-          simulator: simulatorMap.get(nextActive) ?? s.simulator,
+          simulator: (nextActive ? simulatorMap.get(nextActive) : undefined) ?? s.simulator,
         };
       });
       // Create the editor file group for this board. A board that ships its
@@ -4992,7 +4992,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
           );
           return;
         }
-        rpSim.start();
+        rpSim.start?.();
         // Notify an attached PIO peripheral (the pro CYW43 WiFi co-processor)
         // that the simulation started, with the board's source files so it can
         // detect WiFi usage and open its network bridge. No-op in OSS.
@@ -5061,7 +5061,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
         // this the AVR keeps its program counter and the next Run picks
         // up wherever it left off — which is fine for Pause but wrong
         // for the physical Stop button users expect.
-        getBoardSimulator(boardId)?.reset();
+        getBoardSimulator(boardId)?.reset?.();
       }
 
       set((s) => {
@@ -5107,7 +5107,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       } else if (!isPiBoardKind(board.boardKind)) {
         const sim = getBoardSimulator(boardId);
         if (sim) {
-          sim.reset();
+          sim.reset?.();
           // Hard reboot: CPU back to PC=0, every pin floats, every
           // output classification dropped, and listeners notified so
           // visual components (7-segment, NeoPixel, LCD) clear their
@@ -5568,7 +5568,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
             const isArduinoStart = !wire.start.componentId.includes('raspberry-pi');
             const targetEndpoint = isArduinoStart ? wire.start : wire.end;
             const pinNum = parseInt(targetEndpoint.pinName, 10);
-            if (!isNaN(pinNum)) sim.setPinState(pinNum, state);
+            if (!isNaN(pinNum)) sim.setPinState?.(pinNum, state);
           }
         };
         bridgeMap.set(boardId, bridge);
@@ -5958,7 +5958,7 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
     setWires: (wires) =>
       set((state) => ({
         // Ensure every wire has waypoints (backwards-compatible with saved projects)
-        wires: wires.map((w) => ({ waypoints: [], ...w })),
+        wires: wires.map((w) => ({ ...w, waypoints: w.waypoints ?? [] })),
         // The next project's w3 is another wire under the same id: a wire
         // selected on the canvas going away is not selected in the new one
         // (velxio/velxio-prod#280).
@@ -6725,7 +6725,8 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
       } else {
         let latin1 = '';
         for (const byte of bytes) latin1 += String.fromCharCode(byte);
-        getBoardSimulator(boardId)?.serialWrite(latin1);
+        const target = getBoardSimulator(boardId);
+        if (target && 'serialWrite' in target) target.serialWrite?.(latin1);
       }
     },
 
@@ -6788,7 +6789,8 @@ export const useSimulatorStore = create<SimulatorState>((set, get) => {
           esp32Bridge.sendSerialBytes(Array.from(new TextEncoder().encode(text)));
         }
       } else {
-        getBoardSimulator(boardId)?.serialWrite(text);
+        const target = getBoardSimulator(boardId);
+        if (target && 'serialWrite' in target) target.serialWrite?.(text);
       }
     },
 

@@ -51,7 +51,7 @@
   stroke: var(--u-accent, #22d3ee);
   stroke-width: 3px;
   stroke-dasharray: 9 7;
-  animation: u-wg-flow 0.9s linear infinite;
+  animation: u-wg-flow 0.9s linear 4;
 }
 @keyframes u-wg-flow {
   to {
@@ -86,7 +86,7 @@
   inset: -3px;
   border-radius: 50%;
   border: 2px solid var(--u-accent, #22d3ee);
-  animation: u-wg-pulse 1.6s ease-out infinite;
+  animation: u-wg-pulse 1.6s ease-out 3;
 }
 @keyframes u-wg-pulse {
   from {
@@ -193,3 +193,6 @@
     opacity: 0;
   }
 }
+:root[data-u-motion=reduce] .u-wg-path__line,
+:root[data-u-motion=reduce] .u-wg-ring__pulse { animation:none }
+:root[data-u-motion=reduce] .u-wg-ring__pulse { opacity:0 }

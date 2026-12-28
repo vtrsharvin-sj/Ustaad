@@ -13,6 +13,7 @@ import { useResolvedTheme } from '../../hooks/useTheme';
 import { defineUstaadThemes, remeasureWhenFontReady, USTAAD_EDITOR_OPTIONS, ustaadMonacoThemeFor } from '../../ustaad/editor/ustaadMonaco';
 import { useKeyLineDecorations } from '../../ustaad/hooks/useKeyLineDecorations';
 import { useExplainSelectionAction } from '../../ustaad/hooks/useExplainSelectionAction';
+import { usePrefs } from '../../ustaad/hooks/usePrefs';
 import { registerEditorCommand, setEditingPane } from '../../lib/editorCommands';
 import {
   hasDocumentFormatter,
@@ -67,6 +68,8 @@ export const CodeEditor = ({ ustaad = false }: { ustaad?: boolean }) => {
   const monacoRef = useRef<Monaco | null>(null);
   useKeyLineDecorations(instance, ustaad);
   useExplainSelectionAction(instance, ustaad);
+  const [ustaadPrefs] = usePrefs();
+  const ustaadFontSize = ustaadPrefs.editorFontSize;
   const compileLogs = useCompileLogsStore((state) => state.logs);
   useEffect(() => {
     const model = instance?.getModel();
@@ -256,7 +259,7 @@ export const CodeEditor = ({ ustaad = false }: { ustaad?: boolean }) => {
         options={{
           minimap: { enabled: true },
           fontSize,
-          ...(ustaad ? USTAAD_EDITOR_OPTIONS : {}),
+          ...(ustaad ? { ...USTAAD_EDITOR_OPTIONS, fontSize: ustaadFontSize, lineHeight: Math.round(ustaadFontSize * 1.55) } : {}),
           automaticLayout: true,
           scrollBeyondLastLine: false,
           wordWrap: 'on',

@@ -10,6 +10,7 @@ import { VelxioI18nScope } from '../components/VelxioI18nScope';
 import { Redo2, RotateCcw, Trash2, Undo2 } from 'lucide-react';
 import { BeginnerToolbar, type BeginnerToolbarAction } from '../components/Workspace/BeginnerToolbar';
 import { ModeSwitch } from '../components/Workspace/ModeSwitch';
+import { RecoveryBanner } from '../components/Workspace/RecoveryBanner';
 import { NextActionHighlight, type HighlightFocus } from '../components/Workspace/NextActionHighlight';
 import { WiringGuideOverlay } from '../components/WiringGuide/Overlay';
 import { PanelControls, WorkspaceLayout } from '../components/Workspace/WorkspaceLayout';
@@ -33,6 +34,8 @@ import { localizeLesson } from '../lessons/localize';
 import { getLesson } from '../lessons';
 import { lessonSession } from '../services/lessonSession';
 import { loadPrefs } from '../services/storage/prefs';
+import { placedComponents } from '../services/lessonLauncher';
+import { isBoardComponentType, stripBrandPrefix } from '../../utils/exampleToBuildNetlistInput';
 import { NotFound } from './NotFound';
 import './LessonWorkspace.css';
 
@@ -92,13 +95,21 @@ export function ResetCircuitDialog({ open, onCancel, onConfirm }: { open: boolea
  * breadboard seating wires stay.
  */
 export function startingCircuitFor(
-  lesson: Pick<LessonV2, 'wires' | 'steps'>,
+  lesson: Pick<LessonV2, 'wires' | 'steps'> & Partial<Pick<LessonV2, 'id' | 'components'>>,
   stepIndex: number,
   current: StoreSnapshot,
 ): StoreSnapshot {
   const learner = new Set(lesson.steps[stepIndex]?.learnerWires ?? []);
   const support = new Set(lesson.wires.map((w) => w.id).filter((id) => !learner.has(id)));
-  return { components: current.components, wires: current.wires.filter((w) => w.bb || support.has(w.id)) };
+  // Task 17.12: parts of the topic the learner deleted come back at their starting place; parts on the canvas stay.
+  const have = new Set(current.components.map((c) => c.id));
+  const missing = placedComponents(lesson.id ?? '', lesson.components ?? [])
+    .filter((c) => !isBoardComponentType(c.type) && !have.has(c.id))
+    .map((c) => ({ id: c.id, metadataId: stripBrandPrefix(c.type), x: c.x, y: c.y, properties: { ...(c.properties ?? {}) } }));
+  return {
+    components: missing.length ? [...current.components, ...(missing as unknown as StoreSnapshot['components'])] : current.components,
+    wires: current.wires.filter((w) => w.bb || support.has(w.id)),
+  };
 }
 
 export function ResetTopicDialog({ open, busy, onCancel, onConfirm }: { open: boolean; busy: boolean; onCancel: () => void; onConfirm: () => void }) {
@@ -237,6 +248,7 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
   return (
     <div className="u-root u-workspace u-lw" data-testid="lesson-workspace" data-lesson-id={lesson.id} data-topic-kind={topicKind}>
       <OfflineBanner />
+      <RecoveryBanner kind="topic" id={lesson.id} />
       {mode === 'beginner' && <BeginnerToolbar hideRunStop extraActions={circuitActions} />}
       <NextActionHighlight focus={focus} />
       <ErrorBoundary label="Wiring guide" fallback={() => null}>

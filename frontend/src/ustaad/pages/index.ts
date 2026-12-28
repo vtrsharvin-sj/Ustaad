@@ -6,6 +6,18 @@ export const Dashboard = lazy(() => import('./Dashboard').then((m) => ({ default
 export const LearningPath = lazy(() =>
   import('./LearningPath').then((m) => ({ default: m.LearningPath })),
 );
+export const Achievements = lazy(() =>
+  import('./Achievements').then((m) => ({ default: m.Achievements })),
+);
+export const Certificate = lazy(() =>
+  import('./Certificate').then((m) => ({ default: m.Certificate })),
+);
+export const Projects = lazy(() => import('./Projects').then((m) => ({ default: m.Projects })));
+export const ProjectWorkspace = lazy(() =>
+  import('./ProjectWorkspace').then((m) => ({ default: m.ProjectWorkspace })),
+);
+export const Playground = lazy(() => import('./Playground').then((m) => ({ default: m.Playground })));
+export const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })));
 export const About = lazy(() => import('./About').then((m) => ({ default: m.About })));
 export const NotFound = lazy(() => import('./NotFound').then((m) => ({ default: m.NotFound })));
 export const LessonWorkspace = lazy(() =>

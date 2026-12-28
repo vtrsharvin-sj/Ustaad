@@ -23,7 +23,10 @@ class FakeSocket {
   onclose: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onmessage: ((e: { data: string }) => void) | null = null;
-  constructor(public url: string) {
+  public url: string;
+  constructor(url: string) {
+    this.url = url;
+  
     opened.push(url);
   }
   send() {}

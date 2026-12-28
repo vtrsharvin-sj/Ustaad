@@ -27,10 +27,15 @@ import { isBoardComponentType } from '../utils/exampleToBuildNetlistInput';
 const g = globalThis as { ImageData?: unknown };
 g.ImageData ??= class {
   readonly data: Uint8ClampedArray;
+  readonly width: number;
+  readonly height: number;
   constructor(
-    readonly width: number,
-    readonly height: number,
+    width: number,
+    height: number,
   ) {
+    this.width = width;
+    this.height = height;
+  
     this.data = new Uint8ClampedArray(width * height * 4);
   }
 };

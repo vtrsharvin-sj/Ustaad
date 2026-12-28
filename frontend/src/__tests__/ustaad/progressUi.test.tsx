@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { act } from 'react-dom/test-utils';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { notifications } from '../../ustaad/services/notifications';
 import { ProgressNotifier } from '../../ustaad/components/ProgressNotifier';
 import { RecoveryBanner } from '../../ustaad/components/AppShell/RecoveryBanner';
 import { UstaadProviders } from '../../ustaad/components/UstaadProviders';
@@ -73,6 +74,24 @@ describe('progress UI wiring', () => {
       updatePrefs({ lang: 'ta-IN' });
     });
     expect(probe()).toMatch(/ta-IN$/);
+  });
+
+  it('shows no partial XP toast when an award completes a topic (the topic screen shows the total)', async () => {
+    await render(
+      <UstaadProviders>
+        <Probe />
+      </UstaadProviders>,
+    );
+    await act(async () => {
+      await progressStore.init();
+    });
+    await act(async () => {
+      notifications.dismissAll();
+    });
+    await act(async () => {
+      await progressStore.recordEvents([{ k: 'step', key: 'l3#0', assisted: false }, { k: 'lesson', key: 'l3' }]);
+    });
+    expect(text()).not.toMatch(/\+\d+ XP/);
   });
 
   it('shows a recovery banner with a raw-data download after a failed migration', async () => {

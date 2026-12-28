@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowRight, FolderOpen } from 'lucide-react';
 import { Card, EmptyState, ErrorCard, Skeleton } from '../../design/components';
 import { Illustration } from '../../design/illustrations';
@@ -10,7 +10,7 @@ import type { ProjectDoc } from '../../services/storage/types';
 import { BOARD_NAMES } from './Hero';
 import './RecentProjects.css';
 
-const BOARD_ART: Record<string, IllustrationId> = {
+export const BOARD_ART: Record<string, IllustrationId> = {
   'arduino-uno': 'uno',
   'arduino-nano': 'nano-mega',
   'arduino-mega': 'nano-mega',
@@ -36,7 +36,7 @@ export function relativeTime(iso: string, lng: string, now = Date.now()): string
   return rtf.format(0, 'second');
 }
 
-function ProjectCard({ project, linked }: { project: ProjectDoc; linked: boolean }) {
+function ProjectCard({ project }: { project: ProjectDoc }) {
   const { t, lng } = useUstaadT();
   const board = BOARD_NAMES[project.board as keyof typeof BOARD_NAMES] ?? project.board;
   const edited = t('dashboard.recent.edited', { when: relativeTime(project.updatedAt, lng) });
@@ -53,18 +53,14 @@ function ProjectCard({ project, linked }: { project: ProjectDoc; linked: boolean
         <h3 className="u-recent__name">{project.name}</h3>
         <p className="u-recent__meta">
           <span>{board}</span>
-          <span aria-hidden="true">Â·</span>
+          <span aria-hidden="true">·</span>
           <time dateTime={project.updatedAt}>{edited}</time>
         </p>
       </div>
     </>
   );
-  return linked ? (
+  return (
     <Card as={Link} to={`/projects/${project.id}`} interactive padding="none" className="u-recent__card">
-      {body}
-    </Card>
-  ) : (
-    <Card padding="none" className="u-recent__card">
       {body}
     </Card>
   );
@@ -75,7 +71,6 @@ export function RecentProjects() {
   const { t } = useUstaadT();
   const { projects, loading, error, retry } = useRecentProjects(3);
   const hasList = isShellPath('/projects');
-  const hasDetail = isShellPath('/projects/:projectId');
 
   return (
     <section className="u-recent" aria-labelledby="u-recent-title">
@@ -101,16 +96,22 @@ export function RecentProjects() {
           title={t('dashboard.recent.emptyTitle')}
           body={t('dashboard.recent.emptyBody')}
           action={
-            <Link to="/editor" className="uc uc-btn uc-btn--secondary">
-              {t('dashboard.recent.openSimulator')}
-            </Link>
+            isShellPath('/playground') ? (
+              <Link to="/playground" className="uc uc-btn uc-btn--secondary">
+                {t('nav.playground')}
+              </Link>
+            ) : (
+              <Link to="/editor" className="uc uc-btn uc-btn--secondary">
+                {t('dashboard.recent.openSimulator')}
+              </Link>
+            )
           }
         />
       ) : (
         <ul className="u-recent__grid">
           {projects.map((p) => (
             <li key={p.id}>
-              <ProjectCard project={p} linked={hasDetail} />
+              <ProjectCard project={p} />
             </li>
           ))}
         </ul>

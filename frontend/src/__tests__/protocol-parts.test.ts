@@ -477,7 +477,7 @@ describe('ssd1306 — I2C device', () => {
     const sim = { ...makeI2CSim(), addI2CDevice: undefined };
     const logic = PartSimulationRegistry.get('ssd1306')!;
     expect(() => {
-      const c = logic.attachEvents!(makeElement(), sim as any, noPins);
+      const c = logic.attachEvents!(makeElement(), sim as any, noPins, 'test-480');
       c();
     }).not.toThrow();
   });

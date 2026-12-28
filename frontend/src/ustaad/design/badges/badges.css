@@ -1,0 +1,19 @@
+/* Achievement badge artwork. Tokens only. */
+.u-badge-art {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.u-badge-art--earned {
+  color: var(--u-on-primary);
+  background: var(--u-primary-fill);
+  box-shadow: 0 0 0 3px var(--u-surface), 0 0 0 5px var(--u-accent);
+}
+.u-badge-art--locked {
+  color: var(--u-text-muted);
+  background: transparent;
+  border: 2px dashed var(--u-text-muted);
+}

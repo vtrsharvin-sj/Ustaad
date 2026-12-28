@@ -35,7 +35,7 @@ export function useLocalizedNavigate() {
   const navigate = useNavigate();
   const locale = useCurrentLocale();
   return useMemo(
-    () => (path: string, opts?: Parameters<typeof navigate>[1]) =>
+    () => (path: string, opts?: import('react-router-dom').NavigateOptions) =>
       navigate(localizedPath(path, locale), opts),
     [navigate, locale]
   );

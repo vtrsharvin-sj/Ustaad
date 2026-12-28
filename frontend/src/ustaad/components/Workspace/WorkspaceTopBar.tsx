@@ -39,6 +39,10 @@ export interface WorkspaceTopBarProps {
   hideRun?: boolean;
   /** Adds Reset topic to the settings menu. The caller shows the confirmation. */
   onResetTopic?: () => void;
+  /** Replaces the breadcrumb (personal projects show their name here). */
+  titleSlot?: ReactNode;
+  /** Replaces the Back label (default: Back to Dashboard). */
+  backLabel?: string;
 }
 
 /** True while the editor's Run command is registered (the editor has mounted). */
@@ -99,7 +103,7 @@ function WorkspaceSettings({ includeHelp, onHelp, onResetTopic }: { includeHelp:
 }
 
 /** Workspace header: where you are, what to do now and next, step progress, Run/Stop, language, help, settings. */
-export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '/', modeSlot, panelsSlot, hideRun, onResetTopic }: WorkspaceTopBarProps) {
+export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '/', modeSlot, panelsSlot, hideRun, onResetTopic, titleSlot, backLabel }: WorkspaceTopBarProps) {
   const { t, lng } = useUstaadT();
   const session = useLessonSession();
   const explicit = lessonProp !== undefined;
@@ -148,15 +152,15 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '
   return (
     <header className="u-ws" data-testid="workspace-topbar">
       <div className="u-ws__row">
-        <Link to={backTo} className="u-ws__back" aria-label={t('workspace.back')} title={t('workspace.back')}>
+        <Link to={backTo} className="u-ws__back" aria-label={backLabel ?? t('workspace.back')} title={backLabel ?? t('workspace.back')}>
           <ArrowLeft size={18} aria-hidden="true" />
-          <span className="u-ws__back-text">{t('workspace.back')}</span>
+          <span className="u-ws__back-text">{backLabel ?? t('workspace.back')}</span>
         </Link>
         <span className="u-ws__logo" aria-hidden="true">
           <Logo variant="mark" size={28} />
         </span>
         <div className="u-ws__crumb">
-          {loading ? <span className="u-ws__loading">{t('workspace.loading')}</span> : <Breadcrumb lesson={lesson} compact={phone} />}
+          {titleSlot ?? (loading ? <span className="u-ws__loading">{t('workspace.loading')}</span> : <Breadcrumb lesson={lesson} compact={phone} />)}
         </div>
         {phone && !hideRun && runButton}
         <div className="u-ws__actions">
@@ -187,7 +191,7 @@ export function WorkspaceTopBar({ lesson: lessonProp, step: stepProp, backTo = '
                   <span className="u-ws__meta-label">{t('workspace.now')}:</span> {t(`workspace.activity.${activity}`)}
                 </span>
               )}
-              {wide && next && (
+              {wide && next && next !== activity && (
                 <span className="u-ws__meta-next">
                   <span className="u-ws__meta-label">{t('workspace.next')}:</span> {t(`workspace.activity.${next}`)}
                 </span>

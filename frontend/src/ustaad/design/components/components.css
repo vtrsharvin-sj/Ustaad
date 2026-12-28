@@ -338,6 +338,7 @@
 .uc-toast--error { --uc-tone: var(--u-danger); }
 .uc-toast--info { --uc-tone: var(--u-accent); }
 .uc-toast__icon { display: inline-flex; margin-top: 2px; color: color-mix(in srgb, var(--uc-tone) 70%, var(--u-text)); }
+.uc-toast__badge { flex: none; }
 .uc-toast__text { flex: 1; min-width: 0; }
 .uc-toast__title { font: 600 14px/20px var(--u-font-sans, system-ui, sans-serif); }
 .uc-toast__close { flex: none; }
@@ -414,7 +415,12 @@
 /* Phone workspace (checkpoint 12): notifications are one compact line over the first header row, so they never
    cover the tutor's header, text or composer. */
 @media (max-width: 767px) {
-  body:has([data-testid='workspace-topbar']) .uc-toasts { top: calc(4px + env(safe-area-inset-top, 0px)); }
+  /* Left-aligned, stopping 64px short of the right edge so the Run/Stop button stays visible and tappable. */
+  body:has([data-testid='workspace-topbar']) .uc-toasts {
+    top: calc(4px + env(safe-area-inset-top, 0px));
+    left: 8px; right: auto; transform: none;
+    width: calc(100vw - 72px);
+  }
   body:has([data-testid='workspace-topbar']) .uc-toast { padding: 6px 4px 6px 12px; }
   body:has([data-testid='workspace-topbar']) .uc-toast__desc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

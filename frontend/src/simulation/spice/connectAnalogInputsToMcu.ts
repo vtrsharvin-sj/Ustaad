@@ -423,7 +423,7 @@ export function connectAnalogInputsToMcu(): () => void {
       const adcPins = adcPinsFor(board.boardKind);
       if (!adcPins) continue;
       const sim = getBoardSimulator(board.id);
-      if (!sim) continue;
+      if (!sim || 'isProBoardSimulator' in sim) continue;
       const vMax = board.boardKind.startsWith('esp32') ? 3.3 : 5.0;
       // The pads this pass writes: a part that writes the same pad steps back
       // while the solve feeds it (solveFedAdcPads.ts).
@@ -572,7 +572,7 @@ export function connectAnalogInputsToMcu(): () => void {
         const adcPins = adcPinsFor(board.boardKind);
         if (!adcPins) continue;
         const sim = getBoardSimulator(board.id);
-        if (!sim) continue;
+        if (!sim || 'isProBoardSimulator' in sim) continue;
         // Only an engine the bridge sets ADC voltages on (setAdcVoltage: the
         // ESP32 family's bridges and the STM32 engine's). The AVR and RP2040 ADCs sample the
         // capture at each conversion (installAdcReadHooks).
@@ -619,7 +619,7 @@ export function connectAnalogInputsToMcu(): () => void {
       const adcPins = adcPinsFor(board.boardKind);
       if (!adcPins) continue;
       const sim = getBoardSimulator(board.id);
-      if (!sim) continue;
+      if (!sim || 'isProBoardSimulator' in sim) continue;
       const shim = sim as unknown as {
         setAdcWaveform?: (pin: number, samples: Uint16Array, periodNs: number) => boolean;
       };
@@ -708,7 +708,7 @@ export function connectAnalogInputsToMcu(): () => void {
       const adcPins = adcPinsFor(board.boardKind);
       if (!adcPins) continue;
       const sim = getBoardSimulator(board.id);
-      if (!sim) continue;
+      if (!sim || 'isProBoardSimulator' in sim) continue;
       const adc = (sim as unknown as { getADC?: () => object | null }).getADC?.();
       if (!adc || patchedAdcs.has(adc)) continue;
       const boardId = board.id;

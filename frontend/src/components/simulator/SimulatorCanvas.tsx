@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import {
   useSimulatorStore,
   getEsp32Bridge,
@@ -304,7 +305,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   // narrow to avoid rebinding listeners on every render) can read the latest
   // value without listing it as a dep.
   const isTouchDeviceRef = useRef(isTouchDevice);
-  isTouchDeviceRef.current = isTouchDevice;
+  useLayoutEffect(() => { isTouchDeviceRef.current = isTouchDevice; });
   const {
     boards,
     activeBoardId,
@@ -335,7 +336,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   useButtonKeyBindings(components);
 
   // Legacy derived values for components that still use them
-  const boardType = useSimulatorStore((s) => s.boardType);
+  
   const boardPosition = useSimulatorStore((s) => s.boardPosition);
 
   // Wire management from store
@@ -634,7 +635,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   } | null>(null);
   // Cached Tauri-runtime probe — used to gate the "Flash to real
   // board" menu item in web builds. Hooks-stable across re-renders.
-  const isTauriRuntime = useRef(isTauriRuntimeFn()).current;
+  const isTauriRuntime = isTauriRuntimeFn();
   // Every way into the Flash dialog (board context menu, the toolbar button
   // next to Run, an overlay such as the agent's chat card) arrives as one
   // window event; this canvas is its only listener. A board that cannot be
@@ -693,6 +694,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   const [zoom, setZoom] = useState(1);
   // Use refs during active pan to avoid setState lag
   const isPanningRef = useRef(false);
+  const [panning, setPanning] = useState(false);
   const panStartRef = useRef({ mouseX: 0, mouseY: 0, panX: 0, panY: 0 });
   const panRef = useRef({ x: 0, y: 0 });
   const zoomRef = useRef(1);
@@ -718,9 +720,9 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   // Refs that mirror state/props for use inside touch event closures
   // (touch listeners are added imperatively and can't access current React state)
   const runningRef = useRef(running);
-  runningRef.current = running;
+  useLayoutEffect(() => { runningRef.current = running; });
   const interactionRunningRef = useRef(interactionRunning);
-  interactionRunningRef.current = interactionRunning;
+  useLayoutEffect(() => { interactionRunningRef.current = interactionRunning; });
 
   // When a run starts the canvas becomes interact-only — drop any edit
   // selection so leftover wire/segment handles don't linger over the circuit.
@@ -786,11 +788,11 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   const seatDroppedComponentRef = useRef<(componentId: string) => void>(() => {});
 
   const componentsRef = useRef(components);
-  componentsRef.current = components;
+  useLayoutEffect(() => { componentsRef.current = components; });
   const boardPositionRef = useRef(boardPosition);
-  boardPositionRef.current = boardPosition;
+  useLayoutEffect(() => { boardPositionRef.current = boardPosition; });
   const boardsRef = useRef(boards);
-  boardsRef.current = boards;
+  useLayoutEffect(() => { boardsRef.current = boards; });
 
   // Wire interaction state (canvas-level hit detection — bypasses SVG pointer-events issues)
   const [hoveredWireId, setHoveredWireId] = useState<string | null>(null);
@@ -824,7 +826,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   // canvas onClick must not re-toggle that selection.
   const wireSelectJustHandledRef = useRef(false);
   const wiresRef = useRef(wires);
-  wiresRef.current = wires;
+  useLayoutEffect(() => { wiresRef.current = wires; });
 
   // Compute midpoint handles for the selected wire's segments
   const segmentHandles = React.useMemo<SegmentHandle[]>(() => {
@@ -863,9 +865,9 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
 
   // Refs for touch-based wire creation, selection, and interactive passthrough
   const wireInProgressRef = useRef(wireInProgress);
-  wireInProgressRef.current = wireInProgress;
+  useLayoutEffect(() => { wireInProgressRef.current = wireInProgress; });
   const selectedWireIdRef = useRef(selectedWireId);
-  selectedWireIdRef.current = selectedWireId;
+  useLayoutEffect(() => { selectedWireIdRef.current = selectedWireId; });
   const touchPassthroughRef = useRef(false);
   // While `touchPassthroughRef` is true (touch let through to an interactive
   // wokwi-element while the simulation runs), we still remember which
@@ -999,7 +1001,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
           useSimulatorStore.getState().cancelWireCreation();
         }
         // Cancel any active drag/pan and prepare zoom
-        isPanningRef.current = false;
+        isPanningRef.current = false;        setPanning(false);
         // A carried socket stack is never pulled apart by a cancel: commit.
         endBoardGesture(
           boardGestureRef,
@@ -1151,7 +1153,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
         }
       } else {
         // ── 6. Empty canvas → start pan ──
-        isPanningRef.current = true;
+        isPanningRef.current = true;        setPanning(true);
         panStartRef.current = {
           mouseX: touch.clientX,
           mouseY: touch.clientY,
@@ -1474,7 +1476,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
       // ── Finish panning ──
       let wasPanning = false;
       if (isPanningRef.current) {
-        isPanningRef.current = false;
+        isPanningRef.current = false;        setPanning(false);
         setPan({ ...panRef.current });
         wasPanning = true;
         // Don't return — fall through so short taps can select wires
@@ -1639,7 +1641,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
       );
       touchDraggedComponentIdRef.current = null;
       carriedSocketRef.current = null;
-      isPanningRef.current = false;
+      isPanningRef.current = false;      setPanning(false);
       // Whatever the cancelled touch was doing: no long press pending, no
       // pinch in progress, and the pan it moved committed to state.
       longPressFiredRef.current = false;
@@ -1961,6 +1963,9 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
         e.preventDefault();
         return;
       }
+      // A selected wire owns Delete (its own handler removes just the wire). Clicking a wire where it
+      // crosses a part can leave that part selected too, and Delete used to remove the part with it.
+      if ((e.key === 'Delete' || e.key === 'Backspace') && sim.selectedWireId) return;
       if ((e.key === 'Delete' || e.key === 'Backspace') && !selectedComponentId && boardId) {
         // Same confirmation the dock / inspector remove goes through.
         setBoardToRemove(boardId);
@@ -2042,7 +2047,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
 
   // Component rotation — applies the new angle and records it as a single
   // undoable command (round-trip flips the rotation property both ways).
-  const handleRotateComponent = (componentId: string) => {
+  function handleRotateComponent(componentId: string) {
     const component = components.find((c) => c.id === componentId);
     if (!component) return;
 
@@ -2334,12 +2339,12 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
     if (!placement || placement.moved < 0.01) return;
     updateComponent(componentId, { x: placement.x, y: placement.y } as any);
   };
-  seatDroppedComponentRef.current = seatDroppedComponent;
+  useLayoutEffect(() => { seatDroppedComponentRef.current = seatDroppedComponent; });
 
   const handleCanvasMouseUp = (e: React.MouseEvent) => {
     // Finish panning — commit ref value to state so React knows the final pan
     if (isPanningRef.current) {
-      isPanningRef.current = false;
+      isPanningRef.current = false;      setPanning(false);
       setPan({ ...panRef.current });
       return;
     }
@@ -2565,7 +2570,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
 
     if (isPanGesture) {
       e.preventDefault();
-      isPanningRef.current = true;
+      isPanningRef.current = true;      setPanning(true);
       panStartRef.current = {
         mouseX: e.clientX,
         mouseY: e.clientY,
@@ -2697,13 +2702,15 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
   // wheel call the +/- buttons use, via a latest-ref (handleWheel closes
   // over zoom state).
   const viewCommandsRef = useRef<{ zoom: (dy: number) => void }>({ zoom: () => {} });
-  viewCommandsRef.current.zoom = (dy: number) =>
+  useLayoutEffect(() => {
+    viewCommandsRef.current.zoom = (dy: number) =>
     handleWheel({
       deltaY: dy,
       clientX: 0,
       clientY: 0,
       preventDefault: () => {},
     } as unknown as React.WheelEvent);
+  });
   useEffect(() => {
     const offs = [
       registerEditorCommand('view.reset', handleResetView),
@@ -3053,11 +3060,11 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
                 componentX={component.x}
                 componentY={component.y}
                 onPinClick={handlePinClick}
-                showPins={showPinsForComponent}
+                showPins={Boolean(showPinsForComponent)}
                 zoom={zoom}
                 wrapperOffsetX={0}
                 wrapperOffsetY={0}
-                wiring={wireInProgress}
+                wiring={Boolean(wireInProgress)}
               />
             )}
           </div>
@@ -3199,10 +3206,10 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
                 componentX={component.x}
                 componentY={component.y}
                 onPinClick={handlePinClick}
-                showPins={showPinsForComponent}
+                showPins={Boolean(showPinsForComponent)}
                 zoom={zoom}
                 rotation={Number(component.properties?.rotation) || 0}
-                wiring={wireInProgress}
+                wiring={Boolean(wireInProgress)}
               />
             )}
           </PartErrorBoundary>
@@ -3290,6 +3297,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
                     onChange={(e) => useSimulatorStore.getState().setActiveBoardId(e.target.value)}
                     disabled={running}
                     title={t('editor.canvas.activeBoard')}
+                    aria-label={t('editor.canvas.activeBoard')}
                   >
                     {boards.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -3618,7 +3626,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
           onMouseMove={handleCanvasMouseMove}
           onMouseUp={handleCanvasMouseUp}
           onMouseLeave={() => {
-            isPanningRef.current = false;
+            isPanningRef.current = false;            setPanning(false);
             setPan({ ...panRef.current });
             endBoardGesture(boardGestureRef, draggedComponentId);
             setDraggedComponentId(null);
@@ -3743,7 +3751,7 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
             setSelectedWire(wire.id);
           }}
           style={{
-            cursor: isPanningRef.current
+            cursor: panning
               ? 'grabbing'
               : wireInProgress
                 ? 'crosshair'
@@ -3828,8 +3836,8 @@ export const SimulatorCanvas = ({ headerSlot, beginner = false }: SimulatorCanva
                   board={board}
                   running={running}
                   isActive={isActive}
-                  showPins={showPins}
-                  wiring={wireInProgress}
+                  showPins={Boolean(showPins)}
+                  wiring={Boolean(wireInProgress)}
                   onMouseEnter={() => setHoveredBoardId(board.id)}
                   onMouseLeave={() =>
                     setHoveredBoardId((curr) => (curr === board.id ? null : curr))

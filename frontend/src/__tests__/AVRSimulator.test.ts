@@ -188,7 +188,7 @@ describe('AVRSimulator — PWM OCR monitoring', () => {
     const sim = new AVRSimulator(pm);
     sim.loadHex(EMPTY_HEX);
 
-    const cbs: Record<number, ReturnType<typeof vi.fn>> = {};
+    const cbs: Record<number, ReturnType<typeof vi.fn<(pin: number, duty: number, time?: number) => void>>> = {};
     PWM_MAP.forEach(({ pin }) => {
       cbs[pin] = vi.fn();
       pm.onPwmChange(pin, cbs[pin]);

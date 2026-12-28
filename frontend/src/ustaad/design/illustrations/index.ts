@@ -18,6 +18,7 @@ import { BreadboardCircuitIllustration, ButtonPullupIllustration, LedArrayIllust
 import { CodeSerialIllustration, DebugIllustration, ForLoopIllustration, FunctionsIllustration, LoopTimingIllustration, StateMachineIllustration, VariablesIllustration } from './code';
 import { AnalogDialIllustration, PwmWaveIllustration, ServoArmIllustration, SmartHomeIllustration, SonarIllustration, SoundWaveIllustration, TempLightSensorIllustration } from './signals';
 export type { IllustrationProps } from './frame';
+export { SuccessIllustration } from './success';
 
 export const ILLUSTRATIONS: Record<IllustrationId, ComponentType<IllustrationProps>> = {
   led: LedIllustration,

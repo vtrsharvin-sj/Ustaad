@@ -301,7 +301,7 @@ const IcoChip = () => (
 );
 
 // Board emoji icons — mirrors BoardPickerModal
-const BOARD_ICON: Record<BoardKind, string> = {
+const BOARD_ICON: Partial<Record<BoardKind, string>> = {
   'arduino-uno': '⬤',
   'arduino-nano': '▪',
   'arduino-mega': '▬',
@@ -321,7 +321,7 @@ const BOARD_ICON: Record<BoardKind, string> = {
 };
 
 // Color accent per board family
-const BOARD_COLOR: Record<BoardKind, string> = {
+const BOARD_COLOR: Partial<Record<BoardKind, string>> = {
   'arduino-uno': '#4fc3f7',
   'arduino-nano': '#4fc3f7',
   'arduino-mega': '#4fc3f7',
@@ -694,7 +694,7 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ onSaveClick, onNewCl
   // Folders somebody closed (true) or opened (false), keyed `${groupId}:${folderPath}`.
   const [collapsedFolders, setCollapsedFolders] = useState<Record<string, boolean>>({});
   // The others: closed or not when they were first in sight, whatever is added to them later.
-  const foldersAtFirst = useRef<Record<string, boolean>>({});
+  const [foldersAtFirst, setFoldersAtFirst] = useState<Record<string, boolean>>({});
 
   const renameInputRef = useRef<HTMLInputElement>(null);
   const sectionRenameInputRef = useRef<HTMLInputElement>(null);
@@ -899,16 +899,36 @@ export const FileExplorer: React.FC<FileExplorerProps> = ({ onSaveClick, onNewCl
     setContextMenu(null);
   };
 
+  // Persist the first expansion choice after commit. Rendering a folder is a
+  // pure lookup, even when React restarts a render in concurrent mode.
+  useEffect(() => {
+    setFoldersAtFirst(previous => {
+      let next = previous;
+      for (const board of boards) {
+        const group = board.activeFileGroupId;
+        const files = fileGroups[group] ?? [];
+        for (const file of files) {
+          const segments = file.name.split('/');
+          for (let i = 1; i < segments.length; i++) {
+            const path = segments.slice(0, i).join('/');
+            const key = group + ':' + path;
+            if (collapsedFolders[key] !== undefined) continue;
+            const closed = file.id !== activeFileId && (next[key] ?? startsClosed(path, files));
+            if (next[key] !== closed) {
+              if (next === previous) next = { ...previous };
+              next[key] = closed;
+            }
+          }
+        }
+      }
+      return next;
+    });
+  }, [boards, fileGroups, activeFileId, collapsedFolders]);
+
   const isFolderClosed = (groupId: string, path: string, files: WorkspaceFile[]): boolean => {
-    const key = `${groupId}:${path}`;
-    if (collapsedFolders[key] !== undefined) return collapsedFolders[key];
-    const first = (foldersAtFirst.current[key] ??= startsClosed(path, files));
-    // The project opened before this one had many files there, and this one has few.
-    if (first && !startsClosed(path, files)) return false;
-    // The file on screen is never hidden, and its folder stays open when another file is opened:
-    // the list must not move under the pointer.
-    if (first && files.some((f) => f.id === activeFileId && f.name.startsWith(`${path}/`))) foldersAtFirst.current[key] = false;
-    return foldersAtFirst.current[key];
+    const key = groupId + ':' + path;
+    return collapsedFolders[key] ?? (foldersAtFirst[key] !== false && startsClosed(path, files) &&
+      !files.some(f => f.id === activeFileId && f.name.startsWith(path + '/')));
   };
 
   /** Opens a folder and the ones it is in, so that what was just made in it is seen. */

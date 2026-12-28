@@ -35,11 +35,20 @@ export default async function run({ chromium, config }) {
     const ctx = await browser.newContext({ viewport: { width, height } });
     await ctx.addInitScript(([t, l]) => {
       localStorage.setItem('velxio-theme', t);
-      localStorage.setItem('ustaad-prefs-v1', JSON.stringify({ lang: l }));
+      // Only on the first load: a later language switch must survive navigation.
+      if (!sessionStorage.getItem('au-init')) { sessionStorage.setItem('au-init', '1'); localStorage.setItem('ustaad-prefs-v1', JSON.stringify({ lang: l })); }
     }, [theme, lang]);
     const page = await ctx.newPage();
+    // Topics 11-20 now have hand-written Hindi and Tamil (task 22.2). Serve that bundle empty here, so these topics
+    // still exercise the runtime translation service and its fallback, which is what this spec is about.
+    await page.route(/\/src\/ustaad\/lessons\/i18n\/steps\.m2\.(hi|ta)\.json/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'export default {};' }));
     const tag = `${variant}/${theme}/${lang}/${width}`;
-    page.on('pageerror', (e) => errors.push(`[${tag}] ${String(e)}`));
+    page.on('pageerror', (e) => {
+      // Known Velxio issue, not Ustaad: the generated ngspice loader rejects when its .wasm fetch is cut off by a full
+      // page navigation mid-load (this spec navigates a lot). Reported in docs/ustaad-final-report.md.
+      if (/Failed to fetch/.test(String(e)) && /wasm\/ngspice-interactive\/ngspice-lib\.js/.test(String(e.stack))) return;
+      errors.push(`[${tag}] ${String(e)} @ ${String(e.stack ?? '').split('\n').slice(1, 4).join(' <- ')}`);
+    });
     const aiCalls = [];
     await page.route('**/api/ustaad/**', (route) => {
       aiCalls.push(new URL(route.request().url()).pathname);
@@ -118,16 +127,18 @@ export default async function run({ chromium, config }) {
 
       // Topic 1 quiz: an open answer graded by keywords, with the note.
       await page.goto(config.baseUrl + '/learn/l1?step=3');
-      await page.locator('textarea.ustaad-quiz-input').waitFor({ timeout: 60000 });
-      await page.locator('textarea.ustaad-quiz-input').fill('B, the longer leg is the anode');
-      await page.locator('textarea.ustaad-quiz-input').press('Enter');
-      await page.getByText('keyword check was used').first().waitFor({ timeout: 10000 });
-      await page.getByText('Correct! Well done.').first().waitFor({ timeout: 5000 });
-      check(true, `[${tag}] quiz graded offline by keywords, with the note`);
+      // Topic 1's quiz is now a deterministic multiple-choice question: graded with no AI at all.
+      await page.getByTestId('choice-b').waitFor({ timeout: 60000 });
+      await page.getByTestId('choice-b').click();
+      await page.getByTestId('check-answer').click();
+      await page.getByTestId('quiz-feedback').waitFor({ timeout: 5000 });
+      check((await page.getByTestId('quiz-feedback').getAttribute('data-correct')) === 'true', `[${tag}] quiz graded without AI`);
 
       // Language switch: English step text with the translation notice, still one AI notice.
       await page.getByRole('button', { name: /^Language/ }).first().click();
       await page.getByRole('menuitemradio', { name: 'தமிழ்' }).click();
+      // Topics 1-10 have bundled Tamil (task 11.16); Topic 15 has none, so it shows English with the notice.
+      await page.goto(config.baseUrl + '/learn/l15');
       await page.getByTestId('translation-fallback').first().waitFor({ timeout: 40000 });
       check(true, `[${tag}] Tamil: English text with the translation notice`);
       await assertOneNotice(page, tag + ' ta');
@@ -147,7 +158,7 @@ export default async function run({ chromium, config }) {
         await page.evaluate(() => window.dispatchEvent(new Event('offline')));
         await page.locator('.u-banner').first().waitFor({ timeout: 5000 });
         await assertOneNotice(page, tag + ' offline', 'offline');
-        check(await page.getByRole('button', { name: 'Send message' }).isDisabled(), `[${tag}] offline: Send is disabled`);
+        check(await page.locator('.u-tutor__send').first().isDisabled(), `[${tag}] offline: Send is disabled`);
         await ctx.setOffline(false);
       }
       check(!aiCalls.some((p) => p.endsWith('/chat')), `[${tag}] no chat request was ever fired automatically (${[...new Set(aiCalls)].join(', ')})`);
@@ -183,7 +194,8 @@ export default async function run({ chromium, config }) {
           }
           await page.getByTestId('step-card').waitFor({ timeout: 60000 });
           await assertOneNotice(page, tag, 'credits');
-          if (lang === 'ta-IN') await page.getByTestId('translation-fallback').first().waitFor({ timeout: 40000 });
+          // Topic 1 has bundled Tamil (task 11.16): Tamil step text and no fallback notice.
+          if (lang === 'ta-IN') check(/[\u0B80-\u0BFF]/.test(await page.getByTestId('step-card').innerText()), `[${tag}] bundled Tamil step text`);
           await page.waitForTimeout(600);
           const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
           check(!overflow, `[${tag}] no horizontal overflow`);
@@ -197,3 +209,9 @@ export default async function run({ chromium, config }) {
     await browser.close();
   }
 }
+
+
+
+
+
+

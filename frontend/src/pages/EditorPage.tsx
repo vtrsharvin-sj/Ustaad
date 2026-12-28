@@ -560,6 +560,8 @@ export const EditorPage: React.FC<EditorPageProps> = ({ workspaceMode = 'velxio'
                 key={m.key}
                 onClick={() => setViewMode(m.key)}
                 aria-pressed={viewMode === m.key}
+                // The visible label is hidden on a narrow bar; the button keeps its name.
+                aria-label={m.label}
                 style={{
                   background: viewMode === m.key ? 'var(--color-action-primary)' : 'transparent',
                   color: viewMode === m.key ? 'white' : 'var(--wb-11)',

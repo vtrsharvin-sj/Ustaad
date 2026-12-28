@@ -93,7 +93,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ onClose }) => {
         // matching the level they tried to set.
         const url = detail.upgrade_url || '/pricing';
         const from = `visibility_${next}`;
-        window.location.href = `${url}?from=${from}`;
+        window.location.assign(`${url}?from=${from}`);
         return;
       }
       setError(t('editor.share.updateFailed'));

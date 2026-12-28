@@ -55,7 +55,7 @@ export default async function run({ chromium, config }) {
     // Code step: theme, font and key lines.
     await open(page, `/learn/l4?step=${CODE_STEP}`);
     const s = await editorStyle(page);
-    const expectedBg = theme === 'dark' ? 'rgb(11, 16, 32)' : 'rgb(247, 249, 252)';
+    const expectedBg = theme === 'dark' ? 'rgb(11, 16, 32)' : 'rgb(255, 249, 239)';
     check(s.bg === expectedBg, `${theme} editor bg ${s.bg} != ${expectedBg}`);
     check(/Ustaad Mono/.test(s.font ?? ''), `font ${s.font}`);
     check(s.size === '13px' && s.lh === '20px', `size/line-height ${s.size}/${s.lh}`);

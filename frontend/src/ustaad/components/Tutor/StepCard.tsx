@@ -56,6 +56,7 @@ export const StepCard = memo(function StepCard(p: StepCardProps) {
       </div>
       <TranslationNotice status={p.translation.status} error={p.translation.error} onRetry={p.translation.retry} />
       <StructuredText text={p.content} />
+      {p.quizSlot}
 
       <div className="ustaad-step-tools">
         <NarrationControls text={`${p.heading}. ${p.content}`} lang={p.lang} id={p.narrationId} />
@@ -65,7 +66,6 @@ export const StepCard = memo(function StepCard(p: StepCardProps) {
       {cur.type === 'wire' && <Checklist lesson={p.lesson} step={p.step} showCheck={false} />}
       {cur.type === 'wire' && <CircuitComplete lessonId={p.lesson.id} step={p.step} />}
       <HintCard lesson={p.lesson} step={p.step} done={p.stepDone} disabled={!p.sessionReady} />
-      {p.quizSlot}
 
       {p.stepDone && (
         <div className="ustaad-step-complete u-tutor__complete" data-testid="step-complete" role="status">

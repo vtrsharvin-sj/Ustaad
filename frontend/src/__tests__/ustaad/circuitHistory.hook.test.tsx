@@ -30,6 +30,8 @@ let host: HTMLDivElement;
 let starter: (() => ReturnType<typeof takeSnapshot> | null) | undefined;
 
 function Probe({ topic }: { topic: string }) {
+  // Test probe: exposes the hook's API to the test body.
+  // eslint-disable-next-line react-hooks/globals
   api = useCircuitHistory({ topicKey: topic, getStartingCircuit: starter });
   return null;
 }

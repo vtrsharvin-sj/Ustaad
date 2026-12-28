@@ -86,7 +86,7 @@ describe('part pin ownership', () => {
   });
 
   it('a mapped part that drives other pins itself keeps claiming them (a gear motor and its encoder)', () => {
-    const sim = { setPinState: () => {}, registerSensor: () => true };
+    const sim = { setPinState: (_pin: number, _level: boolean) => {}, registerSensor: () => true };
     // In the netlist by its winding only: like any mapped part, it claims nothing.
     registerSpiceMapper('test-encoder-motor', () => null);
     (withPartPinOwnership(sim, 'uno', 'm-1', 'test-encoder-motor') as typeof sim).setPinState(2, true);

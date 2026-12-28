@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { CircleAlert, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -125,47 +126,9 @@ interface EditorToolbarProps {
   rightSlot?: React.ReactNode;
 }
 
-const BOARD_PILL_ICON: Record<BoardKind, string> = {
-  'arduino-uno': '⬤',
-  'arduino-nano': '▪',
-  'arduino-mega': '▬',
-  'raspberry-pi-pico': '◆',
-  'raspberry-pi-3': '⬛',
-  'raspberry-pi-4': '⬛',
-  'raspberry-pi-5': '⬛',
-  esp32: '⬡',
-  'esp32-s3': '⬡',
-  'esp32-c3': '⬡',
-  'stm32-bluepill': '◈',
-  'stm32-blackpill': '◈',
-  'stm32-bluepill-f103cb': '◈',
-  'stm32-blackpill-f401': '◈',
-  'stm32-f4-discovery': '◈',
-  'stm32-olimex-h405': '◈',
-  'stm32-netduino-plus2': '◈',
-  'stm32-netduino2': '◈',
-};
 
-const BOARD_PILL_COLOR: Record<BoardKind, string> = {
-  'arduino-uno': '#4fc3f7',
-  'arduino-nano': '#4fc3f7',
-  'arduino-mega': '#4fc3f7',
-  'raspberry-pi-pico': '#ce93d8',
-  'raspberry-pi-3': 'var(--color-feedback-error)',
-  'raspberry-pi-4': 'var(--color-feedback-error)',
-  'raspberry-pi-5': 'var(--color-feedback-error)',
-  esp32: 'var(--color-feedback-success)',
-  'esp32-s3': 'var(--color-feedback-success)',
-  'esp32-c3': 'var(--color-feedback-success)',
-  'stm32-bluepill': 'var(--color-accent-fg)',
-  'stm32-blackpill': 'var(--wb-12)',
-  'stm32-bluepill-f103cb': 'var(--color-accent-fg)',
-  'stm32-blackpill-f401': 'var(--wb-12)',
-  'stm32-f4-discovery': 'var(--color-accent-fg)',
-  'stm32-olimex-h405': 'var(--color-feedback-success)',
-  'stm32-netduino-plus2': '#ce93d8',
-  'stm32-netduino2': '#ce93d8',
-};
+
+
 
 export const EditorToolbar = ({
   consoleOpen,
@@ -265,11 +228,16 @@ export const EditorToolbar = ({
   // The first Run check starts the solver it runs on, seconds of WASM to
   // fetch and compile: start it while the user is still editing
   // (velxio/velxio-prod#283).
-  useEffect(() => prewarmCircuitCheckWhenNeeded(), []);
+  useEffect(() => {
+    // Guided checks use Ustaad's netlist validator. Avoid starting the optional
+    // analogue worker during short lessons, especially while navigating away.
+    if (window.location.pathname.startsWith(import.meta.env.BASE_URL + 'learn/')) return;
+    return prewarmCircuitCheckWhenNeeded();
+  }, []);
   // Synchronous re-entrancy guard: a click while a run/verify is already in
   // flight is ignored, so rapid clicks can't stack multiple verifications.
   const runInFlightRef = useRef(false);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [message, setMessage] = useState<{ type: 'success' | 'error' | 'info'; text: string } | null>(null);
   const [libManagerOpen, setLibManagerOpen] = useState(false);
   const [pendingLibraries, setPendingLibraries] = useState<string[]>([]);
   const [installModalOpen, setInstallModalOpen] = useState(false);
@@ -1529,7 +1497,7 @@ export const EditorToolbar = ({
         return;
       }
       if (resp.status === 401) {
-        window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
+        window.location.assign(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
         return;
       }
       if (resp.status === 422) {
@@ -1581,7 +1549,7 @@ export const EditorToolbar = ({
         return;
       }
       if (resp.status === 401) {
-        window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname)}`;
+        window.location.assign(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
         return;
       }
       if (!resp.ok) {
@@ -1772,24 +1740,24 @@ export const EditorToolbar = ({
     resetBoard: () => handleReset(),
     toggleConsole: () => setConsoleOpen((v) => !v),
   });
-  const menuCommandsRef = useRef(makeMenuCommands());
-  menuCommandsRef.current = makeMenuCommands();
+  const menuCommandsRef = useRef<ReturnType<typeof makeMenuCommands> | null>(null);
+  useLayoutEffect(() => { menuCommandsRef.current = makeMenuCommands(); });
   useEffect(() => {
     const offs = [
-      registerEditorCommand('project.import', () => menuCommandsRef.current.import()),
-      registerEditorCommand('project.export', () => menuCommandsRef.current.export()),
-      registerEditorCommand('project.exportVlx', () => menuCommandsRef.current.exportVlx()),
-      registerEditorCommand('project.exportBom', () => menuCommandsRef.current.bom()),
-      registerEditorCommand('project.exportScreenshot', () => menuCommandsRef.current.screenshot()),
-      registerEditorCommand('firmware.upload', () => menuCommandsRef.current.firmware()),
-      registerEditorCommand('project.share', () => menuCommandsRef.current.share()),
-      registerEditorCommand('project.githubSync', () => menuCommandsRef.current.githubSync()),
-      registerEditorCommand('sim.record', () => menuCommandsRef.current.record()),
-      registerEditorCommand('sim.compile', () => menuCommandsRef.current.compile()),
-      registerEditorCommand('sim.run', () => menuCommandsRef.current.run()),
-      registerEditorCommand('sim.stop', () => menuCommandsRef.current.stop()),
-      registerEditorCommand('sim.resetBoard', () => menuCommandsRef.current.resetBoard()),
-      registerEditorCommand('view.toggleConsole', () => menuCommandsRef.current.toggleConsole()),
+      registerEditorCommand('project.import', () => menuCommandsRef.current?.import()),
+      registerEditorCommand('project.export', () => menuCommandsRef.current?.export()),
+      registerEditorCommand('project.exportVlx', () => menuCommandsRef.current?.exportVlx()),
+      registerEditorCommand('project.exportBom', () => menuCommandsRef.current?.bom()),
+      registerEditorCommand('project.exportScreenshot', () => menuCommandsRef.current?.screenshot()),
+      registerEditorCommand('firmware.upload', () => menuCommandsRef.current?.firmware()),
+      registerEditorCommand('project.share', () => menuCommandsRef.current?.share()),
+      registerEditorCommand('project.githubSync', () => menuCommandsRef.current?.githubSync()),
+      registerEditorCommand('sim.record', () => menuCommandsRef.current?.record()),
+      registerEditorCommand('sim.compile', () => menuCommandsRef.current?.compile()),
+      registerEditorCommand('sim.run', () => menuCommandsRef.current?.run()),
+      registerEditorCommand('sim.stop', () => menuCommandsRef.current?.stop()),
+      registerEditorCommand('sim.resetBoard', () => menuCommandsRef.current?.resetBoard()),
+      registerEditorCommand('view.toggleConsole', () => menuCommandsRef.current?.toggleConsole()),
     ];
     return () => offs.forEach((off) => off());
   }, []);

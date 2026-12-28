@@ -56,10 +56,15 @@ class FakeEngine {
   /** What is on the card in the board's own slot. */
   card: Uint8Array | null = null;
   readSdImage = () => this.card;
+  readonly boardId: string;
+  readonly boardKind: BoardKind;
   constructor(
-    readonly boardId: string,
-    readonly boardKind: BoardKind,
-  ) {}
+    boardId: string,
+    boardKind: BoardKind,
+  ) {
+    this.boardId = boardId;
+    this.boardKind = boardKind;
+  }
   isConsoleUart = (uart: number) => uart === this.console;
   hostsCustomChips = () => false;
   ownsSensorPin = () => false;

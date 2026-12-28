@@ -25,6 +25,9 @@ export default async function run({ chromium, config }) {
       const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
       await ctx.addInitScript((l) => localStorage.setItem('ustaad-prefs-v1', JSON.stringify({ lang: l })), lang);
       const page = await ctx.newPage();
+      // Topics 11-20 now have hand-written Hindi and Tamil (task 22.2). Serve that bundle empty here, so these topics
+      // still exercise the runtime translation service and its fallback, which is what this spec is about.
+      await page.route(/\/src\/ustaad\/lessons\/i18n\/steps\.m2\.(hi|ta)\.json/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: 'export default {};' }));
       page.on('pageerror', (e) => errors.push(String(e)));
       const bodies = [];
       let mode = 'ok';

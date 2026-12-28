@@ -657,21 +657,25 @@ describe('the publish window keeps every state the pads went through', () => {
     return { fake, sim, elec, service, drive, highMs };
   }
 
-  it('a 50 ms step of a chase is a state worth 50 ms, whatever the solver was doing', async () => {
+  it('a 50 ms step of a chase is a state worth 50 ms, whatever the solver was doing', async ({ onTestFinished }) => {
+    // Windows can round a 3 ms timeout up to an entire 16 ms tick. Drive the
+    // same scheduler with a controlled clock to test the actual pulse width.
+    vi.useFakeTimers();
+    onTestFinished(() => { vi.useRealTimers(); });
     // Regression: the Mega 16-LED bar (50 ms per step) lit only the LEDs at
     // the turnarounds. A step's HIGH landed while the previous step's LOW
     // was still solving, was queued last-state-wins, and 50 ms later its
     // own LOW overwrote it: the solver never saw the HIGH and that LED
     // never lit. Now the HIGH is 48 ms of the windows it spans.
     const { elec, drive, highMs } = setup(30);
-    await new Promise((r) => setTimeout(r, 60)); // initial solve lands
+    await vi.advanceTimersByTimeAsync(60); // initial solve lands
 
     drive('9', true);                              // solves now, 30 ms in flight
-    await new Promise((r) => setTimeout(r, 2));
+    await vi.advanceTimersByTimeAsync(2);
     drive('10', true);                             // lands while it solves
-    await new Promise((r) => setTimeout(r, 48));
+    await vi.advanceTimersByTimeAsync(48);
     drive('10', false);
-    await new Promise((r) => setTimeout(r, 200));  // windows settle
+    await vi.advanceTimersByTimeAsync(200);  // windows settle
 
     expect(highMs('10')).toBeGreaterThanOrEqual(40);
     expect(highMs('10')).toBeLessThanOrEqual(60);
@@ -681,16 +685,20 @@ describe('the publish window keeps every state the pads went through', () => {
     expect(latest?.levels['v_uno_10'] ?? 0).toBe(0);
   });
 
-  it('a glitch of a few milliseconds weighs a few milliseconds, not a frame and not nothing', async () => {
+  it('a glitch of a few milliseconds weighs a few milliseconds, not a frame and not nothing', async ({ onTestFinished }) => {
+    // Windows can round a 3 ms timeout up to an entire 16 ms tick. Drive the
+    // same scheduler with a controlled clock to test the actual pulse width.
+    vi.useFakeTimers();
+    onTestFinished(() => { vi.useRealTimers(); });
     const { drive, highMs } = setup(30);
-    await new Promise((r) => setTimeout(r, 60));
+    await vi.advanceTimersByTimeAsync(60);
 
     drive('9', true);
-    await new Promise((r) => setTimeout(r, 2));
+    await vi.advanceTimersByTimeAsync(2);
     drive('10', true);
-    await new Promise((r) => setTimeout(r, 3));
+    await vi.advanceTimersByTimeAsync(3);
     drive('10', false);
-    await new Promise((r) => setTimeout(r, 200));
+    await vi.advanceTimersByTimeAsync(200);
 
     expect(highMs('10')).toBeGreaterThan(0);
     expect(highMs('10')).toBeLessThanOrEqual(12);

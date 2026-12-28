@@ -97,7 +97,7 @@ describe('the gallery libraries gate', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const health = (body: unknown, ok = true) => {
-    const f = vi.fn(async () => ({ ok, json: async () => body }));
+    const f = vi.fn(async (_url: string) => ({ ok, json: async () => body }));
     vi.stubGlobal('fetch', f);
     return f;
   };

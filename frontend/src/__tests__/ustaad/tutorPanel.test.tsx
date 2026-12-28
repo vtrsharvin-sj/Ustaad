@@ -296,34 +296,22 @@ describe('composer', () => {
 });
 
 describe('AI unavailable (task 11.14)', () => {
-  const quizStep = () => {
-    for (const l of LESSONS) {
-      const i = l.steps.findIndex((s) => s.type === 'quiz' && (s.keywords?.length ?? 0) > 0);
-      if (i >= 0) return { id: l.id, step: i, keyword: l.steps[i].keywords![0] };
-    }
-    throw new Error('no quiz with keywords');
-  };
-  const answer = async (text: string) => {
-    const ta = q('textarea.ustaad-quiz-input') as HTMLTextAreaElement;
-    await act(async () => {
-      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(ta, text);
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await act(async () => { ta.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); });
-    await flush();
-  };
-
-  it('grades an open answer by keywords without calling the AI, says so, and asks the tutor nothing', async () => {
-    const z = quizStep();
+  it('grades a quiz in the browser while the AI is down, offers no AI chip, and asks the tutor nothing', async () => {
     const score = vi.mocked(api.scoreQuiz);
     score.mockClear();
-    await open(z.id, z.step);
+    await open('l1', 3); // real data: multiple choice, the right option is "b"
     await act(async () => { markUnavailable('insufficient_credits'); });
-    await answer('wrong words only');
+    await act(async () => { (q('[data-testid="choice-a"]') as HTMLElement).click(); });
+    await act(async () => { (q('[data-testid="check-answer"]') as HTMLElement).click(); });
+    await flush();
     expect(score).not.toHaveBeenCalled();
     expect(chat).not.toHaveBeenCalled(); // no automatic "explain my mistake" call while the AI is down
-    expect(host.textContent).toContain('keyword check was used');
-    await answer(`my answer: ${z.keyword}`);
+    expect(q('[data-testid="quiz-feedback"]')).not.toBeNull();
+    expect(q('[data-testid="quiz-why"]')).toBeNull();
+    await act(async () => { (q('[data-testid="quiz-retry"]') as HTMLElement).click(); });
+    await act(async () => { (q('[data-testid="choice-b"]') as HTMLElement).click(); });
+    await act(async () => { (q('[data-testid="check-answer"]') as HTMLElement).click(); });
+    await flush();
     expect(q('[data-testid="ai-status-notice"]')).not.toBeNull();
     expect(qa('[data-testid="ai-status-notice"]')).toHaveLength(1);
     expect(host.textContent).toContain('Correct');

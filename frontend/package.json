@@ -5,7 +5,7 @@
   "version": "3.0.0",
   "type": "module",
   "scripts": {
-    "generate:metadata": "cd .. && npx tsx scripts/generate-component-metadata.ts",
+    "generate:metadata": "tsx ../scripts/generate-component-metadata.ts",
     "generate:favicons": "node ../scripts/generate-favicons.mjs",
     "generate:og-image": "node ../scripts/generate-og-image.mjs",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
@@ -30,7 +30,10 @@
     "test:chipbus": "RUN_CHIPBUS_TESTS=1 vitest run src/__tests__/chipbus-galaksija",
     "test:visual": "node ../scripts/visual-led-test.mjs",
     "test:ustaad": "vitest run src/__tests__/ustaad",
-    "e2e:ustaad": "node e2e-ustaad/run.mjs"
+    "e2e:ustaad": "node e2e-ustaad/run.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "prepare:pages": "tsx scripts/prepare-pages.ts",
+    "test:worker": "vitest run --config vitest.worker.config.mjs"
   },
   "dependencies": {
     "@google/genai": "^0.6.0",
@@ -66,14 +69,17 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@types/jsdom": "^30.0.0",
     "@types/jszip": "^3.4.0",
     "@types/node": "^24.11.0",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@types/w3c-web-serial": "^1.0.8",
     "@vitejs/plugin-react": "^5.1.1",
+    "@vitest/browser-playwright": "^4.1.12",
     "@vitest/coverage-v8": "^4.0.18",
     "@vitest/ui": "^4.0.18",
+    "axe-core": "^4.14.1",
     "canvas": "^3.2.3",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "10.1.8",

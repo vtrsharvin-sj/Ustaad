@@ -229,7 +229,7 @@ export const PartInspectorDialog: React.FC<PartInspectorDialogProps> = ({
     .map(([k, v]) => `${k}=${String(v).slice(0, 24)}`)
     .join(',')}`;
   const metaRef = useRef(componentMetadata);
-  metaRef.current = componentMetadata;
+  useLayoutEffect(() => { metaRef.current = componentMetadata; });
 
   // ── Live preview: mount the real element, measure, lay out pins ──────────
   useEffect(() => {

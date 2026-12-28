@@ -1,0 +1,91 @@
+/* Topic-complete screen, module dialog and achievement rows (task 13.9). Tokens only; calm and brief. */
+.u-tc {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--u-space-3, 12px);
+  padding: var(--u-space-4, 16px);
+  border: 1px solid var(--u-border, #2a3652);
+  border-top: 3px solid var(--u-success, #10b981);
+  border-radius: var(--u-radius, 12px);
+  background: var(--u-surface-2, #18223a);
+  color: var(--u-text, #e8edf7);
+  font-size: 15px;
+  line-height: 24px;
+  animation: u-tc-in var(--u-dur-slow, 250ms) var(--u-ease, ease-out) both;
+}
+.u-tc--review { border-top-color: var(--u-border-strong, var(--u-border, #2a3652)); }
+.u-tc__art { display: flex; justify-content: center; min-height: 56px; }
+.u-tc__reviewmark {
+  padding: 14px; box-sizing: content-box; border-radius: 50%;
+  color: var(--u-success, #10b981); border: 2px solid var(--u-success, #10b981);
+}
+.u-tc__title { margin: 0; text-align: center; font-size: 20px; line-height: 28px; font-weight: 700; outline: none; }
+/* The heading takes focus only so assistive tech announces the result; it is not a control, so no ring. */
+.u-tc .u-tc__title:focus, .u-tc .u-tc__title:focus-visible { outline: none !important; box-shadow: none; }
+.u-tc__topic { margin: 0; text-align: center; color: var(--u-text-muted, #a3b0c8); }
+.u-tc__quiet { margin: 0; text-align: center; color: var(--u-text-muted, #a3b0c8); }
+.u-tc__xp {
+  align-self: center; margin: 0; padding: 4px 14px; border-radius: 999px; font-weight: 700;
+  background: color-mix(in srgb, var(--u-xp, #f59e0b) 22%, transparent); color: var(--u-text, #e8edf7);
+  border: 1px solid color-mix(in srgb, var(--u-xp, #f59e0b) 55%, transparent);
+}
+.u-tc__xp--none { font-weight: 500; background: transparent; border-color: var(--u-border, #2a3652); color: var(--u-text-muted, #a3b0c8); }
+.u-tc__block { display: flex; flex-direction: column; gap: 6px; }
+.u-tc__h { margin: 0; font-size: 13px; line-height: 20px; font-weight: 600; letter-spacing: .02em; color: var(--u-text-muted, #a3b0c8); }
+.u-tc__modtitle { color: var(--u-text, #e8edf7); }
+.u-tc__chips, .u-tc__ach { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.u-tc__ach { flex-direction: column; flex-wrap: nowrap; }
+.u-tc__chip {
+  padding: 2px 10px; border-radius: 999px; font-size: 13px; line-height: 22px;
+  border: 1px solid var(--u-border, #2a3652); background: var(--u-surface, #121a2e);
+}
+.u-tc__bar { height: 8px; border-radius: 999px; overflow: hidden; background: var(--u-surface, #121a2e); border: 1px solid var(--u-border, #2a3652); }
+.u-tc__barfill { display: block; height: 100%; background: var(--u-accent, #22d3ee); border-radius: 999px; transition: width var(--u-dur-slow, 250ms) var(--u-ease, ease-out); }
+.u-tc__count { margin: 0; font-size: 13px; line-height: 20px; color: var(--u-text-muted, #a3b0c8); }
+.u-tc__rule { margin: 0; font-size: 14px; line-height: 22px; }
+.u-tc__rule[data-satisfied="true"] { color: var(--u-success-text, var(--u-text, #e8edf7)); font-weight: 600; }
+.u-tc__next { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.u-tc__nextline { margin: 0; text-align: center; }
+.u-tc__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.u-tc__row .u-tc__btn { flex: 1 1 140px; }
+.u-tc__btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border-radius: var(--u-radius-sm, 8px);
+  border: 1px solid var(--u-border, #2a3652); background: transparent; color: var(--u-text, #e8edf7);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.u-tc__btn:hover { background: var(--u-surface, #121a2e); }
+.u-tc__btn--primary { border-color: transparent; background: var(--u-accent, #22d3ee); color: var(--u-on-accent, #04141a); }
+.u-tc__btn--primary:hover { background: var(--u-accent, #22d3ee); filter: brightness(1.08); }
+.u-tc__btn:focus-visible { outline: 3px solid var(--u-focus, var(--u-accent, #22d3ee)); outline-offset: 2px; }
+
+/* The check draws once; static under reduced motion (CSS media query and the --static class). */
+.u-success-art__check { stroke-dasharray: 26; stroke-dashoffset: 26; animation: u-tc-check var(--u-dur-slow, 250ms) var(--u-ease, ease-out) 120ms forwards; }
+@keyframes u-tc-check { to { stroke-dashoffset: 0; } }
+@keyframes u-tc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.u-tc--static, .u-tc--static .u-success-art__check { animation: none; }
+.u-tc--static .u-success-art__check { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .u-tc, .u-success-art__check { animation: none; }
+  .u-success-art__check { stroke-dashoffset: 0; }
+  .u-tc__barfill { transition: none; }
+}
+
+/* Achievement row */
+.u-ach { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.u-ach__text { min-width: 0; }
+.u-ach__name { font-weight: 600; }
+.u-ach__cond { font-size: 13px; line-height: 20px; color: var(--u-text-muted, #a3b0c8); }
+
+/* Module dialog */
+.u-module-finish { display: flex; gap: 16px; align-items: flex-start; }
+.u-module-finish__art { flex: none; }
+.u-module-finish__body { min-width: 0; }
+.u-module-finish__lead { margin: 0 0 8px; font-size: 15px; line-height: 24px; }
+.u-module-finish__h { margin: 12px 0 4px; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--u-text-muted, #a3b0c8); }
+.u-module-finish__list { margin: 0; padding-inline-start: 20px; font-size: 14px; line-height: 22px; }
+.u-module-finish__list li + li { margin-top: 4px; }
+@media (max-width: 479px) {
+  .u-module-finish { flex-direction: column; align-items: center; }
+}

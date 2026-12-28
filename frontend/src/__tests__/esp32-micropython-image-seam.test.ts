@@ -42,7 +42,7 @@ describe('the MicroPython image seam', () => {
   });
 
   it('asks for the overlay image first and places it at its offset', async () => {
-    installEsp32MicroPythonImages((kind) => (kind === 'overlay-s3-board' ? IMAGE : null));
+    installEsp32MicroPythonImages((kind) => (kind === ('overlay-s3-board' as BoardKind) ? IMAGE : null));
     const image = await getEsp32Firmware('overlay-s3-board' as BoardKind);
     expect(fetched).toEqual(['/firmware/overlay-s3.bin']);
     expect(new TextDecoder().decode(image)).toBe('/firmware/overlay-s3.bin');

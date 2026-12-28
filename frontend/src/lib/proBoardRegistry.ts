@@ -52,6 +52,9 @@ export interface ProBoardSimulator {
   onBaudRateChange?:
     | ((baudRate: number, link: import('../store/serialWire').SerialLink) => void)
     | null;
+  start?(): void;
+  reset?(): void;
+  setPinState?(pin: number, level: boolean): void;
   stop(): void;
   detachPioPeripheral?(): void;
 }

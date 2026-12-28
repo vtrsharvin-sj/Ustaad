@@ -2,6 +2,7 @@
 // No React, DOM, fetch or storage imports (types only). `now` is always passed in.
 import type { ProgressDoc, ProgressEvent } from '../services/storage/types';
 import type { SkillId } from './types';
+import { mastery, streak } from './gamification';
 
 /** Minimal lesson shape, so property tests can generate lessons. LessonV2 satisfies it. */
 export interface ProgLesson {
@@ -201,47 +202,8 @@ export function recommendedTarget(
 
 // ---------------------------------------------------------------- mastery and streak
 
-/** Per skill: completed tagged lessons / tagged lessons. Skills with no tagged lesson are omitted. */
-export function mastery(doc: ProgressDoc, lessons: readonly ProgLesson[]): Partial<Record<SkillId, number>> {
-  const done = completedLessonIds(doc);
-  const tagged = new Map<SkillId, number>();
-  const completed = new Map<SkillId, number>();
-  for (const l of lessons) {
-    for (const s of new Set(l.skills ?? [])) {
-      tagged.set(s, (tagged.get(s) ?? 0) + 1);
-      if (done.has(l.id)) completed.set(s, (completed.get(s) ?? 0) + 1);
-    }
-  }
-  const out: Partial<Record<SkillId, number>> = {};
-  for (const [s, n] of tagged) out[s] = (completed.get(s) ?? 0) / n;
-  return out;
-}
-
-function dayIndex(d: Date): number {
-  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
-}
-
-/**
- * Length of the run of consecutive local days (with a step event) ending at the latest such day;
- * 0 when there are none or the latest day is before yesterday. Only 'step' events count
- * (migrated lesson events carry no real date and are ignored).
- */
-export function streak(doc: ProgressDoc, now: Date): number {
-  const days = new Set<number>();
-  for (const e of doc.events) {
-    if (e.k !== 'step') continue;
-    const d = new Date(e.at);
-    if (Number.isNaN(d.getTime())) continue;
-    days.add(dayIndex(d));
-  }
-  if (days.size === 0) return 0;
-  const sorted = [...days].sort((a, b) => a - b);
-  const latest = sorted[sorted.length - 1];
-  if (latest < dayIndex(now) - 1) return 0;
-  let run = 1;
-  for (let i = sorted.length - 2; i >= 0 && sorted[i] === sorted[i + 1] - 1; i--) run++;
-  return run;
-}
+// mastery and streak live in gamification.ts (single implementation); re-exported for callers.
+export { mastery, streak };
 
 // ---------------------------------------------------------------- stats
 

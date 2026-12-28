@@ -7,6 +7,7 @@
 //  - Only one automatic retry exists: after a network error, for idempotent calls, while the browser is online.
 //  - Failures and successes are reported to the shared AI status store (aiStatusStore).
 //  - The backend's typed errors (503 provider_unavailable, 429 rate limits, 504 timeout, 413/415/422) map to kinds.
+import { getApiBase } from '../../lib/apiBase';
 import { markAvailable, markOffline, markRateLimited, markUnavailable, noteAiFailure } from './aiStatusStore';
 
 export type AiLang = 'en-IN' | 'hi-IN' | 'ta-IN';
@@ -143,7 +144,7 @@ async function call<T>(spec: Spec<T>, opts: CallOptions = {}): Promise<T> {
     signal?.addEventListener('abort', onAbort, { once: true });
     const timer = setTimeout(() => { timedOut = true; ctl.abort(); }, timeoutMs);
     try {
-      const res = await cfg.fetch(spec.path, { ...spec.init, signal: ctl.signal });
+      const res = await cfg.fetch(spec.path.replace(/^\/api\//, getApiBase() + '/'), { ...spec.init, signal: ctl.signal });
       if (!res.ok) fail(await errorFor(res));
       const value = await spec.parse(res);
       if (spec.reportSuccess !== false) markAvailable();
@@ -316,6 +317,10 @@ export async function scoreQuiz(req: ScoreQuizRequest, opts?: CallOptions): Prom
 
 /** True when the backend has AI configured. Updates the shared AI status. */
 export async function health(opts?: CallOptions): Promise<boolean> {
+  if (import.meta.env.MODE === 'pages' && getApiBase() === '/api') {
+    markUnavailable('not_configured');
+    return false;
+  }
   const ok = await call(
     {
       path: '/api/ustaad/health',

@@ -65,6 +65,14 @@ const SKETCH_PATH = resolve(
 
 const SKETCH_AVAILABLE = existsSync(SKETCH_PATH);
 
+// These two boot tests additionally require the native emulator on the server.
+const xtensaExt = process.platform === 'win32' ? 'dll' : process.platform === 'darwin' ? 'dylib' : 'so';
+const nativeLib = 'libqemu-xtensa.' + xtensaExt;
+const QEMU_AVAILABLE = process.env.VELXIO_ESP32_QEMU === '1' ||
+  !!(process.env.QEMU_ESP32_LIB && existsSync(process.env.QEMU_ESP32_LIB)) ||
+  existsSync(resolve(__dirname, '../../../backend/app/services', nativeLib)) ||
+  !!(process.env.VELXIO_QEMU_PATH && existsSync(join(process.env.VELXIO_QEMU_PATH, nativeLib)));
+
 const BACKEND_AVAILABLE = (() => {
   // node 22's fetch can't be awaited at the top level synchronously,
   // but a 2 s curl probe is fast enough and works on every dev box.
@@ -253,7 +261,7 @@ describe('ESP32 I2C — backend + WebSocket + QEMU end-to-end', () => {
     900_000,
   );
 
-  it.runIf(SKETCH_AVAILABLE && BACKEND_AVAILABLE)(
+  it.runIf(SKETCH_AVAILABLE && BACKEND_AVAILABLE && QEMU_AVAILABLE)(
     'boots in QEMU and emits I2C events for Wire.beginTransmission(0x27)',
     async () => {
       const source = readFileSync(SKETCH_PATH, 'utf-8');
@@ -290,7 +298,7 @@ describe('ESP32 I2C — backend + WebSocket + QEMU end-to-end', () => {
     900_000,
   );
 
-  it.runIf(SKETCH_AVAILABLE && BACKEND_AVAILABLE)(
+  it.runIf(SKETCH_AVAILABLE && BACKEND_AVAILABLE && QEMU_AVAILABLE)(
     'system event sequence reflects boot → run → reboot/stop',
     async () => {
       const source = readFileSync(SKETCH_PATH, 'utf-8');

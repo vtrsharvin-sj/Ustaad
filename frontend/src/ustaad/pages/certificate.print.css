@@ -1,0 +1,35 @@
+/* Certificate print layout (task 13.11): one A4 landscape page, white background in both themes,
+ * no shell chrome, no buttons, no toasts. */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+
+  html, body, #root, .u-root, .u-shell, .u-shell__body, .u-main {
+    background: #fff !important;
+    color: #0e1525 !important;
+  }
+  /* Shell chrome and anything interactive or transient. */
+  .u-side, .u-top, .u-drawer, .u-banner, .u-skip, .uc-toasts, [data-testid='notification-host'], .u-noprint {
+    display: none !important;
+  }
+  .u-shell { display: block !important; min-height: 0 !important; }
+  .u-shell__body { display: block !important; }
+  .u-main { padding: 0 !important; max-width: none !important; width: auto !important; }
+  .u-certpage { display: block; gap: 0; }
+
+  .u-cert {
+    box-shadow: none; border-radius: 0; margin: 0;
+    width: 277mm; max-width: none; height: 188mm; overflow: hidden;
+    padding: 12mm 18mm; gap: 3mm;
+    break-inside: avoid; page-break-inside: avoid;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .u-cert__title { font-size: 30pt; }
+  .u-cert__lead { font-size: 12pt; }
+  .u-cert__name { font-size: 28pt; }
+  .u-cert__name--long { font-size: 20pt; }
+  .u-cert__course { font-size: 20pt; }
+  .u-cert__fact { font-size: 11pt; line-height: 1.5; }
+  .u-cert__note, .u-cert__chip { font-size: 9pt; line-height: 1.4; }
+  .u-cert__skills-title { font-size: 9pt; }
+  .u-cert__footer { font-size: 8pt; line-height: 1.4; }
+}

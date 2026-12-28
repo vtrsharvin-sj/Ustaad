@@ -257,6 +257,12 @@ export function circuitLessonIds(): string[] {
   return Object.keys(DEFS);
 }
 
+/** The authored definition of a wire step (connections in compact notation, mode, concept), for text builders. */
+export function getCircuitDef(lessonId: string, stepIndex: number): Readonly<Def> | undefined {
+  return DEFS[lessonId]?.[stepIndex];
+}
+export type CircuitDef = Def;
+
 export function getStepCircuit(lessonId: string, stepIndex: number): StepCircuit | undefined {
   return stepsFor(lessonId)?.[stepIndex];
 }
@@ -287,6 +293,11 @@ export function classifyWires(lesson: LessonV2): { learner: LessonWire[]; suppor
   return { learner, support: lesson.wires.filter((w) => !learnerIds.has(w.id)) };
 }
 
+/** Every wire of a topic's finished circuit: the Support wires and the wires the learner builds in its wire steps. */
+export function completeWiresOf(lesson: LessonV2): LessonWire[] {
+  const { support, learner } = classifyWires(lesson);
+  return [...support, ...learner];
+}
 /**
  * The circuit to load when a step starts: the lesson's parts, its Support wires and
  * the learner wires of wire steps before this one, but not this step's own wires.

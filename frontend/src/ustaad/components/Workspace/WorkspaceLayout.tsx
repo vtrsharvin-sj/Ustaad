@@ -158,6 +158,11 @@ export function WorkspaceLayout({
     if (stacked && topicKind) setMobileTab(defaultMobileTab(topicKind));
   }, [stacked, topicKey, topicKind, setMobileTab]);
 
+  // Keep the learner's chosen tab between instructions. Quizzes live in the tutor.
+  useEffect(() => {
+    if (stacked && stepType === 'quiz') setMobileTab('tutor');
+  }, [stacked, topicKey, topicKind, stepType, setMobileTab]);
+
   // The Console tab shows the compile console, so it is opened while that tab is active and restored after.
   useEffect(() => {
     if (!stacked) return;

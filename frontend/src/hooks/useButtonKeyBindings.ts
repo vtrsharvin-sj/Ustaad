@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 /**
  * Global keyboard bridge for pushbuttons mapped to keys.
  *
@@ -38,7 +39,7 @@ export function useButtonKeyBindings(components: BoundComponent[]): void {
   // Rebuilt on every render pass where components changed; the listeners
   // read through the ref so they never go stale without re-binding.
   const bindingsRef = useRef<Map<string, string[]>>(new Map());
-  bindingsRef.current = buildKeyBindingMap(components);
+  useLayoutEffect(() => { bindingsRef.current = buildKeyBindingMap(components); });
 
   // key → component ids currently held down via that key.
   const downRef = useRef<Map<string, string[]>>(new Map());
