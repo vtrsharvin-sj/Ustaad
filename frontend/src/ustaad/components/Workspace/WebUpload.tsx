@@ -8,6 +8,7 @@ import { useUstaadT } from '../../i18n/useUstaadT';
 export function WebUpload() {
   const {lng} = useUstaadT();
   const label = lng.startsWith('hi') ? 'Uno पर अपलोड' : lng.startsWith('ta') ? 'Unoக்கு பதிவேற்று' : 'Upload to Uno';
+  const [board,setBoard] = useState<'uno'|'esp32'>('uno');
   const [open,setOpen] = useState(false);
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState('');
@@ -22,21 +23,34 @@ export function WebUpload() {
       const files = useEditorStore.getState().files
         .filter(f=>/\.(ino|h|hpp|c|cpp)$/i.test(f.name))
         .map(({name,content})=>({name,content}));
-      const result = await compileCode(files,'arduino:avr:uno');
-      if(!result.success || !result.hex_content) throw Error(result.error || result.stderr || 'Compilation failed');
+      const result = await compileCode(files,board === 'uno' ? 'arduino:avr:uno' : 'esp32:esp32:esp32');
+      if(!result.success) throw Error(result.error || result.stderr || 'Compilation failed');
       setMessage('Uploading… 0%');
-      await uploadUno(port,result.hex_content,n=>setMessage('Uploading… '+n+'%'));
+      if (board === 'esp32') {
+        if (!result.images?.length) throw Error('Missing ESP32 firmware images');
+        const {uploadEsp32} = await import('../../../services/webSerialEsp32');
+        await uploadEsp32(port,result.images,n=>setMessage('Uploading… '+n+'%'));
+      } else {
+        if (!result.hex_content) throw Error('Missing Uno firmware');
+        await uploadUno(port,result.hex_content,n=>setMessage('Uploading… '+n+'%'));
+      }
       setMessage('Upload complete.');
     } catch(error) {
       setMessage(error instanceof Error ? error.message : 'Upload failed.');
     } finally { setBusy(false); }
   }
   return <>
-    <button type="button" className="u-web-upload" onClick={()=>{setMessage('');setOpen(true);}}><Upload size={16}/>{label}</button>
+    <button type="button" className="u-web-upload" onClick={()=>{setMessage('');setOpen(true);}}><Upload size={16}/>Upload to board</button>
     {open && <div className="u-upload-backdrop">
       <section role="dialog" aria-modal="true" aria-label={label} className="u-upload-dialog">
         <h2>{label}</h2>
-        <p>Connect an Arduino Uno with the standard Optiboot bootloader using USB. Uploading replaces the sketch on the selected board.</p>
+        <label>Target board
+          <select value={board} disabled={busy} onChange={e=>setBoard(e.target.value as 'uno'|'esp32')}>
+            <option value="uno">Arduino Uno</option>
+            <option value="esp32">ESP32</option>
+          </select>
+        </label>
+        <p>Connect the selected board using USB. Uploading replaces its firmware.</p>
         {!supported && <p>Use Chrome or Edge on a desktop over HTTPS to access Web Serial.</p>}
         {message && <p role="status" style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{message}</p>}
         <div className="u-upload-actions">

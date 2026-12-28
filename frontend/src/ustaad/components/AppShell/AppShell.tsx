@@ -13,7 +13,7 @@ import { TopBar } from './TopBar';
 import './AppShell.css';
 
 function ShellFrame({ children }: { children?: ReactNode }) {
-  const { t, lng } = useUstaadT();
+  const { t } = useUstaadT();
   const { pathname } = useLocation();
   const [drawer, setDrawer] = useState(false);
   const main = useRef<HTMLElement>(null);
@@ -54,13 +54,6 @@ function ShellFrame({ children }: { children?: ReactNode }) {
         <RecoveryBanner />
         <main id="u-main" ref={main} tabIndex={-1} className="u-main">
           <ErrorBoundary key={pathname} label={t('app.name')}>
-            {import.meta.env.MODE === 'pages' && (
-              <aside className="u-demo-note">
-                {lng.startsWith('hi') ? 'वेब डेमो · मूल Arduino उदाहरण चलाएँ। ESP32 के लिए डेस्कटॉप कंपाइलर चाहिए।'
-                  : lng.startsWith('ta') ? 'இணைய முன்னோட்டம் · அசல் Arduino எடுத்துக்காட்டுகளை இயக்கலாம். ESP32க்கு டெஸ்க்டாப் தொகுப்பி தேவை.'
-                  : 'Web workspace · Compile Arduino Uno, Nano and Mega sketches. ESP32 requires the desktop compiler.'}
-              </aside>
-            )}
             {children ?? <Outlet />}
           </ErrorBoundary>
         </main>

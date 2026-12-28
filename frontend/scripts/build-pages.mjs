@@ -1,7 +1,7 @@
 import { build, loadEnv } from 'vite';
 import { copyFile, mkdir, writeFile, rm } from 'node:fs/promises';
 
-const base = '/Ustaad/';
+const base = '/';
 const server = process.env.VITE_API_BASE || loadEnv('pages', process.cwd(), 'VITE_').VITE_API_BASE || '';
 if (server && !/^https:\/\/[^/]+\/api$/.test(server)) throw Error('Use https://your-server/api');
 await build({
@@ -16,6 +16,7 @@ await build({
 for(const dir of ['ustaad-dev','.well-known']) await rm('dist/'+dir,{recursive:true,force:true});
 await copyFile('.pages-data/starters.json','dist/starters.json');
 await writeFile('dist/.nojekyll','');
+await writeFile('dist/CNAME','sharvin.dev\n');
 await copyFile('dist/index.html','dist/404.html');
 for (const path of ['onboarding','learn','projects','playground','achievements','settings','certificate','about','editor',
   ...Array.from({length:50},(_,i)=>'learn/l'+(i+1))]) {

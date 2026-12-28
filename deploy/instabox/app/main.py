@@ -18,7 +18,7 @@ async def protect_provider(request: Request, call_next):
         return JSONResponse({"error":"Request too large"}, status_code=413)
     return await call_next(request)
 
-app.add_middleware(CORSMiddleware, allow_origins=["https://vtrsharvin-sj.github.io"], allow_methods=["GET","POST","OPTIONS"], allow_headers=["Content-Type"], allow_credentials=False)
+app.add_middleware(CORSMiddleware, allow_origins=["https://vtrsharvin-sj.github.io","https://sharvin.dev","https://www.sharvin.dev"], allow_methods=["GET","POST","OPTIONS"], allow_headers=["Content-Type"], allow_credentials=False)
 app.include_router(router, prefix="/api/ustaad")
 
 # Compile only approved AVR targets in an unprivileged, networkless container.
@@ -58,8 +58,8 @@ async def compile_avr(data: CompileRequest):
                     "docker","run","--rm","-i","--name",name,"--network","none","--read-only",
                     "--cap-drop","ALL","--security-opt","no-new-privileges","--pids-limit","64",
                     "--memory","768m","--cpus","1","--ulimit","fsize=16777216:16777216",
-                    "--tmpfs","/tmp:rw,nosuid,nodev,size=96m,mode=1777",
-                    "--tmpfs","/work:rw,nosuid,nodev,size=192m,mode=1777",
+                    "--tmpfs","/tmp:rw,exec,nosuid,nodev,size=96m,mode=1777",
+                    "--tmpfs","/work:rw,exec,nosuid,nodev,size=192m,mode=1777",
                     "ustaad-avr:1"], input=data.model_dump_json(), text=True,
                     capture_output=True, timeout=105)
                 if proc.returncode != 0:
@@ -71,3 +71,34 @@ async def compile_avr(data: CompileRequest):
             return await asyncio.to_thread(run)
         except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
             return JSONResponse({"success":False,"error":"Compiler unavailable or timed out","stdout":"","stderr":""}, status_code=503)
+
+esp_budget = SlidingWindowLimiter(limit=6, window=3600)
+@app.post("/api/compile/esp32")
+async def compile_esp32(data: CompileRequest):
+    if data.board != "esp32:esp32:esp32":
+        return JSONResponse({"success":False,"error":"Unsupported ESP32 board"}, status_code=422)
+    allowed, retry = esp_budget.allow("shared")
+    if not allowed or compile_lock.locked():
+        return JSONResponse({"success":False,"error":"Compiler busy. Try again later."}, status_code=429, headers={"Retry-After":str(max(1,retry))})
+    name = "ustaad-esp-" + uuid.uuid4().hex
+    async with compile_lock:
+        def run():
+            try:
+                proc = subprocess.run([
+                    "docker","run","--rm","-i","--name",name,"--network","none","--read-only",
+                    "--cap-drop","ALL","--security-opt","no-new-privileges","--pids-limit","128",
+                    "--memory","2g","--cpus","2","--ulimit","fsize=134217728:134217728",
+                    "--tmpfs","/tmp:rw,exec,nosuid,nodev,size=512m,mode=1777",
+                    "--tmpfs","/work:rw,exec,nosuid,nodev,size=1024m,mode=1777",
+                    "-v","/data/workspace/ustaad-esp32-toolchain:/opt/arduino:ro",
+                    "-v","/data/workspace/ustaad-esp32-image/esp32-compiler.py:/compiler.py:ro",
+                    "ustaad-avr:1"], input=data.model_dump_json(), text=True, capture_output=True, timeout=310)
+                if proc.returncode != 0:
+                    raise RuntimeError("Compiler container failed")
+                return json.loads(proc.stdout)
+            finally:
+                subprocess.run(["docker","rm","-f",name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        try:
+            return await asyncio.to_thread(run)
+        except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
+            return JSONResponse({"success":False,"error":"ESP32 compiler unavailable or timed out"}, status_code=503)

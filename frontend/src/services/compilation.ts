@@ -45,6 +45,7 @@ export interface CompileExtras {
 export interface CompileResult {
   success: boolean;
   hex_content?: string;
+  images?: {address:number; data:string}[];
   binary_content?: string; // base64-encoded .bin for RP2040
   binary_type?: 'bin' | 'uf2';
   /** RP2040 / RP2350: base64 .uf2 for hardware flash (the .bin above feeds the emulator). */
@@ -273,6 +274,18 @@ export async function compileCode(
     }
   ).__velxio_prebuilt_firmware__?.(files, board);
   if (prebuilt) return prebuilt;
+  if (import.meta.env.MODE === 'pages' && board === 'esp32:esp32:esp32' && !extras?.forHardware && getApiBase() !== '/api') {
+    try {
+      const response = await fetch(getApiBase() + '/compile/esp32', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({board,files}), signal:AbortSignal.timeout(320000),
+      });
+      if (!response.ok) return {success:false,stdout:'',stderr:'',error:response.status===429 ? 'Compiler busy. Try again later.' : 'ESP32 compilation unavailable.'};
+      return await response.json() as CompileResult;
+    } catch {
+      return {success:false,stdout:'',stderr:'',error:'ESP32 compiler is unreachable.'};
+    }
+  }
   if (import.meta.env.MODE === 'pages') {
     if (!extras?.forHardware && files.length === 1 && /\.ino$/i.test(files[0].name)) {
       const { findStarter } = await import('./starterFirmware');
