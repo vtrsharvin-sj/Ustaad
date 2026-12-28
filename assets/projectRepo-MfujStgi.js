@@ -1,0 +1,1 @@
+import{bh as r}from"./index-CVJj8WFS.js";import"./react-vendor-BT0_tSJm.js";function p(){const t=r("projects");return{list:()=>t.values(),get:e=>t.get(e),put:e=>t.set(e.id,e),delete:e=>t.del(e)}}export{p as createIdbProjectRepo};

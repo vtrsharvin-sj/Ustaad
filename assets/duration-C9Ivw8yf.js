@@ -1,0 +1,1 @@
+const o={explain:1,wire:4,code:3,run:2,quiz:2};function s(n){const t=n.trim();return t===""?0:t.split(/\s+/).length}function r(n){let t=0;for(const e of n.steps)t+=o[e.type]+s(e.content)/150*1.3;return Math.max(3,Math.round(t))}export{r as e};
