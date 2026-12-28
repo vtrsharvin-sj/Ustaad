@@ -26,6 +26,17 @@ import {
 import './Onboarding.css';
 
 const TOTAL = 4;
+const ACCOUNT_RETURN_KEY = 'ustaad-onboarding-account-return';
+
+function accountReturnPending(): boolean {
+  try { return sessionStorage.getItem(ACCOUNT_RETURN_KEY) === '1'; } catch { return false; }
+}
+function setAccountReturn(pending: boolean): void {
+  try {
+    if (pending) sessionStorage.setItem(ACCOUNT_RETURN_KEY, '1');
+    else sessionStorage.removeItem(ACCOUNT_RETURN_KEY);
+  } catch { /* Setup still works when session storage is unavailable. */ }
+}
 
 /** Language names are shown in their own script on purpose: a learner must find theirs at a glance. */
 const LANGUAGE_CARDS: { lang: PrefLang; lng: 'en' | 'hi' | 'ta'; native: string; invite: string }[] = [
@@ -150,7 +161,7 @@ function OptionCard({ name, value, checked, onSelect, icon, title, hint, lang, l
 function OnboardingFlow() {
   const { t } = useUstaadT();
   const account = useAccountProfile();
-  const [guestChosen, setGuestChosen] = useState(false);
+  const [accountStep, setAccountStep] = useState(false);
   useDocumentTitle(t('title.welcome'));
   const navigate = useNavigate();
   const [prefs] = usePrefs();
@@ -159,7 +170,7 @@ function OnboardingFlow() {
   const { doc, loading } = useProgressSnapshot();
   const originalLang = useRef<PrefLang>(prefs.lang);
   const prefilled = useRef(false);
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(() => account.signedIn && accountReturnPending() ? 2 : 1);
   const [lang, setLang] = useState<PrefLang>(prefs.lang);
   const [experience, setExperience] = useState<Experience>('beginner');
   const [preference, setPreference] = useState<Preference>('text');
@@ -171,6 +182,8 @@ function OnboardingFlow() {
   const headingId = `${uid}-h`;
   const nameId = `${uid}-name`;
   const nameHintId = `${uid}-name-hint`;
+
+  useEffect(() => { setAccountReturn(false); }, []);
 
   // Replay: pre-fill the saved answers once progress has loaded.
   useEffect(() => {
@@ -189,7 +202,7 @@ function OnboardingFlow() {
     }
     heading.current?.focus({ preventScroll: true });
     window.scrollTo?.({ top: 0 });
-  }, [step]);
+  }, [step, accountStep]);
 
   const pickLanguage = (l: PrefLang) => {
     setLang(l);
@@ -226,6 +239,36 @@ function OnboardingFlow() {
   const titleKey = ['onboarding.language.title', 'onboarding.experience.title', 'onboarding.preference.title', 'onboarding.start.title'][step - 1];
   const stepText = t('onboarding.stepOf', { current: step, total: TOTAL });
 
+  const continueToExperience = () => {
+    setAccountReturn(false);
+    setAccountStep(false);
+    setStep(2);
+  };
+
+  if (accountStep) return (
+    <div className="u-root u-onb">
+      <BoardTraces />
+      <header className="u-onb__top"><Logo size={30} /></header>
+      <main className="u-onb__main" id="u-onb-main">
+        <section className="u-onb__step u-rise-in" aria-labelledby={headingId}>
+          <div className="u-onb__welcome"><Avatar size={112} state="happy" /></div>
+          <h1 id={headingId} ref={heading} tabIndex={-1} className="u-onb__title">{t('accountSetup.title')}</h1>
+          <p className="u-onb__lead">{t('accountSetup.description')}</p>
+          <div className="u-onb-account__actions">
+            <Button variant="primary" size="lg" onClick={() => { setAccountReturn(true); account.signIn?.(); }}>{t('accountSetup.signIn')}</Button>
+            <Button size="lg" onClick={() => { setAccountReturn(true); account.signUp?.(); }}>{t('accountSetup.signUp')}</Button>
+            <Button variant="ghost" size="lg" onClick={continueToExperience}>{t('accountSetup.guest')}</Button>
+          </div>
+        </section>
+        <div className="u-onb__nav">
+          <Button variant="ghost" size="lg" leadingIcon={<ArrowLeft size={18} />} onClick={() => { setAccountReturn(false); setAccountStep(false); }}>
+            {t('common.back')}
+          </Button>
+        </div>
+      </main>
+    </div>
+  );
+
   return (
     <div className="u-root u-onb">
       <BoardTraces />
@@ -253,18 +296,6 @@ function OnboardingFlow() {
             {t(titleKey)}
           </h1>
           {step === 1 && <p className="u-onb__lead">{t('bench.goal')} {t('onboarding.language.subtitle')}</p>}
-
-          {step === 1 && !replay && account.configured && !account.signedIn && !guestChosen && (
-            <section className="u-onb-account" aria-label={t('accountSetup.title')}>
-              <h2>{t('accountSetup.title')}</h2>
-              <p>{t('accountSetup.description')}</p>
-              <div className="u-onb-account__actions">
-                <Button variant="primary" onClick={account.signIn}>{t('accountSetup.signIn')}</Button>
-                <Button onClick={account.signUp}>{t('accountSetup.signUp')}</Button>
-                <Button variant="ghost" onClick={() => setGuestChosen(true)}>{t('accountSetup.guest')}</Button>
-              </div>
-            </section>
-          )}
 
           {step === 1 && (
             <div role="radiogroup" aria-labelledby={headingId} className="u-onb__langs">
@@ -364,7 +395,10 @@ function OnboardingFlow() {
             <span />
           )}
           {step < TOTAL ? (
-            <Button variant="primary" size="lg" trailingIcon={<ArrowRight size={18} />} onClick={() => setStep(step + 1)}>
+            <Button variant="primary" size="lg" trailingIcon={<ArrowRight size={18} />} onClick={() => {
+              if (step === 1 && !replay && account.configured && !account.signedIn) setAccountStep(true);
+              else setStep(step + 1);
+            }}>
               {t('common.next')}
             </Button>
           ) : (
