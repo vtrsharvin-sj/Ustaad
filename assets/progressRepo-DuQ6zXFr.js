@@ -1,0 +1,1 @@
+import{bh as r}from"./index-BIOYbt70.js";import"./react-vendor-BT0_tSJm.js";const p="me";function a(){const s=r("progress"),e=r("backups");return{async get(){return await s.get(p)??null},put:t=>s.set(p,t),putBackup:(t,o)=>e.set(t,o),listBackupKeys:()=>e.keys(),getBackup:t=>e.get(t)}}export{a as createIdbProgressRepo};
