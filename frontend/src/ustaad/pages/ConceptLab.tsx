@@ -18,7 +18,7 @@ import {
 import { Card, Dialog } from '../design/components';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useUstaadT } from '../i18n/useUstaadT';
-import { LedLab } from '../components/LedLab';
+import { ConceptExperiment } from './ConceptExperiment';
 import './ConceptLab.css';
 
 const CONCEPTS = [
@@ -45,8 +45,6 @@ export function ConceptLab() {
   const { t } = useUstaadT();
   useDocumentTitle(t('nav.conceptLab'));
   const [active, setActive] = useState<ConceptId | null>(null);
-  const [charge, setCharge] = useState(0);
-  const [transistorOn, setTransistorOn] = useState(false);
   const selected = CONCEPTS.find((item) => item.id === active);
 
   return (
@@ -124,49 +122,7 @@ export function ConceptLab() {
           <div className="u-concept__detail">
             <p className="u-concept__detail-label">{t('conceptLab.explanationLabel')}</p>
             <p className="u-concept__detail-copy">{t(`conceptLab.items.${selected.id}.detail`)}</p>
-            {selected.id === 'resistor' && <LedLab />}
-            {selected.id === 'capacitor' && (
-              <div className="u-concept__model">
-                <div className="u-concept__model-head">
-                  <strong>{t('conceptLab.capacitorModel')}</strong>
-                  <span>{t('conceptLab.chargePercent', { percent: charge })}</span>
-                </div>
-                <div className="u-concept__charge-track" aria-hidden="true">
-                  <span style={{ width: `${charge}%` }} />
-                </div>
-                <label className="u-concept__range-label" htmlFor="u-capacitor-charge">
-                  {t('conceptLab.chargeLabel')}
-                </label>
-                <input
-                  id="u-capacitor-charge"
-                  className="u-concept__range"
-                  type="range"
-                  min="0"
-                  max="100"
-                  value={charge}
-                  onChange={(event) => setCharge(Number(event.currentTarget.value))}
-                />
-                <p className="u-concept__model-note">{t('conceptLab.capacitorNote')}</p>
-              </div>
-            )}
-            {selected.id === 'transistor' && (
-              <div className="u-concept__model">
-                <strong>{t('conceptLab.transistorModel')}</strong>
-                <div className="u-concept__transistor-state" data-on={transistorOn}>
-                  <span className="u-concept__transistor-led" aria-hidden="true" />
-                  <span>{t(transistorOn ? 'conceptLab.transistorOn' : 'conceptLab.transistorOff')}</span>
-                </div>
-                <button
-                  type="button"
-                  className="u-concept__toggle"
-                  aria-pressed={transistorOn}
-                  onClick={() => setTransistorOn((value) => !value)}
-                >
-                  {t(transistorOn ? 'conceptLab.removeBaseSignal' : 'conceptLab.applyBaseSignal')}
-                </button>
-                <p className="u-concept__model-note">{t('conceptLab.transistorNote')}</p>
-              </div>
-            )}
+            <ConceptExperiment key={selected.id} id={selected.id} />
           </div>
         )}
       </Dialog>

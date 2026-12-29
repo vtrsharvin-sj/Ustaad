@@ -1,0 +1,65 @@
+{
+  "en": {
+    "title": "Try the experiment", "visual": "Model output: {{value}}", "reset": "Reset experiment", "on": "On", "off": "Off",
+    "controls": { "resistor": "Resistance", "capacitor": "Time since charging started", "transistor": "Control signal", "diode": "Voltage across diode and series resistor", "led": "Series resistance", "potentiometer": "Knob position", "switch": "Circuit switch", "pwm": "Duty cycle", "sensor": "Light level", "servo": "Target angle", "buzzer": "Tone frequency", "voltage": "Supply voltage", "ground": "Connect the shared ground", "breadboard": "Select a connected column", "microcontroller": "Digital output pin" },
+    "notes": {
+      "resistor": "At 5 V with a 2 V LED drop, increasing resistance reduces current and dims the LED. This model assumes a fixed LED voltage drop.",
+      "capacitor": "Watch the voltage rise quickly at first, then approach 5 V. This RC model uses a one second time constant.",
+      "transistor": "The control signal enables or blocks the load path in this ideal switch model. Real transistors require suitable bias and ratings.",
+      "diode": "Reverse voltage blocks current in this model. Forward current begins near 0.7 V with a 100 Ω series resistor. Breakdown is excluded.",
+      "led": "A red LED with a 2 V drop draws less current as the series resistance increases. Brightness is approximated by current.",
+      "potentiometer": "Move the wiper along an ideal 5 V potentiometer to change its output voltage.",
+      "switch": "A closed switch completes the path. An open switch interrupts current.",
+      "pwm": "Duty cycle is the fraction of each period spent high. The average voltage rises as the high pulse gets wider.",
+      "sensor": "This simplified light sensor maps light level to a 0–5 V signal. Real sensors can have a nonlinear response.",
+      "servo": "The shaft follows the target angle. The model maps 0–180° to a 1–2 ms control pulse. Servo ranges vary.",
+      "buzzer": "Higher frequency means a shorter period and a higher pitch. This model shows the signal for a passive buzzer.",
+      "voltage": "For a fixed 10 Ω load, Ohm’s law gives the current. Higher voltage produces more current in this ideal model.",
+      "ground": "Connecting the reference points gives the two circuits a common 0 V reference. Without it, their signal voltages may be undefined relative to each other.",
+      "breadboard": "The highlighted holes share a metal strip in this simplified breadboard. Different columns are isolated, and real layouts vary.",
+      "microcontroller": "A digital output can be set low or high. This example uses an ideal 5 V board. Check the voltage limits of your actual board."
+    }
+  },
+  "hi": {
+    "title": "प्रयोग आज़माएँ", "visual": "मॉडल का परिणाम: {{value}}", "reset": "प्रयोग रीसेट करें", "on": "चालू", "off": "बंद",
+    "controls": { "resistor": "प्रतिरोध", "capacitor": "चार्जिंग शुरू होने के बाद का समय", "transistor": "नियंत्रण सिग्नल", "diode": "डायोड और सीरीज़ रेज़िस्टर पर वोल्टेज", "led": "सीरीज़ प्रतिरोध", "potentiometer": "नॉब की स्थिति", "switch": "सर्किट स्विच", "pwm": "ड्यूटी साइकिल", "sensor": "रोशनी का स्तर", "servo": "लक्ष्य कोण", "buzzer": "टोन की आवृत्ति", "voltage": "सप्लाई वोल्टेज", "ground": "साझा ग्राउंड जोड़ें", "breadboard": "जुड़ा हुआ कॉलम चुनें", "microcontroller": "डिजिटल आउटपुट पिन" },
+    "notes": {
+      "resistor": "5 V सप्लाई और 2 V LED ड्रॉप पर प्रतिरोध बढ़ाने से करंट घटता है और LED मंद होती है। मॉडल में LED ड्रॉप स्थिर है।",
+      "capacitor": "वोल्टेज पहले तेज़ी से बढ़ता है और फिर 5 V के करीब पहुँचता है। इस RC मॉडल का समय स्थिरांक एक सेकंड है।",
+      "transistor": "नियंत्रण सिग्नल इस आदर्श मॉडल में लोड का रास्ता खोलता या बंद करता है। असली ट्रांजिस्टर की रेटिंग और बायस का ध्यान रखें।",
+      "diode": "इस मॉडल में रिवर्स वोल्टेज करंट रोकता है। 100 Ω सीरीज़ रेज़िस्टर के साथ फॉरवर्ड करंट लगभग 0.7 V से शुरू होता है। ब्रेकडाउन शामिल नहीं है।",
+      "led": "2 V ड्रॉप वाली लाल LED में सीरीज़ प्रतिरोध बढ़ाने से करंट घटता है। यहाँ चमक का अनुमान करंट से लगाया गया है।",
+      "potentiometer": "आदर्श 5 V पोटेंशियोमीटर का वाइपर खिसकाने से आउटपुट वोल्टेज बदलता है।",
+      "switch": "बंद स्विच रास्ता पूरा करता है। खुला स्विच करंट रोकता है।",
+      "pwm": "ड्यूटी साइकिल हर अवधि में हाई रहने का हिस्सा है। पल्स चौड़ी होने पर औसत वोल्टेज बढ़ता है।",
+      "sensor": "यह सरल मॉडल रोशनी को 0–5 V सिग्नल में बदलता है। असली सेंसर की प्रतिक्रिया अलग हो सकती है।",
+      "servo": "शाफ्ट लक्ष्य कोण की ओर जाता है। मॉडल 0–180° को 1–2 ms पल्स से जोड़ता है। असली सर्वो की सीमा अलग हो सकती है।",
+      "buzzer": "अधिक आवृत्ति से अवधि घटती है और स्वर ऊँचा होता है। यह मॉडल पैसिव बज़र का सिग्नल दिखाता है।",
+      "voltage": "स्थिर 10 Ω लोड में ओम के नियम से करंट मिलता है। इस आदर्श मॉडल में अधिक वोल्टेज से अधिक करंट मिलता है।",
+      "ground": "दोनों ग्राउंड जोड़ने पर 0 V का साझा संदर्भ मिलता है। बिना साझा संदर्भ के सिग्नल वोल्टेज अस्पष्ट हो सकते हैं।",
+      "breadboard": "चमकते छेद इस सरल ब्रेडबोर्ड में एक धातु पट्टी से जुड़े हैं। अलग कॉलम अलग हैं। असली बोर्ड का लेआउट जाँचें।",
+      "microcontroller": "डिजिटल आउटपुट लो या हाई हो सकता है। यह आदर्श 5 V बोर्ड है। अपने बोर्ड की वोल्टेज सीमा जाँचें।"
+    }
+  },
+  "ta": {
+    "title": "சோதனையை முயற்சிக்கவும்", "visual": "மாதிரியின் வெளியீடு: {{value}}", "reset": "சோதனையை மீட்டமைக்கவும்", "on": "இயக்கம்", "off": "நிறுத்தம்",
+    "controls": { "resistor": "மின்தடை", "capacitor": "மின்னேற்றம் தொடங்கியதிலிருந்து நேரம்", "transistor": "கட்டுப்பாட்டு சிக்னல்", "diode": "டையோடு மற்றும் தொடர் மின்தடையின் மின்னழுத்தம்", "led": "தொடர் மின்தடை", "potentiometer": "குமிழின் நிலை", "switch": "சுற்று ஸ்விட்ச்", "pwm": "டியூட்டி சைக்கிள்", "sensor": "ஒளியின் அளவு", "servo": "இலக்குக் கோணம்", "buzzer": "ஒலியின் அதிர்வெண்", "voltage": "மூல மின்னழுத்தம்", "ground": "பொது கிரவுண்டை இணைக்கவும்", "breadboard": "இணைக்கப்பட்ட நெடுவரிசையைத் தேர்ந்தெடுங்கள்", "microcontroller": "டிஜிட்டல் வெளியீட்டு பின்" },
+    "notes": {
+      "resistor": "5 V மூலமும் 2 V LED வீழ்ச்சியும் உள்ளபோது மின்தடை அதிகரித்தால் மின்னோட்டமும் ஒளிர்வும் குறையும். LED வீழ்ச்சி நிலையானதாகக் கொள்ளப்படுகிறது.",
+      "capacitor": "மின்னழுத்தம் முதலில் வேகமாக உயர்ந்து பின் 5 V ஐ நெருங்கும். இந்த RC மாதிரியின் நேர மாறிலி ஒரு வினாடி.",
+      "transistor": "கட்டுப்பாட்டு சிக்னல் இந்த இலட்சிய மாதிரியில் சுமையின் பாதையை இயக்கும் அல்லது தடுக்கும். உண்மையான டிரான்சிஸ்டருக்கு சரியான பயாஸ் மற்றும் மதிப்பீடு தேவை.",
+      "diode": "எதிர் மின்னழுத்தம் மின்னோட்டத்தைத் தடுக்கும். 100 Ω தொடர் மின்தடையுடன் சுமார் 0.7 V இல் முன்திசை மின்னோட்டம் தொடங்கும். பிரேக்டவுன் இதில் இல்லை.",
+      "led": "2 V வீழ்ச்சியுள்ள சிவப்பு LED இல் தொடர் மின்தடை அதிகரித்தால் மின்னோட்டம் குறையும். ஒளிர்வு மின்னோட்டத்தின் அடிப்படையில் தோராயமாகக் காட்டப்படுகிறது.",
+      "potentiometer": "5 V இலட்சிய பொட்டென்ஷியோமீட்டரின் வைபரை நகர்த்தினால் வெளியீட்டு மின்னழுத்தம் மாறும்.",
+      "switch": "மூடிய ஸ்விட்ச் பாதையை நிறைவு செய்யும். திறந்த ஸ்விட்ச் மின்னோட்டத்தைத் தடுக்கும்.",
+      "pwm": "ஒவ்வொரு காலத்திலும் உயர் நிலையில் இருக்கும் விகிதமே டியூட்டி சைக்கிள். துடிப்பு அகலமானால் சராசரி மின்னழுத்தம் உயரும்.",
+      "sensor": "இந்த எளிய மாதிரி ஒளியை 0–5 V சிக்னலாக மாற்றும். உண்மையான சென்சாரின் பதில் மாறுபடலாம்.",
+      "servo": "அச்சு இலக்குக் கோணத்தை நோக்கி நகரும். 0–180° ஐ 1–2 ms துடிப்பாக இந்த மாதிரி காட்டுகிறது. உண்மையான வரம்புகள் மாறலாம்.",
+      "buzzer": "அதிர்வெண் அதிகரித்தால் காலம் குறைந்து சுருதி உயரும். இது பாசிவ் பஸரின் சிக்னலைக் காட்டுகிறது.",
+      "voltage": "நிலையான 10 Ω சுமைக்கு ஓமின் விதியால் மின்னோட்டம் கிடைக்கும். அதிக மின்னழுத்தம் அதிக மின்னோட்டத்தைத் தரும்.",
+      "ground": "இரு கிரவுண்டுகளையும் இணைத்தால் பொதுவான 0 V குறிப்பு கிடைக்கும். அது இல்லாமல் சிக்னல் மின்னழுத்தங்கள் தெளிவாக இருக்காது.",
+      "breadboard": "ஒளிரும் துளைகள் இந்த எளிய பிரெட்போர்டில் ஒரே உலோகப் பட்டையால் இணைக்கப்பட்டுள்ளன. வேறு நெடுவரிசைகள் தனித்தவை. உண்மையான அமைப்பைச் சரிபார்க்கவும்.",
+      "microcontroller": "டிஜிட்டல் வெளியீடு குறைந்த அல்லது உயர் நிலையில் இருக்கலாம். இது இலட்சிய 5 V பலகை. உங்கள் பலகையின் மின்னழுத்த வரம்பைச் சரிபார்க்கவும்."
+    }
+  }
+}

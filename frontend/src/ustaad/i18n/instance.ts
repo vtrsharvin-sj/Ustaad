@@ -14,6 +14,7 @@ import i18next, { type i18n } from 'i18next';
 import en from './en.json';
 import hi from './hi.json';
 import ta from './ta.json';
+import experiments from './experiments.json';
 import { loadPrefs, updatePrefs, type PrefLang } from '../services/storage/prefs';
 
 export type UstaadLng = 'en' | 'hi' | 'ta';
@@ -28,9 +29,9 @@ export const ustaadI18n: i18n = i18next.createInstance();
 
 void ustaadI18n.init({
   resources: {
-    en: { translation: en },
-    hi: { translation: hi },
-    ta: { translation: ta },
+    en: { translation: { ...en, conceptLab: { ...en.conceptLab, experiment: experiments.en } } },
+    hi: { translation: { ...hi, conceptLab: { ...hi.conceptLab, experiment: experiments.hi } } },
+    ta: { translation: { ...ta, conceptLab: { ...ta.conceptLab, experiment: experiments.ta } } },
   },
   lng: toLng(loadPrefs().lang),
   fallbackLng: 'en',

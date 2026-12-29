@@ -40,6 +40,11 @@
 .u-concept__range-label { font-size:13px; font-weight:650; }
 .u-concept__range { width:100%; accent-color:var(--u-accent); }
 .u-concept__model-note { margin:0; color:var(--u-text-muted); font-size:13px; line-height:20px; }
+.u-concept__drawing { display:block; width:100%; max-height:190px; border-radius:12px; background:linear-gradient(145deg,#16243a,#101827); }
+.u-concept__experiment-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:14px; font-weight:650; }
+.u-concept__formula { margin:0; padding:9px 12px; border-radius:9px; background:var(--u-surface); color:var(--u-text); font-family:ui-monospace,monospace; font-size:13px; overflow-wrap:anywhere; }
+.u-concept__reset { display:inline-flex; align-items:center; align-self:flex-start; gap:7px; border:0; padding:6px 0; background:transparent; color:var(--u-accent); font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+.u-concept__range { cursor:pointer; min-height:30px; }
 .u-concept__transistor-state { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:650; }
 .u-concept__transistor-led { width:20px; height:20px; flex:none; border-radius:50%; background:#465066; border:2px solid var(--u-border); transition:background .2s,box-shadow .2s; }
 .u-concept__transistor-state[data-on=true] .u-concept__transistor-led { background:#7ce5c4; box-shadow:0 0 18px #7ce5c4aa; }
