@@ -1,0 +1,1 @@
+import{j as s,gn as d}from"./index-Dumdz7Ug.js";import"./react-vendor-uTSBBf6L.js";const u=({tone:e="neutral",icon:a,className:c,children:r,...n})=>s.jsxs("span",{className:d("uc uc-badge",`uc-badge--${e}`,c),...n,children:[a&&s.jsx("span",{className:"uc-badge__icon","aria-hidden":"true",children:a}),r]});export{u as B};
