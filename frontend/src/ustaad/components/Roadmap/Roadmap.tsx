@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Check, Lock } from 'lucide-react';
 import { LEVELS } from '../../core/progression';
@@ -19,12 +19,6 @@ export interface RoadmapProps {
   lessons?: readonly LessonV2[];
 }
 
-/** True when the element is already comfortably on screen, so no scroll is needed. */
-function isInView(el: Element): boolean {
-  const r = el.getBoundingClientRect();
-  const h = window.innerHeight || document.documentElement.clientHeight;
-  return r.top >= 0 && r.bottom <= h && r.left >= 0 && r.right <= (window.innerWidth || 0);
-}
 
 /**
  * The learning path: levels linked by a circuit trace that fills as lessons are completed.
@@ -62,16 +56,6 @@ export function Roadmap({ progress, variant, lessons = LESSONS }: RoadmapProps) 
   };
   const isOpen = (level: number) => overrides[level] ?? defaultOpen(level);
   const toggle = (level: number) => setOverrides((o) => ({ ...o, [level]: !isOpen(level) }));
-
-  // Full page: bring the recommended lesson into view once, if it is not already visible.
-  const scrolled = useRef(false);
-  useEffect(() => {
-    if (variant !== 'full' || scrolled.current || progress.loading) return;
-    scrolled.current = true;
-    const el = rootRef.current?.querySelector<HTMLElement>('[data-recommended="true"]');
-    if (!el || isInView(el)) return;
-    el.scrollIntoView?.({ block: 'center', inline: 'center', behavior: reduced ? 'auto' : 'smooth' });
-  }, [variant, progress.loading, reduced]);
 
   const jumpTo = useCallback(
     (level: number) => {

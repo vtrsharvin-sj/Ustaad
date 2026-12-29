@@ -1,4 +1,15 @@
 {
+  "webUpload": {
+    "title": "Upload to board",
+    "board": "Target board",
+    "usb": "Connect the selected board by USB. Uploading replaces its firmware.",
+    "browser": "Use desktop Chrome or Edge over HTTPS to access Web Serial.",
+    "select": "Select port and upload",
+    "compile": "Compiling for {{board}}…",
+    "uploading": "Uploading… {{percent}}%",
+    "done": "Upload complete.",
+    "failed": "Upload failed."
+  },
   "topicSearch": {
     "label": "Find a topic by meaning",
     "placeholder": "e.g. make an LED blink",
@@ -1148,7 +1159,7 @@
     "dateUnknown": "Completion date unavailable for progress imported from an earlier version.",
     "xp": "Total XP",
     "skills": "Skills mastered",
-    "footer": "Issued by this Ustaad installation. Progress is stored on this device; this certificate is not a verified credential.",
+    "footer": "Issued by Ustaad as a record of learning. This certificate is not a verified credential.",
     "nameLabel": "Name on the certificate",
     "nameHint": "Enter your name to print it on the certificate.",
     "nameSave": "Save name",
@@ -1223,7 +1234,7 @@
   },
   "settings": {
     "title": "Settings",
-    "lead": "Change how Ustaad looks, sounds and teaches. Everything is saved on this device and applies straight away.",
+    "lead": "Choose how Ustaad looks, sounds and teaches. Changes apply immediately.",
     "jump": "Jump to a section",
     "saved": "Saved",
     "profile": {

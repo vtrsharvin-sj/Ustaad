@@ -101,10 +101,15 @@ function AccountGate({ children }: { children: ReactNode }) {
     const unsubscribeProgress = progressStore.subscribe(schedule);
     const unsubscribePrefs = subscribePrefs(schedule);
     const unsubscribeTheme = subscribeTheme(schedule);
-    const timer = window.setInterval(() => void syncNow(), 15000);
+    // Avoid polling from hidden tabs and spread foreground refreshes across clients.
+    const timer = window.setInterval(() => {
+      if (!document.hidden && navigator.onLine) void syncNow();
+    }, 55000 + Math.random() * 10000);
+    window.addEventListener('online', syncNow);
     const onVisible = () => { if (document.visibilityState === 'visible') void syncNow(); };
     document.addEventListener('visibilitychange', onVisible);
     return () => {
+      window.removeEventListener('online', syncNow);
       clearInterval(timer); window.clearTimeout(debounce);
       unsubscribeProgress(); unsubscribePrefs(); unsubscribeTheme();
       syncNowRef.current = null;

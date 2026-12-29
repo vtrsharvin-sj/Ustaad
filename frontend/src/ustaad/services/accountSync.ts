@@ -17,12 +17,13 @@ export interface LearningSnapshot {
   themeMode?: ThemeMode;
 }
 type Token = () => Promise<string | null>;
-interface Remote { revision: number; snapshot: LearningSnapshot | null; points: number }
+const revisions = new WeakMap<LearningSnapshot, number>();
+interface Remote { unchanged?: boolean; revision: number; snapshot: LearningSnapshot | null; points: number }
 
-async function request(token: Token, method: 'GET' | 'PUT', body?: unknown): Promise<Remote> {
+async function request(token: Token, method: 'GET' | 'PUT', body?: unknown, known?: number): Promise<Remote> {
   const session = await token();
   if (!session) throw new Error('Your session expired. Sign in again.');
-  const response = await fetch(`${getApiBase()}/account`, {
+  const response = await fetch(`${getApiBase()}/account` + (known === undefined ? '' : '?known=' + known), {
     method, headers: { Authorization: `Bearer ${session}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
     ...(body ? { body: JSON.stringify(body) } : {}),
     signal: AbortSignal.timeout(15000),
@@ -150,7 +151,8 @@ export async function bootstrapAccount(token: Token): Promise<{ revision: number
       result.progress = { ...result.progress, profile: guest.progress.profile, weeklyGoal: guest.progress.weeklyGoal, onboardedAt: guest.progress.onboardedAt };
     }
   }
-  const saved = await request(token, 'PUT', { revision: remote.revision, snapshot: result });
+  const saved = sameData(result, remote.snapshot) ? remote :
+    await request(token, 'PUT', { revision: remote.revision, snapshot: result });
   await apply(result);
   if (guest) {
     localStorage.setItem(marker, JSON.stringify({
@@ -160,6 +162,7 @@ export async function bootstrapAccount(token: Token): Promise<{ revision: number
     }));
   }
   await baselines.set('account-sync-base', result);
+  revisions.set(result, saved.revision);
   return { revision: saved.revision, snapshot: result };
 }
 
@@ -171,12 +174,14 @@ export async function pushAccount(token: Token, revision: number, snapshot: Lear
 /** Pull changes from other devices and upload this device's changes using the server revision. */
 export async function syncAccount(token: Token, base: LearningSnapshot): Promise<LearningSnapshot> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const remote = await request(token, 'GET');
+    const remote = await request(token, 'GET', undefined, revisions.get(base));
+    if (remote.unchanged) remote.snapshot = base;
+    let revision = remote.revision;
     const local = await localSnapshot();
     const merged = remote.snapshot ? mergeAccountChanges(base, local, remote.snapshot) : local;
     try {
       if (!sameData(merged, remote.snapshot)) {
-        await request(token, 'PUT', { revision: remote.revision, snapshot: merged });
+        revision = await pushAccount(token, remote.revision, merged);
       }
     } catch (e) {
       if (e instanceof Error && e.message === 'conflict') continue;
@@ -186,7 +191,8 @@ export async function syncAccount(token: Token, base: LearningSnapshot): Promise
     const current = await localSnapshot();
     const rebased = mergeAccountChanges(local, current, merged);
     if (!sameData(current, rebased)) await apply(rebased, true);
-    await kv<LearningSnapshot>('backups').set('account-sync-base', merged);
+    if (!sameData(base, merged)) await kv<LearningSnapshot>('backups').set('account-sync-base', merged);
+    revisions.set(merged, revision);
     return merged;
   }
   throw new Error('conflict');

@@ -185,3 +185,30 @@
 [data-theme=dark] .u-upload-dialog {background:#20233a;color:#f2f3ff}
 .u-upload-actions {display:flex;justify-content:flex-end;gap:.5rem}
 .u-upload-actions button:disabled {opacity:.55;cursor:not-allowed}
+
+/* Shared page rhythm and interactive states */
+:root[data-theme=dark] {
+  --u-bg:#101328; --u-surface:#191e39; --u-surface-2:#242b48; --u-border:#3c4565;
+  --u-primary:#b9c4ff; --u-text-muted:#bfc8e1; --lab-orange:#ffa363;
+}
+[data-theme=dark] .u-shell .u-side,[data-theme=dark] .u-shell .u-top {background:#12162e}
+.u-shell .u-main :is(.u-page__title,.u-lp__title,.u-sec__title) {letter-spacing:-.035em;text-wrap:balance}
+.u-shell .u-main :is(.u-page__lead,.u-lp__lead) {text-wrap:pretty;line-height:1.6}
+.u-shell .u-side .u-nav__item {border-radius:12px;min-height:44px}
+.u-shell .u-side .u-nav__item.is-active::before {background:var(--lab-orange);border-radius:9px}
+.u-shell .u-main .u-mc {border-radius:18px}
+.u-shell .u-main :is(.u-set__section,.u-mc,.u-pcard) {box-shadow:var(--u-shadow-1)}
+.u-shell .u-main .u-mc[data-status=current] {border-inline-start:4px solid var(--lab-orange)}
+.u-root .u-tutor__stepdot:disabled {cursor:not-allowed;opacity:.42}
+.u-root :is(a,button,input,select,textarea):focus-visible {outline:3px solid var(--u-focus);outline-offset:3px}
+@media (prefers-reduced-motion:no-preference) {
+  .u-shell .u-main > :first-child {animation:ustaad-page-enter .26s ease-out}
+  @keyframes ustaad-page-enter {from{opacity:.35;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .u-shell :is(.u-nav__item,.u-cm__row,.u-topic-search a,.u-am__tile) {transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease}
+  @media(hover:hover) { .u-shell :is(.u-cm__row,.u-topic-search a,.u-am__tile):hover {transform:translateY(-2px);box-shadow:var(--u-shadow-2)} }
+}
+
+.u-target-board {display:grid;gap:8px;font-weight:600}
+.u-target-board select {padding:12px;border:1px solid var(--u-border);border-radius:10px;background:var(--u-surface);color:var(--u-text);font:inherit}
+
+[data-theme=light] .u-root .u-dash .u-cm__eyebrow {color:#264462}

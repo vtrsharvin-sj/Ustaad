@@ -257,7 +257,8 @@ export const CodeEditor = ({ ustaad = false }: { ustaad?: boolean }) => {
           if (activeFileId) setFileContent(activeFileId, value || '');
         }}
         options={{
-          minimap: { enabled: true },
+          minimap: { enabled: !ustaad },
+          lineNumbersMinChars: ustaad ? 3 : 5,
           fontSize,
           ...(ustaad ? { ...USTAAD_EDITOR_OPTIONS, fontSize: ustaadFontSize, lineHeight: Math.round(ustaadFontSize * 1.55) } : {}),
           automaticLayout: true,

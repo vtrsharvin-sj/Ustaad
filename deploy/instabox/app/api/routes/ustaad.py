@@ -222,7 +222,7 @@ async def health():
     else:
         available, reason = True, None
     out: dict = {"ustaad": "ok", "ai_available": available,
-                 "products": ["sarvam-105b-conversations", "bulbul:v4-flash", "saaras:v4", "mayura:v1", "sarvam-prism"]}
+                 "products": ["sarvam-105b-conversations", "bulbul:v4-flash", "saaras:v4", "mayura:v1", "sarvam-prism", "embeddinggemma-2"]}
     if reason:
         out["reason"] = reason
     return out
@@ -401,6 +401,58 @@ async def score_quiz(req: ScoreQuizRequest):
     except Exception as e:
         logger.warning("Prism error, using keyword fallback: %s", type(e).__name__)
         return _keyword_score(req.answer, req.expected_keywords)
+
+
+# Cache one public curriculum only. Queries and learner data never enter the cache.
+_search_index = None
+
+
+class SearchDocument(_Strict):
+    id: str = Field(min_length=1, max_length=30, pattern=r"^l[0-9]+$")
+    text: str = Field(min_length=1, max_length=700)
+
+
+class TopicSearchRequest(_Strict):
+    query: str = Field(min_length=2, max_length=200)
+    documents: list[SearchDocument] = Field(min_length=1, max_length=50)
+
+
+@ai.post("/topic-search")
+async def topic_search(req: TopicSearchRequest):
+    """Rank the supplied course topics using Token Factory embeddings."""
+    if not KEY:
+        return _not_configured()
+    global _search_index
+    try:
+        inputs = ["task: search result | query: " + req.query] + [
+            "title: " + d.id + " | text: " + d.text for d in req.documents
+        ]
+        catalog = tuple(inputs[1:])
+        cached = _search_index
+        reuse = cached is not None and cached[0] == catalog and _clock() < cached[1]
+        if reuse:
+            inputs = inputs[:1]
+        async with _client() as c:
+            r = await c.post(f"{SARVAM}/v2/embeddings", headers=hdr(),
+                             json={"model": "embeddinggemma-2", "input": inputs})
+        r.raise_for_status()
+        rows = sorted(r.json()["data"], key=lambda x: x["index"])
+        if len(rows) != len(inputs) or [x["index"] for x in rows] != list(range(len(inputs))):
+            raise ValueError("Invalid embedding indices")
+        vectors = [x["embedding"] for x in rows]
+        if reuse:
+            vectors.extend(cached[2])
+        query = vectors[0]
+        if not query or any(len(v) != len(query) for v in vectors):
+            raise ValueError("Invalid embedding dimensions")
+        scores = [sum(a * b for a, b in zip(query, v)) for v in vectors[1:]]
+        ranked = sorted(zip(req.documents, scores), key=lambda pair: pair[1], reverse=True)
+        if not reuse and len(catalog) == 50:
+            _search_index = (catalog, _clock() + 3600, vectors[1:])
+        _note_upstream_ok()
+        return {"ids": [d.id for d, _ in ranked[:8]], "model": "embeddinggemma-2"}
+    except Exception as e:
+        return _map_exception(e)
 
 
 # Must stay last: include_router copies the routes registered so far.

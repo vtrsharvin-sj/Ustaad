@@ -1,4 +1,5 @@
 """Authenticated learning snapshots. Identity is derived only from verified Clerk JWTs."""
+from contextlib import closing
 import json
 import os
 import sqlite3
@@ -62,8 +63,12 @@ def points_for(snapshot: dict) -> int:
 
 
 @router.get("")
-def read_account(user: str = Depends(current_user)):
-    with connect() as db:
+def read_account(user: str = Depends(current_user), known: int | None = None):
+    with closing(connect()) as db, db:
+        if known is not None:
+            current = db.execute("SELECT revision FROM accounts WHERE user_id=?", (user,)).fetchone()
+            if current and current[0] == known:
+                return {"revision": known, "unchanged": True}
         row = db.execute("SELECT revision,snapshot,points FROM accounts WHERE user_id=?", (user,)).fetchone()
     return {"revision": row[0], "snapshot": json.loads(row[1]), "points": row[2]} if row else {"revision": 0, "snapshot": None, "points": 0}
 
@@ -74,7 +79,7 @@ def write_account(data: SnapshotWrite, user: str = Depends(current_user)):
     if len(encoded.encode("utf-8")) > 7_000_000:
         raise HTTPException(413, "Snapshot too large")
     points = points_for(data.snapshot)
-    with connect() as db:
+    with closing(connect()) as db, db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT revision FROM accounts WHERE user_id=?", (user,)).fetchone()
         revision = row[0] if row else 0

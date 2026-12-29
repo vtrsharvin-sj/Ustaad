@@ -1,4 +1,6 @@
+import os
 from fastapi import FastAPI, Request
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from app.api.routes.ustaad import router
@@ -7,7 +9,8 @@ from app.accounts import router as account_router
 
 app = FastAPI(title="Ustaad Tutor API", docs_url=None, redoc_url=None, openapi_url=None)
 # The public demo has a shared limit because all visitors use one provider account.
-budget = SlidingWindowLimiter(limit=60, window=3600)
+app.add_middleware(GZipMiddleware, minimum_size=1500, compresslevel=4)
+budget = SlidingWindowLimiter(limit=int(os.getenv("USTAAD_AI_PER_HOUR", "60")), window=3600)
 @app.middleware("http")
 async def protect_provider(request: Request, call_next):
     if request.url.path.startswith("/api/ustaad/") and request.url.path != "/api/ustaad/health" and request.method == "POST":
@@ -42,15 +45,15 @@ class CompileRequest(BaseModel):
             raise ValueError("Duplicate filenames")
         return self
 
-compile_budget = SlidingWindowLimiter(limit=20, window=3600)
+compile_budget = SlidingWindowLimiter(limit=int(os.getenv("USTAAD_AVR_PER_HOUR", "20")), window=3600)
 compile_lock = asyncio.Lock()
 
 @app.post("/api/compile/avr")
 async def compile_avr(data: CompileRequest):
     if data.board not in {"arduino:avr:uno","arduino:avr:nano:cpu=atmega328","arduino:avr:mega"}:
         return JSONResponse({"success":False,"error":"Unsupported board","stdout":"","stderr":""}, status_code=422)
-    allowed, retry = compile_budget.allow("shared")
-    if not allowed or compile_lock.locked():
+    allowed, retry = (False, 2) if compile_lock.locked() else compile_budget.allow("shared")
+    if not allowed:
         return JSONResponse({"success":False,"error":"Compiler busy. Try again later.","stdout":"","stderr":""}, status_code=429, headers={"Retry-After":str(max(1,retry))})
     name = "ustaad-build-" + uuid.uuid4().hex
     async with compile_lock:
@@ -74,13 +77,13 @@ async def compile_avr(data: CompileRequest):
         except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
             return JSONResponse({"success":False,"error":"Compiler unavailable or timed out","stdout":"","stderr":""}, status_code=503)
 
-esp_budget = SlidingWindowLimiter(limit=6, window=3600)
+esp_budget = SlidingWindowLimiter(limit=int(os.getenv("USTAAD_ESP_PER_HOUR", "6")), window=3600)
 @app.post("/api/compile/esp32")
 async def compile_esp32(data: CompileRequest):
     if data.board != "esp32:esp32:esp32":
         return JSONResponse({"success":False,"error":"Unsupported ESP32 board"}, status_code=422)
-    allowed, retry = esp_budget.allow("shared")
-    if not allowed or compile_lock.locked():
+    allowed, retry = (False, 2) if compile_lock.locked() else esp_budget.allow("shared")
+    if not allowed:
         return JSONResponse({"success":False,"error":"Compiler busy. Try again later."}, status_code=429, headers={"Retry-After":str(max(1,retry))})
     name = "ustaad-esp-" + uuid.uuid4().hex
     async with compile_lock:

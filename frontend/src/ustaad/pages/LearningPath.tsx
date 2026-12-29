@@ -1,5 +1,7 @@
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Search, X, Lock, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { localizeLesson } from '../lessons/localize';
 import { Link } from 'react-router-dom';
 import { LESSONS } from '../lessons';
 import { searchTopics } from '../services/api';
@@ -12,13 +14,30 @@ import { progressStore } from '../services/progressStore';
 import './LearningPath.css';
 
 function TopicSearch({ progress }: { progress: ProgressView }) {
-  const { t } = useUstaadT();
+  const { t, lng } = useUstaadT();
   const [query, setQuery] = useState('');
   const [ids, setIds] = useState<string[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [fallback, setFallback] = useState(false);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
+  function change(value: string) {
+    request.current?.abort();
+    setBusy(false);
+    setFallback(false);
+    setIds(null);
+    setQuery(value);
+  }
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const local = query.trim().length < 2 ? null : LESSONS.map(l => {
+    const translated = localizeLesson(l, lng);
+    const titles = [l.title, translated.title].join(' ').toLowerCase();
+    const body = [l.tagline, translated.tagline, ...l.skills].join(' ').toLowerCase();
+    const score = String(l.num) === query.trim() ? 100 : words.reduce((sum, w) =>
+      sum + (titles.includes(w) ? 3 : body.includes(w) ? 1 : 0), 0);
+    return { id: l.id, score };
+  }).filter(x => x.score > 0).sort((a,b) => b.score - a.score).slice(0, 8).map(x => x.id);
+  const hits = ids ?? local;
   async function submit(e: FormEvent) {
     e.preventDefault();
     const q = query.trim();
@@ -31,14 +50,10 @@ function TopicSearch({ progress }: { progress: ProgressView }) {
     try {
       const result = await searchTopics(q, LESSONS.map(l => ({
         id: l.id, text: (l.title + '. ' + l.tagline + '. ' + l.skills.join(', ')).slice(0, 700),
-      })), { signal: controller.signal });
+      })), { signal: controller.signal, timeoutMs: 8000 });
       if (!controller.signal.aborted) setIds(result);
     } catch {
       if (!controller.signal.aborted) {
-        const words = q.toLowerCase().split(/\s+/);
-        setIds(LESSONS.map(l => ({ l, score: words.filter(w =>
-          (l.title + ' ' + l.tagline + ' ' + l.skills.join(' ')).toLowerCase().includes(w)).length }))
-          .filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 8).map(x => x.l.id));
         setFallback(true);
       }
     } finally {
@@ -49,20 +64,26 @@ function TopicSearch({ progress }: { progress: ProgressView }) {
     <form onSubmit={submit} role="search">
       <label htmlFor="topic-search">{t('topicSearch.label')}</label>
       <div className="u-topic-search__row">
-        <input id="topic-search" type="search" value={query} maxLength={200}
-          placeholder={t('topicSearch.placeholder')} onChange={e => setQuery(e.target.value)} />
+        <Search size={18} aria-hidden="true" />
+        <input id="topic-search" type="text" value={query} maxLength={200}
+          placeholder={t('topicSearch.placeholder')} onChange={e => change(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') change(''); }} />
+        {query && <button type="button" aria-label={t('projects.clearSearch')} onClick={() => { change(''); document.getElementById('topic-search')?.focus(); }}><X size={17} /></button>}
         <button type="submit" disabled={busy || query.trim().length < 2}>{busy ? t('topicSearch.busy') : t('topicSearch.go')}</button>
       </div>
     </form>
     <div aria-live="polite">
-      {ids && <><p>{fallback ? t('topicSearch.local') : t('topicSearch.results')}</p>
-        {ids.length === 0 && <p>{t('topicSearch.empty')}</p>}
-        <ul>{ids.map(id => {
+      {hits && <><p>{fallback || !ids ? t('topicSearch.local') : t('topicSearch.results')}</p>
+        {hits.length === 0 && <p>{t('topicSearch.empty')}</p>}
+        <ul>{hits.map(id => {
           const l = LESSONS.find(item => item.id === id);
           if (!l) return null;
-          return <li key={id}>{progress.isLevelUnlocked(l.level)
-            ? <Link to={'/learn/' + l.id}>{l.title}</Link>
-            : <span>{l.title} · {t('path.state.locked')}</span>}</li>;
+          const locked = progress.lessonState(l) === 'locked';
+          const Icon = locked ? Lock : progress.completed.has(id) ? CheckCircle2 : ArrowUpRight;
+          const label = <><b>{String(l.num).padStart(2, '0')}</b><span>{localizeLesson(l, lng).title}
+            <small>{t('levels.' + l.level)}{locked && ' · ' + t('path.state.locked')}</small></span><Icon size={17} aria-hidden="true" /></>;
+          const step = progress.recommended?.lessonId === id ? progress.recommended.step : 0;
+          return <li key={id}>{locked ? <div>{label}</div> :
+            <Link to={'/learn/' + id + '?step=' + step}>{label}</Link>}</li>;
         })}</ul></>}
     </div>
   </section>;
