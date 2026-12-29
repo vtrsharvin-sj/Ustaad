@@ -63,3 +63,52 @@
  .u-concept__section-head { align-items:flex-start; }
 }
 @media(prefers-reduced-motion:reduce) { .u-concept__charge-track span,.u-concept__transistor-led { transition:none; } }
+
+/* Match the learning dashboard's warm paper, violet and mint palette. */
+.u-concept {
+  --concept-ink:var(--u-text);
+  --concept-art:#9cafff;
+  --u-concept-art-chip:#242e50;
+  --concept-tile:color-mix(in srgb,var(--u-primary) 16%,var(--u-surface));
+}
+:root[data-theme='light'] .u-concept {
+  --concept-art:#4650a6;
+  --u-concept-art-chip:#fff3d5;
+  --concept-tile:#e8eaff;
+}
+.u-concept__head {
+  position:relative; isolation:isolate; overflow:hidden; align-items:center;
+  justify-content:space-between; padding:clamp(22px,3vw,38px);
+  border:1px solid var(--u-border); border-radius:22px;
+  background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--concept-art) 22%,transparent) 1px,transparent 1.5px) right top/17px 17px,
+    linear-gradient(115deg,var(--u-surface) 12%,var(--u-surface-2) 75%);
+}
+.u-concept__head-copy { position:relative; z-index:1; min-width:0; }
+.u-concept__hero-icon { width:44px; height:44px; margin-bottom:12px; border-radius:13px; background:var(--concept-tile); color:var(--u-primary); }
+.u-concept__title { font-size:clamp(30px,3.1vw,46px); line-height:1.13; letter-spacing:-.04em; }
+.u-concept__eyebrow { letter-spacing:.07em; }
+.u-concept__lead { max-width:54ch; }
+.u-concept__hero-art { flex:0 1 300px; width:28%; min-width:170px; color:var(--concept-art); }
+.u-concept__hero-pulse { transform-origin:160px 81px; animation:concept-pulse 3s ease-in-out infinite; }
+@keyframes concept-pulse { 0%,100% { opacity:.55; transform:scale(.78) } 50% { opacity:1; transform:scale(1.12) } }
+.u-concept__feature { border-radius:18px; border:1px solid var(--u-border); }
+.u-concept__model-choice { border-radius:12px; }
+.u-concept__item { border-radius:16px; transition:transform var(--u-dur-fast) var(--u-ease),border-color var(--u-dur-fast) var(--u-ease),box-shadow var(--u-dur-fast) var(--u-ease); }
+.u-concept__grid li:nth-child(4n+1) { --concept-tile:color-mix(in srgb,#ffad68 18%,var(--u-surface)); --tile-ink:var(--u-xp-ink); }
+.u-concept__grid li:nth-child(4n+2) { --concept-tile:color-mix(in srgb,#57cba4 18%,var(--u-surface)); --tile-ink:var(--u-success); }
+.u-concept__grid li:nth-child(4n+3) { --concept-tile:color-mix(in srgb,#818cf8 20%,var(--u-surface)); --tile-ink:var(--u-primary); }
+.u-concept__grid li:nth-child(4n) { --concept-tile:color-mix(in srgb,#53bde8 17%,var(--u-surface)); --tile-ink:var(--u-accent); }
+.u-concept__grid .u-concept__item-icon { background:var(--concept-tile); color:var(--tile-ink); }
+.u-concept__learn { display:inline-flex; align-items:center; gap:5px; }
+:root[data-theme='light'] .u-concept__head { border:1.5px solid #182143; box-shadow:3px 3px 0 #182143; background:radial-gradient(circle at 1px 1px,#5f66a02b 1px,transparent 1.5px) right top/17px 17px,linear-gradient(115deg,#fffdf6,#f0edff 72%,#d9efff); }
+:root[data-theme='light'] .u-concept__grid .u-concept__item:hover { border-color:#3945ae; box-shadow:3px 3px 0 #3945ae; }
+:root[data-theme='dark'] .u-concept__head { border-color:#364260; background:radial-gradient(circle at 1px 1px,#acb9ff2b 1px,transparent 1.5px) right top/17px 17px,linear-gradient(115deg,#151c34,#252b50); }
+/* Dialogs render in a portal, so style the experiment directly. */
+:root[data-theme='light'] .u-concept__drawing { background:linear-gradient(145deg,#edf0ff,#e0f3f9); }
+:root[data-theme='light'] .u-concept__drawing [stroke='#94a3b8'],
+:root[data-theme='light'] .u-concept__drawing [stroke='#64748b'] { stroke:#52637d; }
+:root[data-theme='light'] .u-concept__drawing [stroke='#63d6bc'] { stroke:#11745f; }
+:root[data-theme='light'] .u-concept__drawing [fill='#63d6bc'] { fill:#11745f; }
+.u-concept__model :is(button,input):focus-visible { outline:2px solid var(--u-focus); outline-offset:3px; }
+@media(max-width:700px) { .u-concept__hero-art { display:none; } }
+@media(prefers-reduced-motion:reduce) { .u-concept__hero-pulse { animation:none; } .u-concept__item { transition:none; } }
