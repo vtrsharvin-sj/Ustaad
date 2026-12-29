@@ -168,12 +168,19 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
   useEffect(() => {
     bodyRef.current?.scrollTo?.({ top: 0 });
   }, [lesson?.id, step, tr.heading]);
-  const lastMsgId = chat.messages[chat.messages.length - 1]?.id;
+  const lastMsg = chat.messages[chat.messages.length - 1];
   useEffect(() => {
-    if (!lastMsgId && quiz.status === 'idle') return;
+    if (!lastMsg) return;
     const el = bodyRef.current;
     el?.scrollTo?.({ top: el.scrollHeight, behavior: reducedMotion ? 'auto' : 'smooth' });
-  }, [lastMsgId, chat.messages.length, quiz.status, reducedMotion]);
+  }, [lastMsg, reducedMotion]);
+
+  useEffect(() => {
+    if (quiz.status !== 'right' && quiz.status !== 'wrong') return;
+    bodyRef.current?.querySelector('.ustaad-feedback')?.scrollIntoView?.({
+      block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  }, [quiz.status, reducedMotion]);
 
   // ── Step narration (only an explicit start/goto may auto-narrate; a reload restores silently) ──
   const showTokRef = useRef(0);
@@ -353,7 +360,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
     satisfied: liveHere ? live.satisfied : 0,
     total: liveHere ? live.total : 0,
   });
-  const lastMsg = chat.messages[chat.messages.length - 1];
+
   const avatar: AvatarState =
     chat.busy || translating ? 'thinking'
       : compileError || hasMistakes || quiz.status === 'wrong' || (lastMsg?.failed && lastMsg.tone === 'bad') ? 'concerned'

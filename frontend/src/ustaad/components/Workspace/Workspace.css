@@ -113,7 +113,8 @@
 .u-ws__meta-step { flex: 0 0 auto; font-weight: 600; color: var(--u-text); }
 .u-ws__bar-m { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--u-border); }
 .u-ws__bar-m > span { display: block; height: 100%; background: var(--u-accent); }
-.u-ws { position: relative; }
+/* Keep header menus above the simulator canvas and its toolbars. */
+.u-ws { position: relative; z-index: 100; }
 
 /* Help dialog */
 .u-help { display: grid; gap: 20px; font-size: 15px; line-height: 24px; }
