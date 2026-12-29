@@ -4,7 +4,7 @@
 //     accepted answers.
 //   - practical: correct only when the circuit validator reports `complete`.
 //   - open: graded by Prism in services/quizGrading.ts; this module holds the keyword fallback it uses.
-// Assessments (several questions) pass at 60%.
+// Assessments (several questions) pass at 100%.
 import type { Quiz } from './types';
 export type GradeMode = 'deterministic' | 'ai' | 'keyword';
 /** A learner's answer: an option id or typed text, several ids (find-the-mistake), or a validator result. */
@@ -21,7 +21,7 @@ export interface GradeResult {
 }
 /** A quiz that may carry sub-questions (module assessments). */
 export type AssessmentQuiz = Quiz & { questions?: Quiz[] };
-export const PASS_THRESHOLD = 0.6;
+export const PASS_THRESHOLD = 1;
 const CHOICE_KINDS: ReadonlySet<Quiz['kind']> = new Set(['mcq', 'truefalse', 'identify', 'findMistake']);
 const TEXT_KINDS: ReadonlySet<Quiz['kind']> = new Set(['predict', 'fillCode']);
 export const isChoiceKind = (k: Quiz['kind']): boolean => CHOICE_KINDS.has(k);
@@ -108,7 +108,7 @@ export interface AssessmentResult {
 /**
  * Grade a module assessment. `answers[i]` belongs to `questions[i]`. `preGraded` supplies verdicts decided
  * elsewhere (an AI-graded open answer, a validator-graded practical question); otherwise open questions use the
- * keyword check. The pass mark is 60%.
+ * keyword check. The pass mark is 100%.
  */
 export function gradeAssessment(
   questions: readonly Quiz[],

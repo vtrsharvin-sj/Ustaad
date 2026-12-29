@@ -14,6 +14,7 @@ vi.mock('../../ustaad/services/lessonLauncher', () => ({
   openLessonPicker: () => {},
 }));
 
+import { progressStore } from '../../ustaad/services/progressStore';
 import { createLessonSession, lessonSession, type SessionDeps } from '../../ustaad/services/lessonSession';
 import { useLessonSession } from '../../ustaad/hooks/useLessonSession';
 import { ErrorBoundary } from '../../ustaad/components/ErrorBoundary';
@@ -35,7 +36,9 @@ const Probe: React.FC = () => {
 
 let host: HTMLDivElement;
 let root: Root;
-beforeEach(() => {
+beforeEach(async () => {
+  await progressStore.init();
+  await progressStore.recordEvents([{ k: 'lesson', key: 'l1' }]);
   loads.length = 0;
   host = document.createElement('div');
   document.body.appendChild(host);
@@ -49,6 +52,12 @@ afterEach(() => {
 const flush = () => act(async () => { await Promise.resolve(); });
 
 describe('lesson session mount timing', () => {
+  it('rejects a direct jump over an unfinished topic before loading its workspace', async () => {
+    const before = lessonSession.getSnapshot();
+    await lessonSession.start('l16', 2);
+    expect(lessonSession.getSnapshot()).toBe(before);
+    expect(loads).toHaveLength(0);
+  });
   it('a panel mounted after start shows the lesson, not the welcome screen', async () => {
     const started = lessonSession.start('l1');
     await flush();

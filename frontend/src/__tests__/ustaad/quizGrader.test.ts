@@ -112,10 +112,10 @@ describe('gradeQuiz (async)', () => {
 });
 describe('gradeAssessment', () => {
   const qs = [mcq, tf, ident, mistake, fill];
-  it('passes at exactly 60% and reports per-question results', () => {
-    expect(PASS_THRESHOLD).toBe(0.6);
+  it('requires correction at 60% and reports per-question results', () => {
+    expect(PASS_THRESHOLD).toBe(1);
     const r = gradeAssessment(qs, ['b', 'true', 'led', 'w2', 'LOW']);
-    expect(r).toMatchObject({ correctCount: 3, total: 5, passed: true, failedIndexes: [3, 4] });
+    expect(r).toMatchObject({ correctCount: 3, total: 5, passed: false, failedIndexes: [3, 4] });
     expect(r.score).toBeCloseTo(0.6);
     expect(r.results.map((x) => x.correct)).toEqual([true, true, true, false, false]);
   });

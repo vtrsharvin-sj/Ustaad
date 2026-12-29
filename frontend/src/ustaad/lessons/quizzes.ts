@@ -1,6 +1,6 @@
 // Structured quizzes for all 50 topics, keyed by lesson id. The v1 lesson data is not edited:
 // every entry names the quiz step it belongs to and getQuiz checks that against the lesson.
-// Module assessments (l10, l20, l30, l40, l50) carry `questions` and pass at 60%.
+// Module assessments (l10, l20, l30, l40, l50) carry `questions` and pass at 100%.
 import type { Quiz } from '../core/types';
 import { getLesson } from './index';
 import { getStepCircuit } from './circuits';
@@ -42,7 +42,7 @@ const practical = (lessonId: string, stepIndex: number, prompt: string, b: Base)
   return { kind: 'practical', prompt, circuit: spec, explanation: b.why, concept: b.concept, retryHint: b.retry, reviewConceptStep: b.review ?? 0 };
 };
 const assessment = (concept: string, intro: string, why: string, questions: Quiz[]): Quiz => ({
-  kind: questions[0].kind, prompt: intro, explanation: why, concept, questions, passThreshold: 0.6,
+  kind: questions[0].kind, prompt: intro, explanation: why, concept, questions, passThreshold: 1,
   retryHint: 'Review the topics you missed in this module, then try the questions again.',
 });
 
@@ -69,7 +69,7 @@ export const QUIZZES: Record<string, Entry> = {
   l9: E(2, fill('Serial.begin(___);  // the speed used in this sketch', '9600', ['9600'],
     { concept: 'Serial baud rate', why: 'This sketch uses 9600 baud. The Serial Monitor must be set to the same speed or the text looks scrambled.', retry: 'Look at the Serial.begin() line in the topic sketch.', review: 1 })),
   l10: E(3, assessment('Module 1: First Circuit',
-    'Answer all questions. You need at least 60% to pass this module assessment.',
+    'Answer all questions. You need at least 100% to pass this module assessment.',
     'This checks the LED, resistor, wiring and the basic sketch functions from Topics 1 to 9.',
     [
       mcq('Why does an LED need a resistor?', ['To make it brighter', 'To limit the current so it does not burn out', 'To change its colour'], 1,
@@ -102,7 +102,7 @@ export const QUIZZES: Record<string, Entry> = {
   l19: E(3, mcq('What does analogRead() return when the input is 5V?', ['255', '1023', '5'], 1,
     { concept: 'ADC range', why: 'The Arduino ADC is 10 bits, so it returns 0 for 0V up to 1023 for 5V.', retry: 'A 10-bit number has 1024 values, starting at 0.' })),
   l20: E(3, assessment('Module 2: Inputs, Loops and Timing',
-    'Answer all questions. You need at least 60% to pass this module assessment.',
+    'Answer all questions. You need at least 100% to pass this module assessment.',
     'This checks buttons, loops, arrays, state machines and timing from Topics 11 to 19.',
     [
       predict('With the default timing (red 3 s, yellow 1 s, green 2 s), how long is one full traffic light cycle?', ['5 seconds', '6 seconds', '7 seconds'], 1,
@@ -133,7 +133,7 @@ export const QUIZZES: Record<string, Entry> = {
   l29: E(4, mcq('What is the normal angle range of a hobby servo?', ['0 to 90 degrees', '0 to 180 degrees', '0 to 360 degrees'], 1,
     { concept: 'Servo range', why: 'A standard hobby servo turns through about half a circle, 0 to 180 degrees.', retry: 'It cannot spin a full circle.', review: 1 })),
   l30: E(3, assessment('Module 3: Analog Output and Motion',
-    'Answer all questions. You need at least 60% to pass this module assessment.',
+    'Answer all questions. You need at least 100% to pass this module assessment.',
     'This checks the knob, PWM, sound, RGB and servo topics from Topics 19 to 29.',
     [
       fill('int angle = map(value, 0, 1023, 0, ___);', '180', ['180'],
@@ -166,7 +166,7 @@ export const QUIZZES: Record<string, Entry> = {
   l39: E(3, identify('Which sensor detects motion by sensing infrared heat from people?', ['PIR', 'LDR', 'NTC thermistor'], 0,
     { concept: 'PIR sensor', why: 'A PIR (passive infrared) sensor detects changes in infrared heat from warm bodies. An LDR measures light and an NTC measures temperature.', retry: 'Passive infrared: it senses heat, it does not send anything out.' })),
   l40: E(3, assessment('Module 4: Sensors',
-    'Answer all questions. You need at least 60% to pass this module assessment.',
+    'Answer all questions. You need at least 100% to pass this module assessment.',
     'This checks the thermistor, LDR, ultrasonic, PIR and DHT22 topics from Topics 31 to 39.',
     [
       identify('Which part measures both temperature and humidity?', ['NTC thermistor', 'LDR', 'DHT22'], 2,
@@ -202,7 +202,7 @@ export const QUIZZES: Record<string, Entry> = {
   l49: E(3, fill('if (motion ___ dark) { digitalWrite(13, HIGH); }  // both must be true', '&&', ['&&', 'and'],
     { concept: 'Combining conditions', why: '&& means AND: the result is true only when both sides are true.', retry: 'Which operator means "and" in C++?' })),
   l50: E(3, assessment('Module 5: Projects and Planning',
-    'Answer all questions. You need at least 60% to pass this module assessment.',
+    'Answer all questions. You need at least 100% to pass this module assessment.',
     'This checks conditions, planning and testing from the project topics 41 to 49.',
     [
       predict('motion is true and dark is false. What does (motion && dark) give?', ['true', 'false', 'It does not compile'], 1,

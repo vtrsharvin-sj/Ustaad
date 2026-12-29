@@ -32,7 +32,8 @@ function TopicRow({ lesson, state, current, progress }: { lesson: LessonV2; stat
   const { t, lng } = useUstaadT();
   const loc = localizeLesson(lesson, lng);
   const Icon = STATE_ICON[state];
-  const statusText = t(`lesson.status.${state}`);
+  const required = progress.recommended && progress.recommended.lessonId;
+  const statusText = state === 'locked' && required ? t('finishFirst', { num: Number(required.slice(1)) }) : t(`lesson.status.${state}`);
   const body = (
     <>
       <span className={`u-cm__state u-cm__state--${state}`} aria-hidden="true">

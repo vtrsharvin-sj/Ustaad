@@ -84,7 +84,7 @@ export interface Quiz {
   reviewConceptStep?: number;
   /**
    * Module assessments only. When present, the learner answers every question and passes with at
-   * least `passThreshold` (0..1, default 0.6) of them correct. The fields above then describe the
+   * least `passThreshold` (0..1, default 1) of them correct. The fields above then describe the
    * assessment as a whole and `kind` repeats the first question's kind.
    */
   questions?: Quiz[];

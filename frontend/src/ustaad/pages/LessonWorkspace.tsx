@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { UstaadAIPanel } from '../../components/ustaad/UstaadPanel';
 import type { WorkspaceMode as EditorWorkspaceMode } from '../../pages/EditorPage';
+import { useProgress } from '../hooks/useProgress';
 import { AppShell } from '../components/AppShell/AppShell';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { OfflineBanner } from '../components/AppShell/OfflineBanner';
@@ -300,12 +301,19 @@ function Workspace({ lesson }: { lesson: LessonV2 }) {
 export function LessonWorkspace() {
   const { lessonId = '' } = useParams();
   const lesson = getLesson(lessonId);
+  const progress = useProgress();
   if (!lesson) {
     return (
       <AppShell>
         <NotFound />
       </AppShell>
     );
+  }
+  if (progress.loading) return <div role="status" aria-busy="true" />;
+  if (progress.error) return <Navigate to="/" replace />;
+  if (progress.lessonState(lesson) === 'locked') {
+    const next = progress.recommended;
+    return <Navigate replace to={next ? `/learn/${next.lessonId}?step=${next.step}` : '/learn'} />;
   }
   return (
     <UstaadProviders>

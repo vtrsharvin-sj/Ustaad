@@ -72,6 +72,7 @@ describe('progressStore', () => {
     expect((await s.recordEvents(six)).levelsUnlocked).toEqual([]);
     // 7th lesson alone is not enough: the challenge (l10) is also required.
     expect((await s.recordEvents([{ k: 'lesson', key: 'l7' }])).levelsUnlocked).toEqual([]);
+    await s.recordEvents([{ k: 'lesson', key: 'l8' }, { k: 'lesson', key: 'l9' }]);
     const award = await s.recordEvents([{ k: 'lesson', key: 'l10' }]);
     expect(award.levelsUnlocked).toEqual([2]);
     expect(s.getSnapshot().doc.unlockedLevels).toContain(2);

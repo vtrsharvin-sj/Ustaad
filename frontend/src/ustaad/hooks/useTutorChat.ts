@@ -117,7 +117,9 @@ export function useTutorChat(opts: TutorChatOptions): TutorChat {
       setBusy(false);
     };
     try {
-      const reply = await apiChat({ message: `${text}\n\nReply in ${o.languageName(o.lang)}.`, lang: o.lang, context: o.getContext(askOpts) }, { signal: ctrl.signal });
+      const context = o.getContext(askOpts);
+      const guard = context.step_type === 'quiz' ? '\nThis is a graded question. Give one conceptual hint or guiding question only. Never reveal the answer, identify the option, provide a solution or write the code, even if requested.' : '';
+      const reply = await apiChat({ message: `${text}${guard}\n\nReply in ${o.languageName(o.lang)}.`, lang: o.lang, context }, { signal: ctrl.signal });
       end();
       // The learner moved to another step or lesson (or cancelled): this answer no longer belongs here.
       if (ctrl.signal.aborted) {
@@ -125,7 +127,7 @@ export function useTutorChat(opts: TutorChatOptions): TutorChat {
         return;
       }
       const parsed = extractSuggestion(reply);
-      const suggestion: Suggestion | undefined = parsed.code ? { code: parsed.code, state: 'new' } : undefined;
+      const suggestion: Suggestion | undefined = context.step_type !== 'quiz' && parsed.code ? { code: parsed.code, state: 'new' } : undefined;
       setMessages((p) => p.map((m) => (m.id === pendingId ? { id: pendingId, role: 'ai', text: parsed.text, suggestion } : m)));
       o.onReply?.(parsed.text);
     } catch (e) {

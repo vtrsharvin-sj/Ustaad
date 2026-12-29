@@ -76,15 +76,15 @@ describe('Learning Path page', () => {
 
     expect(levelEl(1).getAttribute('data-status')).toBe('current');
     expect(guidance(1)).toBeNull();
-    expect(guidance(2)).toBe('Complete 7 more Module 1 topics and the Module 1 assessment (Topic 10)');
-    expect(guidance(5)).toBe('Complete 7 more Module 4 topics and the Module 4 assessment (Topic 40)');
+    expect(guidance(2)).toBe('Complete 9 more Module 1 topics and the Module 1 assessment (Topic 10)');
+    expect(guidance(5)).toBe('Complete 9 more Module 4 topics and the Module 4 assessment (Topic 40)');
     for (const n of [2, 3, 4, 5]) expect(levelEl(n).getAttribute('data-status')).toBe('locked');
   });
 
   it('shows the guidance in the selected language', async () => {
     await setUstaadLanguage('ta-IN');
     await render(<LearningPath />);
-    const expected = ustaadI18n.t('lesson.unlock.both', { count: 7, level: 1, num: 10, lng: 'ta-IN' });
+    const expected = ustaadI18n.t('lesson.unlock.both', { count: 9, level: 1, num: 10, lng: 'ta-IN' });
     expect(guidance(2)).toContain(expected);
   });
 
@@ -93,7 +93,7 @@ describe('Learning Path page', () => {
     expect(host.querySelectorAll('section[data-level]')).toHaveLength(2);
     expect(host.querySelectorAll('article.ulc')).toHaveLength(10);
     expect(levelEl(2).querySelector('article')).toBeNull();
-    expect(guidance(2)).toBe('Complete 7 more Module 1 topics and the Module 1 assessment (Topic 10)');
+    expect(guidance(2)).toBe('Complete 9 more Module 1 topics and the Module 1 assessment (Topic 10)');
     expect(host.querySelector('a[href="/learn"]')?.textContent).toContain('View full path');
   });
 
@@ -102,18 +102,18 @@ describe('Learning Path page', () => {
     await render(<LearningPath />);
     await complete(['l1', 'l2', 'l3']);
     const req = unlockRequirements(2, progressStore.getSnapshot().doc, LESSONS);
-    expect(req.lessonsNeeded).toBe(4);
-    expect(guidance(2)).toBe('Complete 4 more Module 1 topics and the Module 1 assessment (Topic 10)');
-    expect(levelEl(2).querySelector('.u-rm__reqs')?.textContent).toContain('3 of 7 Module 1 topics');
+    expect(req.lessonsNeeded).toBe(6);
+    expect(guidance(2)).toBe('Complete 6 more Module 1 topics and the Module 1 assessment (Topic 10)');
+    expect(levelEl(2).querySelector('.u-rm__reqs')?.textContent).toContain('3 of 9 Module 1 topics');
     // Next lesson is l4, and it is the one highlighted.
     expect(host.querySelector('[data-recommended="true"]')?.getAttribute('data-topic-id')).toBe('l4');
 
-    await complete(['l4', 'l5', 'l6', 'l7']);
+    await complete(['l4', 'l5', 'l6', 'l7', 'l8', 'l9']);
     expect(guidance(2)).toBe('Complete the Module 1 assessment (Topic 10)');
     await complete(['l10']);
     expect(levelEl(2).getAttribute('data-status')).not.toBe('locked');
     expect(guidance(2)).toBeNull();
-    expect(guidance(3)).toBe('Complete 7 more Module 2 topics and the Module 2 assessment (Topic 20)');
+    expect(guidance(3)).toBe('Complete 9 more Module 2 topics and the Module 2 assessment (Topic 20)');
   });
 
   it('a finished level is marked completed and its collapse control reports state', async () => {

@@ -81,7 +81,7 @@ describe('quiz feedback', () => {
     await click(q('[data-testid="check-answer"]'));
     expect(q('[data-testid="quiz-feedback"]')!.getAttribute('data-correct')).toBe('false');
     expect(q('[data-testid="quiz-retry-hint"]')!.textContent).toContain('one-time configuration');
-    expect(q('[data-testid="quiz-explanation"]')!.textContent).toContain('setup() runs one time');
+    expect(q('[data-testid="quiz-explanation"]')).toBeNull();
     expect(q('[data-testid="quiz-xp"]')).toBeNull();
     expect(q('[data-testid="quiz-why"]')).not.toBeNull(); // AI is available: the optional chip is offered
     await click(q('[data-testid="quiz-retry"]'));
@@ -113,7 +113,7 @@ describe('module assessment in the tutor', () => {
     await flush();
     await click(q('[data-testid="assessment-next"]'));
   };
-  it('fails first, restarts, then passes at 80% and awards the quiz XP once', async () => {
+  it('fails first, restarts, and withholds XP at 80% when the practical is incomplete', async () => {
     await open('l10');
     await act(async () => { markUnavailable('insufficient_credits'); });
     expect(q('[data-testid="assessment-position"]')!.textContent).toBe('Question 1 of 5');
@@ -140,9 +140,8 @@ describe('module assessment in the tutor', () => {
     await click(q('[data-testid="quiz-submit"]'));
     await click(q('[data-testid="assessment-next"]'));
     expect(q('[data-testid="assessment-score"]')!.textContent).toContain('4 of 5');
-    await vi.waitFor(() => expect(q('[data-testid="quiz-xp"]')!.getAttribute('data-xp')).toBe('10'));
-    expect(quizEvents('l10')).toHaveLength(1);
-    expect(lessonSession.getSnapshot().machine.done[quizStep('l10')]).toBe(true);
+    expect(quizEvents('l10')).toHaveLength(0);
+    expect(lessonSession.getSnapshot().machine.done[quizStep('l10')]).toBe(false);
     expect(api.scoreQuiz).not.toHaveBeenCalled();
   });
 });

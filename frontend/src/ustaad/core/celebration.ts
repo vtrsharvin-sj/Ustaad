@@ -3,7 +3,7 @@
 import type { ProgressDoc } from '../services/storage/types';
 import {
   completedLessonIds,
-  isLevelUnlocked,
+
   LESSONS_PER_LEVEL_REQUIRED,
   recommendedTarget,
   unlockRequirements,
@@ -16,7 +16,7 @@ export interface ModuleStatus {
   total: number;
   /** done / total in [0, 1]. */
   fraction: number;
-  /** Topics needed before the next module opens (7). */
+  /** Topics needed before the next module opens (9 plus assessment). */
   required: number;
   assessmentId: string | null;
   assessmentNum: number | null;
@@ -57,12 +57,6 @@ export function moduleStatus(doc: ProgressDoc, lessons: readonly ProgLesson[], l
  * nothing is open.
  */
 export function nextTopicAfter(doc: ProgressDoc, lessons: readonly ProgLesson[], lessonId: string): ProgLesson | null {
-  const here = lessons.find((l) => l.id === lessonId);
-  const done = completedLessonIds(doc);
-  const open = (l: ProgLesson) => l.id !== lessonId && !done.has(l.id) && isLevelUnlocked(l.level, doc, lessons);
-  const sorted = [...lessons].sort((a, b) => a.num - b.num);
-  const later = here ? sorted.find((l) => l.num > here.num && open(l)) : undefined;
-  if (later) return later;
   const target = recommendedTarget(doc, lessons, null);
   const fallback = target ? lessons.find((l) => l.id === target.lessonId) : undefined;
   return fallback && fallback.id !== lessonId ? fallback : null;

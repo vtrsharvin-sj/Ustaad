@@ -84,7 +84,7 @@ function referenceEligible(doc: ProgressDoc, lessons: ProgLesson[]): Set<number>
     const inLevel = lessons.filter((l) => l.level === n);
     const count = inLevel.filter((l) => done.has(l.id)).length;
     const chDone = inLevel.some((l) => l.isChallenge && done.has(l.id));
-    if (count >= 7 && chDone) out.add(n + 1);
+    if (count === inLevel.length && chDone) out.add(n + 1); else break;
   }
   return out;
 }
@@ -99,10 +99,10 @@ function build(doc: ProgressDoc, events: ProgressEvent[], lessons: ProgLesson[])
   return { final: cur, steps };
 }
 
-const TAG = 'Feature: ustaad-learning-platform, Property 8: Level unlock rule is a sticky reference model, independent of XP';
+const TAG = 'Feature: ustaad-learning-platform, Property 8: Level unlock rule is a sequential reference model, independent of XP';
 
 describe(TAG, () => {
-  it('unlocked = stored ∪ eligible (reference), eligibility reference matches, requirements agree', () => {
+  it('unlocked = eligible (reference), eligibility reference matches, requirements agree', () => {
     assertProperty(
       fc.property(arbCase(), ({ lessons, events, bulk, stored }) => {
         const doc0 = emptyDoc([1, ...stored.filter((x) => x !== 1)]);
@@ -110,7 +110,7 @@ describe(TAG, () => {
         const { final } = build(doc0, all, lessons);
         const ref = referenceEligible(final, lessons);
         expect(new Set(eligibleLevels(final, lessons))).toEqual(ref);
-        const expected = new Set([...doc0.unlockedLevels, ...ref]);
+        const expected = new Set(ref);
         expect(new Set(unlockedLevels(final, lessons))).toEqual(expected);
         for (let level = 1; level <= 5; level++) {
           expect(unlockRequirements(level, final, lessons).satisfied).toBe(ref.has(level));
@@ -124,7 +124,7 @@ describe(TAG, () => {
     assertProperty(
       fc.property(arbCase(), ({ lessons, events, bulk, stored }) => {
         let prev = new Set(unlockedLevels(emptyDoc([1, ...stored.filter((x) => x !== 1)]), lessons));
-        let prevStored = new Set([1, ...stored]);
+        let prevStored = new Set([1]);
         const doc0 = emptyDoc([1, ...stored.filter((x) => x !== 1)]);
         const { steps } = build(doc0, [...bulkEvents(lessons, bulk), ...events], lessons);
         for (const s of steps) {
@@ -150,7 +150,7 @@ describe(TAG, () => {
         const c = build(doc0, flipped, lessons).final;
         expect(unlockedLevels(b, lessons)).toEqual(unlockedLevels(a, lessons));
         expect(unlockedLevels(c, lessons)).toEqual(unlockedLevels(a, lessons));
-        expect(a.unlockedLevels).toEqual(b.unlockedLevels);
+        expect(withUnlocks(a, lessons).unlockedLevels).toEqual(withUnlocks(b, lessons).unlockedLevels);
         expect(a.unlockedLevels).toEqual(c.unlockedLevels);
       }),
     );
@@ -163,7 +163,7 @@ describe(TAG, () => {
         const elig = new Set(eligibleLevels(final, lessons));
         for (let level = 1; level <= 5; level++) {
           const r = unlockRequirements(level, final, lessons);
-          const empty = r.lessonsNeeded === 0 && r.challengeDone;
+          const empty = level === 1 || (lessons.filter(l => l.level < level).every(l => final.events.some(e => e.k === 'lesson' && e.key === l.id)) && r.challengeDone && elig.has(level - 1));
           expect(r.satisfied).toBe(empty);
           expect(empty).toBe(elig.has(level));
         }
@@ -171,14 +171,14 @@ describe(TAG, () => {
     );
   });
 
-  it('real lessons: completing 7 lessons incl. the challenge of a level unlocks the next, and it stays unlocked', () => {
+  it('real lessons: completing 10 lessons incl. the challenge of a level unlocks the next, and it stays unlocked', () => {
     let doc = emptyDoc();
     for (let n = 1; n <= 4; n++) {
       const inLevel = LESSONS.filter((l) => l.level === n);
       const challenge = inLevel.find((l) => l.isChallenge)!;
       expect(challenge).toBeTruthy();
-      const six = inLevel.filter((l) => !l.isChallenge).slice(0, 6);
-      for (const l of six) doc = withUnlocks(addEvent(doc, { k: 'lesson', key: l.id, at: AT }), LESSONS);
+      const nine = inLevel.filter((l) => !l.isChallenge);
+      for (const l of nine) doc = withUnlocks(addEvent(doc, { k: 'lesson', key: l.id, at: AT }), LESSONS);
       expect(unlockedLevels(doc, LESSONS)).not.toContain(n + 1);
       doc = withUnlocks(addEvent(doc, { k: 'lesson', key: challenge.id, at: AT }), LESSONS);
       expect(unlockedLevels(doc, LESSONS)).toContain(n + 1);

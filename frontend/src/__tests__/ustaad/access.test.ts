@@ -5,8 +5,6 @@ import { lessonState, completedLessonIds, unlockedLevels, type ProgLesson } from
 import { topicStatus } from '../../ustaad/components/Roadmap/TopicList';
 import type { ProgressDoc } from '../../ustaad/services/storage/types';
 
-// Topic access: a topic is reachable exactly when its module is unlocked by the rule
-// (>= 7 topics of the previous module and its assessment; sticky; module 1 always).
 const AT = '2025-01-15T10:00:00.000Z';
 const docWith = (ids: string[], stored: number[] = [1]): ProgressDoc => ({
   schema: 2,
@@ -17,12 +15,12 @@ const docWith = (ids: string[], stored: number[] = [1]): ProgressDoc => ({
 });
 
 /** Reference model, written independently of progression.ts. */
-function modelUnlocked(done: Set<string>, stored: number[]): Set<number> {
-  const out = new Set<number>([1, ...stored]);
+function modelUnlocked(done: Set<string>): Set<number> {
+  const out = new Set<number>([1]);
   for (let n = 1; n < 5; n++) {
     const inLevel = LESSONS.filter((l) => l.level === n && done.has(l.id)).length;
     const assess = LESSONS.find((l) => l.level === n && l.isChallenge)!;
-    if (inLevel >= 7 && done.has(assess.id)) out.add(n + 1);
+    if (inLevel === 10 && done.has(assess.id)) out.add(n + 1); else break;
   }
   return out;
 }
@@ -39,19 +37,19 @@ describe('topic access follows module unlocks', () => {
     }
   });
 
-  it('reaches every topic exactly when its module is unlocked', () => {
+  it('requires every earlier topic regardless of stored flags', () => {
     fc.assert(
       fc.property(arbDone, arbStored, (ids, stored) => {
         const doc = docWith(ids, stored);
-        const unlocked = modelUnlocked(new Set(ids), stored);
+        const unlocked = modelUnlocked(new Set(ids));
         expect(new Set(unlockedLevels(doc, LESSONS))).toEqual(unlocked);
         for (const l of LESSONS as ProgLesson[]) {
           const state = lessonState(l, doc, LESSONS, null);
           const reachable = topicStatus(state, false) !== 'locked';
           const done = completedLessonIds(doc).has(l.id);
-          // Completed topics stay reachable for review; otherwise reachability is the module rule.
-          expect(reachable).toBe(done || unlocked.has(l.level));
-          if (!done) expect(state === 'locked').toBe(!unlocked.has(l.level));
+          const ready = LESSONS.filter(x => x.num < l.num).every(x => ids.includes(x.id));
+          expect(reachable).toBe(ready);
+          if (ready && done) expect(state).toBe('completed');
         }
       }),
       { numRuns: 200 },
@@ -74,7 +72,7 @@ describe('topic access follows module unlocks', () => {
 
   it('keeps module 1 open and module 2 closed for a new learner', () => {
     const doc = docWith([]);
-    expect(LESSONS.filter((l) => l.level === 1).every((l) => lessonState(l, doc, LESSONS, null) !== 'locked')).toBe(true);
+    expect(LESSONS.filter(l => lessonState(l, doc, LESSONS, null) !== 'locked').map(l => l.num)).toEqual([1]);
     expect(LESSONS.filter((l) => l.level > 1).every((l) => lessonState(l, doc, LESSONS, null) === 'locked')).toBe(true);
   });
 });

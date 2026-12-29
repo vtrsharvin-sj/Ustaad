@@ -47,12 +47,12 @@ describe('lesson states', () => {
         for (const lesson of LESSONS) {
           const s = lessonState(lesson, doc, LESSONS, last, { teacherMode });
           const completed = done.has(lesson.id);
-          const unlocked = isLevelUnlocked(lesson.level, doc, LESSONS, { teacherMode });
+          const unlocked = isLevelUnlocked(lesson.level, doc, LESSONS, { teacherMode }) && (teacherMode || LESSONS.every(x => x.num >= lesson.num || done.has(x.id)));
           const isLast = last?.id === lesson.id;
           // Exactly one state.
           expect(valid).toContain(s);
-          expect(s === 'completed').toBe(completed);
-          expect(s === 'locked').toBe(!completed && !unlocked);
+          expect(s === 'completed').toBe(completed && unlocked);
+          expect(s === 'locked').toBe(!unlocked);
           expect(s === 'active').toBe(isLast && !completed && unlocked);
           expect(s === 'available').toBe(!completed && unlocked && !isLast);
           if (teacherMode) expect(s).not.toBe('locked');

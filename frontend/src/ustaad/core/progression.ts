@@ -26,7 +26,7 @@ export interface ViewOpts {
 
 export type LessonState = 'completed' | 'active' | 'available' | 'locked';
 
-export const LESSONS_PER_LEVEL_REQUIRED = 7;
+export const LESSONS_PER_LEVEL_REQUIRED = 9;
 export const LEVELS = [1, 2, 3, 4, 5] as const;
 export const XP_STEP = 5;
 export const XP_STEP_ASSISTED = 2;
@@ -80,37 +80,28 @@ export function completedLessonIds(doc: ProgressDoc): Set<string> {
 
 function completedInLevel(level: number, doc: ProgressDoc, lessons: readonly ProgLesson[]): number {
   const done = completedLessonIds(doc);
-  return lessons.filter((l) => l.level === level && done.has(l.id)).length;
+  return lessons.filter((l) => l.level === level && !l.isChallenge && done.has(l.id)).length;
 }
 
 function challengeOf(level: number, lessons: readonly ProgLesson[]): ProgLesson | undefined {
   return lessons.find((l) => l.level === level && l.isChallenge);
 }
 
-/** {1} union {N+1 : >= 7 completed lessons in level N and level N's challenge completed}. */
+/** Require a continuous sequence of complete modules. Imported unlock flags are never proof. */
 export function eligibleLevels(doc: ProgressDoc, lessons: readonly ProgLesson[]): number[] {
-  const out = new Set<number>([1]);
+  const levels = [1];
   const done = completedLessonIds(doc);
   for (const n of LEVELS) {
-    if (n >= LEVELS[LEVELS.length - 1]) continue;
-    const ch = challengeOf(n, lessons);
-    if (
-      completedInLevel(n, doc, lessons) >= LESSONS_PER_LEVEL_REQUIRED &&
-      ch !== undefined &&
-      done.has(ch.id)
-    ) {
-      out.add(n + 1);
-    }
+    const group = lessons.filter(l => l.level === n);
+    if (n === 5 || !group.some(l => l.isChallenge) || !group.every(l => done.has(l.id))) break;
+    levels.push(n + 1);
   }
-  return [...out].sort((a, b) => a - b);
+  return levels;
 }
 
-/** Stored (sticky) union eligible, sorted and de-duplicated. */
-export function unlockedLevels(doc: ProgressDoc, lessons: readonly ProgLesson[]): number[] {
-  return [...new Set([1, ...doc.unlockedLevels, ...eligibleLevels(doc, lessons)])].sort((a, b) => a - b);
-}
+export const unlockedLevels = eligibleLevels;
 
-/** Returns a doc whose stored unlockedLevels has grown to include eligible levels. Same doc if no growth. */
+/** Returns a doc whose stored unlockedLevels matches actual eligibility. Same doc if no growth. */
 export function withUnlocks(doc: ProgressDoc, lessons: readonly ProgLesson[]): ProgressDoc {
   const next = unlockedLevels(doc, lessons);
   const cur = [...new Set(doc.unlockedLevels)].sort((a, b) => a - b);
@@ -132,7 +123,7 @@ export interface UnlockRequirements {
   level: number;
   /** null for level 1. */
   prevLevel: number | null;
-  /** max(0, 7 - completed lessons in prevLevel). */
+  /** max(0, 9 - completed lessons in prevLevel). */
   lessonsNeeded: number;
   challengeDone: boolean;
   challengeLessonId: string | null;
@@ -158,7 +149,7 @@ export function unlockRequirements(
     lessonsNeeded,
     challengeDone,
     challengeLessonId: ch?.id ?? null,
-    satisfied: lessonsNeeded === 0 && challengeDone,
+    satisfied: isLevelUnlocked(level, doc, lessons),
   };
 }
 
@@ -171,7 +162,9 @@ export function lessonState(
   lastLesson: LastLesson | null | undefined,
   opts: ViewOpts = {},
 ): LessonState {
-  if (completedLessonIds(doc).has(lesson.id)) return 'completed';
+  const done = completedLessonIds(doc);
+  if (!opts.teacherMode && lessons.some(l => l.num < lesson.num && !done.has(l.id))) return 'locked';
+  if (done.has(lesson.id)) return 'completed';
   if (!isLevelUnlocked(lesson.level, doc, lessons, opts)) return 'locked';
   if (lastLesson && lastLesson.id === lesson.id) return 'active';
   return 'available';
@@ -190,7 +183,7 @@ export function recommendedTarget(
   const done = completedLessonIds(doc);
   if (lastLesson) {
     const l = lessons.find((x) => x.id === lastLesson.id);
-    if (l && !done.has(l.id) && isLevelUnlocked(l.level, doc, lessons, opts)) {
+    if (l && !done.has(l.id) && lessonState(l, doc, lessons, lastLesson, opts) !== 'locked') {
       return { lessonId: l.id, step: lastLesson.step };
     }
   }

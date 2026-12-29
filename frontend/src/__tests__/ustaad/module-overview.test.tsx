@@ -65,7 +65,7 @@ describe('module overview', () => {
     const m2 = mod(2);
     expect(m2.getAttribute('data-status')).toBe('locked');
     expect(m2.querySelector('a.u-mc__cta')).toBeNull();
-    expect(m2.querySelector('.u-rm__lock-text')?.textContent).toBe('Complete 7 more Module 1 topics and the Module 1 assessment (Topic 10)');
+    expect(m2.querySelector('.u-rm__lock-text')?.textContent).toBe('Complete 9 more Module 1 topics and the Module 1 assessment (Topic 10)');
     expect(m2.getAttribute('data-assessment')).toBe('notStarted');
   });
 
@@ -84,12 +84,14 @@ describe('module overview', () => {
     const m1 = mod(1);
     expect(row('l1').getAttribute('data-status')).toBe('completed');
     expect(row('l4').getAttribute('data-status')).toBe('current');
-    expect(row('l5').getAttribute('data-status')).toBe('available');
+    expect(row('l5').getAttribute('data-status')).toBe('locked');
     expect(m1.querySelector('.u-mc__facts')?.textContent).toContain('30% complete');
     expect(m1.querySelector('a.u-mc__cta')?.textContent).toContain('Continue module');
-    expect(m1.getAttribute('data-assessment')).toBe('available');
+    expect(m1.getAttribute('data-assessment')).toBe('notStarted');
     expect(row('l10').textContent).toContain('Module assessment');
-    await complete(['l4', 'l5', 'l6', 'l7', 'l10']);
+    await complete(['l4', 'l5', 'l6', 'l7', 'l8', 'l9']);
+    expect(m1.getAttribute('data-assessment')).toBe('available');
+    await complete(['l10']);
     expect(m1.getAttribute('data-assessment')).toBe('passed');
     expect(mod(2).getAttribute('data-status')).not.toBe('locked');
   });

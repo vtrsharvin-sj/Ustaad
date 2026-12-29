@@ -13,7 +13,9 @@ import {
   type ProgressEvent as MachineProgressEvent,
 } from '../core/lessonMachine';
 import type { LessonV2 } from '../core/types';
-import { getLesson } from '../lessons';
+import { getLesson, LESSONS } from '../lessons';
+import { lessonState } from '../core/progression';
+import { isTeacherMode } from './teacherMode';
 import { getStepCircuit } from '../lessons/circuits';
 import { loadPrefs, updatePrefs } from './storage/prefs';
 import { topicWorkspace } from './topicWorkspace';
@@ -39,6 +41,7 @@ export interface SessionSnapshot {
 }
 
 export interface SessionDeps {
+  canStart?(lesson: LessonV2): boolean;
   getLesson(id: string): LessonV2 | undefined;
   /** Put the topic on the canvas. isStale turns true once a newer start has taken over. */
   loadWorkspace(lesson: LessonV2, isStale?: () => boolean): Promise<boolean>;
@@ -64,6 +67,10 @@ export function registerProjectFlusher(fn: Flusher | null): void {
 }
 
 export const realDeps: SessionDeps = {
+  canStart(lesson) {
+    const { loading, error, doc } = progressStore.getSnapshot();
+    return !loading && !error && lessonState(lesson, doc, LESSONS, null, { teacherMode: isTeacherMode() }) !== 'locked';
+  },
   getLesson,
   loadWorkspace: (lesson, isStale) => topicWorkspace.load(lesson, isStale),
   resetWorkspace: (lesson) => topicWorkspace.reset(lesson),
@@ -189,7 +196,7 @@ export function createLessonSession(deps: SessionDeps) {
   /** Start a lesson. Resolves when its circuit is loaded (or the start was superseded). */
   async function start(lessonId: string, step = 0): Promise<void> {
     const lesson = deps.getLesson(lessonId);
-    if (!lesson) return;
+    if (!lesson || deps.canStart?.(lesson) === false) return;
     const requestId = ++requestCounter;
     progressReady = !deps.readProgress;
     interrupt();
@@ -277,7 +284,7 @@ export function createLessonSession(deps: SessionDeps) {
     if (machine.activeLessonId) return;
     const saved = deps.readSaved();
     const lesson = saved && deps.getLesson(saved.id);
-    if (!saved || !lesson) return;
+    if (!saved || !lesson || deps.canStart?.(lesson) === false) return;
     const requestId = ++requestCounter;
     progressReady = !deps.readProgress;
     const n = lesson.steps.length;
@@ -353,7 +360,7 @@ export function createLessonSession(deps: SessionDeps) {
 }
 
 export const lessonSession = createLessonSession(realDeps);
-lessonSession.restore();
+if (realDeps.readSaved()) void progressStore.init().then(() => lessonSession.restore());
 // Dev-only handle so browser tests can feed objective events (wire/compile/run sources arrive in Phase 4).
 if (import.meta.env.DEV && typeof window !== 'undefined') {
   (window as unknown as { __ustaadSession?: typeof lessonSession }).__ustaadSession = lessonSession;

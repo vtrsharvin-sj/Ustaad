@@ -33,11 +33,12 @@ export interface ModuleCompleteViewProps {
   onClose(): void;
   onStart(topicId: string): void;
   onCertificate(): void;
+  onModuleCertificate?(): void;
   /** Route of the certificate page, or null while it does not exist. */
   certificateRoute: string | null;
 }
 
-export function ModuleCompleteView({ completion: c, onClose, onStart, onCertificate, certificateRoute }: ModuleCompleteViewProps) {
+export function ModuleCompleteView({ completion: c, onClose, onStart, onCertificate, onModuleCertificate, certificateRoute }: ModuleCompleteViewProps) {
   const { t } = useUstaadT();
   const kind = milestoneKind(c);
   if (!kind) return null;
@@ -69,9 +70,14 @@ export function ModuleCompleteView({ completion: c, onClose, onStart, onCertific
           {t('complete.module.start', { n: unlockedModule })}
         </Button>
       ) : null}
+      {canCertificate && finishedModule !== null && onModuleCertificate && kind === 'course' && (
+        <Button onClick={onModuleCertificate} data-testid="final-module-certificate">
+          {t('moduleCertificate', { n: finishedModule })}
+        </Button>
+      )}
       {canCertificate && kind !== 'course' && (
-        <Button variant="secondary" onClick={onCertificate} data-testid="module-complete-certificate">
-          {t('complete.module.certificate')}
+        <Button variant="primary" onClick={onCertificate} data-testid="module-complete-certificate">
+          {t('moduleCertificate', { n: finishedModule })}
         </Button>
       )}
     </>
@@ -121,6 +127,10 @@ export function ModuleComplete() {
       certificateRoute={CERTIFICATE_ROUTE}
       onClose={() => topicCompletion.dismissDialog()}
       onStart={(id) => { topicCompletion.dismissDialog(); navigate(`/learn/${id}`); }}
+      onModuleCertificate={() => {
+        topicCompletion.dismissDialog();
+        navigate(`/certificate?module=${c.moduleCompleted}`);
+      }}
       onCertificate={() => {
         topicCompletion.dismissDialog();
         if (CERTIFICATE_ROUTE) navigate(c.courseCompleted || c.moduleCompleted === null

@@ -123,12 +123,12 @@ describe('Dashboard', () => {
     await render(<Dashboard />);
     await act(async () => {
       await progressStore.init();
-      updatePrefs({ lastLesson: { id: 'l4', step: 4 } });
+      updatePrefs({ lastLesson: { id: 'l1', step: 0 } });
     });
     expect(progressStore.getSnapshot().doc.events).toHaveLength(0);
-    expect(host.querySelector('.u-hero__resume')?.textContent).toMatch(/Resume at step 5 of 5/);
+    expect(host.querySelector('.u-hero__resume')?.textContent).toMatch(/Resume at step 1 of 4/);
     expect(text()).not.toContain('You have not started yet');
-    expect(cta()?.getAttribute('href')).toContain('/learn/l4');
+    expect(cta()?.getAttribute('href')).toContain('/learn/l1');
   });
   it('shows a loading skeleton, not zeros, while progress loads', async () => {
     function Loading() {

@@ -41,7 +41,7 @@ function LessonCard({lesson,onSelect,disabled,done,locked}:{lesson:LessonV2;onSe
   return (
     <button disabled={disabled||locked} onClick={()=>onSelect(lesson)}
       onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)}
-      title={locked ? `Finish 7 topics and the assessment of the previous module to unlock ${LEVEL_INFO[lesson.level].label}` : loc.tagline}
+      title={locked ? 'Complete earlier topics first' : loc.tagline}
       style={{display:'flex',flexDirection:'column',gap:6,padding:'14px 16px',textAlign:'left',position:'relative',
         background:active?`color-mix(in srgb,${color} 10%,var(--color-bg-inset))`:'var(--color-bg-inset)',
         border:`1px solid ${active?color:done?`${color}80`:'var(--color-border-default)'}`,
@@ -163,7 +163,7 @@ export const InterimLessonPicker: React.FC<InterimLessonPickerProps> = ({isOpen,
         <div style={{maxWidth:1040,margin:'0 auto',display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(230px,1fr))',gap:12}}>
           {lessonsInLevel.map(l=>(
             <LessonCard key={l.id} lesson={l} onSelect={handleSelect} disabled={loading!==null}
-              done={progress.completed.has(l.id)} locked={!levelUnlocked}/>
+              done={progress.completed.has(l.id)} locked={progress.lessonState(l) === 'locked'}/>
           ))}
         </div>
       </div>

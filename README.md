@@ -25,7 +25,7 @@ Sarvam AI beside the canvas. Built for the Sarvam Year-End Hackathon 2026 (track
   even when the translation service is unreachable.
 - **Quizzes and progress.** Five question kinds, graded on the device where the answer is exact and by Sarvam
   Prism for open answers. XP: 5 per step (2 with the solution), 10 per quiz, 20 per topic, each earned once.
-  Module N+1 opens after 7 topics of module N and its assessment. Achievements, a weekly goal, a streak and a
+  Complete all nine topics in order and correct every assessment question to earn a module certificate and unlock the next module. Achievements, a weekly goal, a streak and a
   printable certificate.
 - **My Projects and the Circuit Playground.** Build your own circuits with the full simulator. Projects have
   thumbnails, autosave with crash recovery, import and export in Velxio's `.vlx` format, and six starter

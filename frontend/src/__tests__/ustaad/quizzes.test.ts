@@ -110,12 +110,12 @@ describe('structured quizzes', () => {
     }
     expect(found).toEqual(['l10', 'l20']);
   });
-  it('gives each module assessment 3 to 5 mixed questions and a 60% pass mark', () => {
+  it('gives each module assessment 3 to 5 mixed questions and a 100% pass mark', () => {
     for (const id of ASSESSMENTS) {
       const quiz = QUIZZES[id].quiz;
       expect(quiz.questions!.length, id).toBeGreaterThanOrEqual(3);
       expect(quiz.questions!.length, id).toBeLessThanOrEqual(5);
-      expect(quiz.passThreshold, id).toBe(0.6);
+      expect(quiz.passThreshold, id).toBe(1);
       expect(new Set(quiz.questions!.map((q) => q.kind)).size, id).toBeGreaterThanOrEqual(3);
     }
     for (const { l } of quizSteps) if (!ASSESSMENTS.includes(l.id)) expect(QUIZZES[l.id].quiz.questions).toBeUndefined();

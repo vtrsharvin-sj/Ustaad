@@ -57,29 +57,24 @@ describe('level unlocks', () => {
   it('level 1 only for empty progress', () => {
     expect(eligibleLevels(empty(), LESSONS)).toEqual([1]);
   });
-  it.each([[1, 10], [2, 20], [3, 30], [4, 40]])('level %i needs 7 lessons plus challenge %i', (n, ch) => {
-    const first = (n - 1) * 10 + 1;
-    const six = range(first, first + 5);
-    // 6 non-challenge + challenge = 7 completed with challenge -> unlocks
-    expect(eligibleLevels(withLessons([...six, ch]), LESSONS)).toContain(n + 1);
-    // 9 non-challenge lessons without challenge -> locked
-    const nine = range(first, first + 8);
-    expect(eligibleLevels(withLessons(nine), LESSONS)).not.toContain(n + 1);
-    // 6 lessons incl. challenge -> locked (only 6)
-    expect(eligibleLevels(withLessons([...range(first, first + 4), ch]), LESSONS)).not.toContain(n + 1);
+  it.each([[1, 10], [2, 20], [3, 30], [4, 40]])('level %i requires all earlier topics and challenge %i', (n, ch) => {
+    expect(eligibleLevels(withLessons(range(1, ch)), LESSONS)).toContain(n + 1);
+    for (const gap of range(1, ch)) {
+      expect(eligibleLevels(withLessons(range(1, ch).filter(i => i !== gap)), LESSONS)).not.toContain(n + 1);
+    }
   });
   it('level 5 challenge does not unlock anything beyond 5', () => {
     expect(Math.max(...eligibleLevels(withLessons(range(1, 50)), LESSONS))).toBe(5);
     expect(eligibleLevels(withLessons(range(41, 50)), LESSONS)).toEqual([1]);
   });
-  it('keeps levels from a migrated v1 doc (sticky)', () => {
+  it('preserves imported events without skipping prerequisites', () => {
     const d = { ...empty(), unlockedLevels: [1, 2, 3], events: [lessonEv('l1', { imported: true })] };
-    expect(unlockedLevels(d, LESSONS)).toEqual([1, 2, 3]);
-    expect(withUnlocks(d, LESSONS)).toBe(d);
+    expect(unlockedLevels(d, LESSONS)).toEqual([1]);
+    expect(withUnlocks(d, LESSONS).events).toEqual(d.events);
   });
-  it('withUnlocks grows the stored set without shrinking', () => {
-    const d = { ...withLessons([1, 2, 3, 4, 5, 6, 10]), unlockedLevels: [1, 4] };
-    expect(withUnlocks(d, LESSONS).unlockedLevels).toEqual([1, 2, 4]);
+  it('withUnlocks drops stale flags', () => {
+    const d = { ...withLessons(range(1, 10)), unlockedLevels: [1, 4] };
+    expect(withUnlocks(d, LESSONS).unlockedLevels).toEqual([1, 2]);
   });
   it('teacher view unlocks all without touching the doc', () => {
     const d = empty();
@@ -90,8 +85,8 @@ describe('level unlocks', () => {
   it('unlockRequirements reports remaining conditions', () => {
     expect(unlockRequirements(1, empty(), LESSONS).satisfied).toBe(true);
     const r = unlockRequirements(2, withLessons([1, 2, 3]), LESSONS);
-    expect(r).toMatchObject({ prevLevel: 1, lessonsNeeded: 4, challengeDone: false, challengeLessonId: 'l10', satisfied: false });
-    const ok = unlockRequirements(2, withLessons([1, 2, 3, 4, 5, 6, 10]), LESSONS);
+    expect(r).toMatchObject({ prevLevel: 1, lessonsNeeded: 6, challengeDone: false, challengeLessonId: 'l10', satisfied: false });
+    const ok = unlockRequirements(2, withLessons(range(1, 10)), LESSONS);
     expect(ok).toMatchObject({ lessonsNeeded: 0, challengeDone: true, satisfied: true });
   });
 });
@@ -102,13 +97,13 @@ describe('lesson states and recommendation', () => {
     const l = (n: number) => LESSONS.find((x) => x.num === n)!;
     expect(lessonState(l(1), d, LESSONS, null)).toBe('completed');
     expect(lessonState(l(2), d, LESSONS, { id: 'l2', step: 1 })).toBe('active');
-    expect(lessonState(l(3), d, LESSONS, { id: 'l2', step: 1 })).toBe('available');
+    expect(lessonState(l(3), d, LESSONS, { id: 'l2', step: 1 })).toBe('locked');
     expect(lessonState(l(11), d, LESSONS, null)).toBe('locked');
     expect(lessonState(l(11), d, LESSONS, null, { teacherMode: true })).toBe('available');
   });
   it('recommends saved lesson/step, else lowest incomplete unlocked, else null', () => {
     const d = withLessons([1]);
-    expect(recommendedTarget(d, LESSONS, { id: 'l5', step: 2 })).toEqual({ lessonId: 'l5', step: 2 });
+    expect(recommendedTarget(d, LESSONS, { id: 'l5', step: 2 })).toEqual({ lessonId: 'l2', step: 0 });
     expect(recommendedTarget(d, LESSONS, { id: 'l1', step: 2 })).toEqual({ lessonId: 'l2', step: 0 });
     expect(recommendedTarget(d, LESSONS, { id: 'l30', step: 0 })).toEqual({ lessonId: 'l2', step: 0 });
     const all = { ...withLessons(range(1, 50)), unlockedLevels: [1, 2, 3, 4, 5] };

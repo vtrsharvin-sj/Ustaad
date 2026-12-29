@@ -20,6 +20,7 @@ import { AiError } from '../../ustaad/services/api';
 import { TutorPanel } from '../../ustaad/components/Tutor/TutorPanel';
 import { UstaadI18nProvider } from '../../ustaad/i18n/UstaadI18nProvider';
 import { setUstaadLanguage } from '../../ustaad/i18n/instance';
+import { startAt } from './lessonTestHelpers';
 import { lessonSession } from '../../ustaad/services/lessonSession';
 import { progressStore } from '../../ustaad/services/progressStore';
 import { defaultProgressDoc } from '../../ustaad/services/storage/migrations';
@@ -63,7 +64,7 @@ async function open(id: string, step: number) {
       k: 'step' as const, key: `${id}#${i}` as `${string}#${number}`, at: '2026-01-01T00:00:00Z', assisted: false,
     }))],
   });
-  await act(async () => { await lessonSession.start(id, step); });
+  await act(async () => { await startAt(id, step); });
   await flush();
 }
 

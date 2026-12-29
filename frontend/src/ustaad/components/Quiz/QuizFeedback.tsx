@@ -27,7 +27,7 @@ export function QuizFeedback({ quiz, correct, xp, isLast, onRetry, onReview, onW
   const next = nextText ?? (correct ? t(isLast ? 'quiz.nextFinish' : 'quiz.nextCorrect') : t('quiz.nextRetry'));
   return (
     <div className="ustaad-feedback" data-testid="quiz-feedback" data-correct={correct} role="status" aria-live="polite" aria-label={t('quiz.feedback')}>
-      {quiz.explanation && (
+      {correct && quiz.explanation && (
         <p className="ustaad-feedback__row" data-testid="quiz-explanation"><strong>{t('quiz.explanationLabel')}:</strong> {quiz.explanation}</p>
       )}
       {!correct && quiz.retryHint && (

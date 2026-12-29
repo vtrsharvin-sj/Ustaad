@@ -1,5 +1,5 @@
 // Runs a multi-question module assessment: one question at a time with progress, then the score, pass or fail
-// (60% to pass) and a retry of the questions that were missed. Grading goes through `grade` (default: the
+// (100% to pass) and a retry of the questions that were missed. Grading goes through `grade` (default: the
 // async grader, which uses Prism for open answers and the keyword check offline).
 import { Check, CircleX, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -52,7 +52,7 @@ export function AssessmentRunner({ questions, board, onFinish, grade, attempt, o
   const quiz = questions[idx];
   const practical = usePracticalCheck(quiz?.kind === 'practical' ? quiz : null, board);
   const aliveRef = useRef(true);
-  useEffect(() => () => { aliveRef.current = false; }, []);
+  useEffect(() => { aliveRef.current = true; return () => { aliveRef.current = false; }; }, []);
   const submit = useCallback(async () => {
     if (!quiz || checking || results[idx]) return;
     setChecking(true);
@@ -138,6 +138,7 @@ export function AssessmentRunner({ questions, board, onFinish, grade, attempt, o
   const isPractical = quiz.kind === 'practical';
   return (
     <section className="ustaad-assess" aria-label={t('quiz.assessment')}>
+      <p className="ustaad-assess__mark">{t('quiz.passMark', { pct: Math.round(PASS_THRESHOLD * 100) })}</p>
       <div className="ustaad-assess__progress">
         <span data-testid="assessment-position">{t('quiz.questionOf', { n: pos + 1, total: queue.length })}</span>
         <div role="progressbar" aria-label={t('quiz.progress')} aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={pos + (result ? 1 : 0)} className="ustaad-assess__bar">

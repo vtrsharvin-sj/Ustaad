@@ -56,7 +56,7 @@ describe('Feature: ustaad-learning-platform, Property 5: Continue Learning targe
         const ok = (l: (typeof LESSONS)[number]) => !done.has(l.id) && isLevelUnlocked(l.level, doc, LESSONS, { teacherMode });
         const saved = last ? LESSONS.find((l) => l.id === last.id) : undefined;
         let expected: { lessonId: string; step: number } | null;
-        if (last && saved && ok(saved)) expected = { lessonId: saved.id, step: last.step };
+        if (last && saved && ok(saved) && (teacherMode || LESSONS.every(x => x.num >= saved.num || done.has(x.id)))) expected = { lessonId: saved.id, step: last.step };
         else {
           const first = [...LESSONS].sort((a, b) => a.num - b.num).find(ok);
           expected = first ? { lessonId: first.id, step: 0 } : null;

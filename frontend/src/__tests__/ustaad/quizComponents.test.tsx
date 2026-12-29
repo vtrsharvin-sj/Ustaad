@@ -175,7 +175,7 @@ describe('AssessmentRunner', () => {
     await click(q('[data-testid="quiz-submit"]'));
     await flush();
   };
-  it('steps through with progress, shows the score, passes at 60%, and retries only the missed questions', async () => {
+  it('steps through with progress, shows the score, requires correction at 60%, and retries only the missed questions', async () => {
     const onFinish = vi.fn();
     await mount(<AssessmentRunner questions={qs} onFinish={onFinish} />);
     expect(q('[data-testid="assessment-position"]')!.textContent).toBe('Question 1 of 5');
@@ -186,10 +186,10 @@ describe('AssessmentRunner', () => {
       await click(q('[data-testid="assessment-next"]'));
     }
     const res = q('[data-testid="assessment-result"]')!;
-    expect(res.textContent).toContain('Passed');
+    expect(res.textContent).toContain('Not passed yet');
     expect(q('[data-testid="assessment-score"]')!.textContent).toContain('3 of 5');
     expect(onFinish).toHaveBeenCalledTimes(1);
-    expect(onFinish.mock.calls[0][0]).toMatchObject({ passed: true, failedIndexes: [3, 4] });
+    expect(onFinish.mock.calls[0][0]).toMatchObject({ passed: false, failedIndexes: [3, 4] });
     // Retry the two missed questions only.
     await click(q('[data-testid="assessment-retry"]'));
     expect(q('[data-testid="assessment-position"]')!.textContent).toBe('Question 1 of 2');
@@ -198,6 +198,7 @@ describe('AssessmentRunner', () => {
     await pick(qs[4], true);
     await click(q('[data-testid="assessment-next"]'));
     expect(q('[data-testid="assessment-score"]')!.textContent).toContain('5 of 5');
+    expect(onFinish.mock.calls[1][0].passed).toBe(true);
     expect(q('[data-testid="assessment-retry"]')).toBeNull();
     expect(onFinish).toHaveBeenCalledTimes(2);
   });

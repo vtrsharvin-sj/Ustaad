@@ -32,8 +32,8 @@ describe('celebration core', () => {
   it('moduleStatus reports real counts and the real next-module rule', () => {
     const s = moduleStatus(docWith(['l1', 'l2', 'l3']), LESSONS, 1);
     expect(s).toMatchObject({ done: 3, total: 10, nextModule: 2, assessmentId: 'l10', assessmentNum: 10, assessmentDone: false, complete: false });
-    expect(s.nextRequirements).toEqual({ satisfied: false, lessonsNeeded: 4, challengeDone: false });
-    const open = moduleStatus(docWith(['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l10']), LESSONS, 1);
+    expect(s.nextRequirements).toEqual({ satisfied: false, lessonsNeeded: 6, challengeDone: false });
+    const open = moduleStatus(docWith(['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']), LESSONS, 1);
     expect(open.nextRequirements?.satisfied).toBe(true);
     expect(moduleStatus(docWith([]), LESSONS, 5).nextModule).toBeNull();
   });
@@ -169,7 +169,7 @@ describe('TopicCompleteView', () => {
     const bar = byTid('topic-complete-module')!;
     expect(bar.getAttribute('aria-valuenow')).toBe('3');
     expect(bar.getAttribute('aria-valuemax')).toBe('10');
-    expect(byTid('topic-complete-rule')!.textContent).toMatch(/4 more Module 1 topics and the Module 1 assessment \(Topic 10\)/);
+    expect(byTid('topic-complete-rule')!.textContent).toMatch(/6 more Module 1 topics and the Module 1 assessment \(Topic 10\)/);
     expect(byTid('topic-complete-next')!.textContent).toContain('Topic 4');
     expect(byTid('achievement-unlocked')!.getAttribute('data-achievement')).toBe('first-spark');
     expect(byTid('topic-complete-skills')!.querySelectorAll('li').length).toBe(new Set(getLesson('l3')!.skills).size);
@@ -201,7 +201,7 @@ describe('TopicCompleteView', () => {
   });
 
   it('shows the open-state message once the next module rule is met', async () => {
-    const m = moduleStatus(docWith(['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l10']), LESSONS, 1);
+    const m = moduleStatus(docWith(['l1', 'l2', 'l3', 'l4', 'l5', 'l6', 'l7', 'l8', 'l9', 'l10']), LESSONS, 1);
     await mount(<TopicCompleteView {...viewProps({ module: m })} />);
     expect(byTid('topic-complete-rule')!.textContent).toBe('Module 2 is unlocked.');
   });

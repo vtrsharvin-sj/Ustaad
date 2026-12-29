@@ -1,4 +1,6 @@
 {
+  "moduleCertificate": "Module {{n}} certificate",
+  "finishFirst": "Complete Topic {{num}} first.",
   "ledLab": {
     "supply": "Supply voltage",
     "open": "Try the LED lab",
@@ -246,7 +248,7 @@
   },
   "path": {
     "title": "Learning path",
-    "lead": "50 topics in 5 modules. Finish 7 topics and the assessment of a module to open the next one.",
+    "lead": "Complete the nine topics in order, then correct every assessment answer to earn your module certificate.",
     "overall": "{{done}} of {{total}} topics complete",
     "levelNav": "Jump to a module",
     "progressLabel": "Module {{level}} progress",
