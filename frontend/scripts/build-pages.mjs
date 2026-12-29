@@ -7,6 +7,19 @@ if (server && !/^https:\/\/[^/]+\/api$/.test(server)) throw Error('Use https://y
 await build({
   base, mode:'pages',
   plugins:[{
+    name: 'ustaad-cloudflare-analytics',
+    transformIndexHtml() {
+      return [{
+        tag: 'script',
+        injectTo: 'body',
+        attrs: {
+          type: 'module',
+          src: 'https://static.cloudflareinsights.com/beacon.min.js',
+          'data-cf-beacon': JSON.stringify({ token: 'f8b8067cac204f6aa8cb82e02b7cb3a9' }),
+        },
+      }];
+    },
+  }, {
     name:'public-asset-paths',
     renderChunk(code){
       return code.replace(/(["'\x60])\/(boards|component-svgs|components|bus-chips|examples-thumbs|firmware|fonts|monaco|wasm)\//g,'$1'+base+'$2/');
