@@ -1,1 +1,0 @@
-import{hv as r}from"./index-DaJvcioI.js";import"./react-vendor-uTSBBf6L.js";import"./mcu-emulators-DHH2LOQl.js";function i(){const e=r("projects");return{list:()=>e.values(),get:t=>e.get(t),put:t=>e.set(t.id,t),delete:t=>e.del(t)}}export{i as createIdbProjectRepo};

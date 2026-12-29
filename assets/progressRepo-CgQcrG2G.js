@@ -1,1 +1,0 @@
-import{hw as r}from"./index-CypW4_gr.js";import"./react-vendor-uTSBBf6L.js";import"./mcu-emulators-DHH2LOQl.js";const p="me";function n(){const s=r("progress"),e=r("backups");return{async get(){return await s.get(p)??null},put:t=>s.set(p,t),putBackup:(t,o)=>e.set(t,o),listBackupKeys:()=>e.keys(),getBackup:t=>e.get(t)}}export{n as createIdbProgressRepo};
