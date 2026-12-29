@@ -301,3 +301,5 @@ a.u-tl__link:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 
   .u-tl__link { grid-template-areas: "n m" ". s"; }
   .u-tl__num { grid-area: n; } .u-tl__main { grid-area: m; } .u-tl__state { grid-area: s; } .u-tl__min { display: none; }
 }
+
+.u-review-feedback { background:var(--u-surface-2); border-radius:12px; padding:14px; line-height:1.6; overflow-wrap:anywhere }

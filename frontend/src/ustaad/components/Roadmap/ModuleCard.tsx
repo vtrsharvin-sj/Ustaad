@@ -11,6 +11,7 @@ import { getLesson } from '../../lessons';
 import type { ModuleInfo } from '../../lessons/modules';
 import { unlockText } from '../LessonCard/unlockText';
 import type { LevelStatus } from './LevelSection';
+import { QuickReview } from './QuickReview';
 import { TopicList } from './TopicList';
 
 export type AssessmentStatus = 'notStarted' | 'available' | 'passed';
@@ -164,6 +165,10 @@ export function ModuleCard({
             <span className="uc-btn__icon" aria-hidden="true"><ActionIcon size={16} /></span>
             <span>{actionText}</span>
           </Link>
+        )}
+        {!locked && done > 0 && (
+          <QuickReview lessons={lessons} progress={progress} moduleNumber={n}
+            resumeTo={recHere && target ? `/learn/${target.id}?step=${targetStep}` : undefined} />
         )}
         <button
           type="button"

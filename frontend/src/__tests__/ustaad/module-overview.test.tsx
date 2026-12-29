@@ -55,6 +55,7 @@ describe('module overview', () => {
     const cta = m1.querySelector<HTMLAnchorElement>('a.u-mc__cta')!;
     expect(cta.getAttribute('href')).toBe('/learn/l1?step=0');
     expect(cta.textContent).toContain('Start module');
+    expect(m1.querySelector('.u-mc__review')).toBeNull();
     expect(m1.getAttribute('data-status')).toBe('current');
     expect(m1.querySelector('.u-mc__toggle')?.getAttribute('aria-expanded')).toBe('true');
     expect(mod(2).querySelector('.u-mc__toggle')?.getAttribute('aria-expanded')).toBe('false');
@@ -84,6 +85,8 @@ describe('module overview', () => {
     const m1 = mod(1);
     expect(row('l1').getAttribute('data-status')).toBe('completed');
     expect(row('l4').getAttribute('data-status')).toBe('current');
+    expect(m1.querySelector('.u-mc__review')?.textContent).toContain('Quick review');
+    expect(mod(2).querySelector('.u-mc__review')).toBeNull();
     expect(row('l5').getAttribute('data-status')).toBe('locked');
     expect(m1.querySelector('.u-mc__facts')?.textContent).toContain('30% complete');
     expect(m1.querySelector('a.u-mc__cta')?.textContent).toContain('Continue module');
