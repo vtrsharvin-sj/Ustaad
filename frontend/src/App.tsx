@@ -11,6 +11,7 @@ import {
   Projects,
   ProjectWorkspace,
   Playground,
+  ConceptLab,
   Settings,
 } from './ustaad/pages';
 import { AppShell } from './ustaad/components/AppShell/AppShell';
@@ -94,6 +95,7 @@ const ROUTES: { path: string; element: ReactElement; index?: boolean }[] = [
   { path: 'projects/open', element: <ProjectWorkspace /> },
   { path: 'projects/:projectId', element: <ProjectWorkspace /> },
   { path: 'playground', element: <Playground /> },
+  { path: 'concept-lab', element: <ConceptLab /> },
   { path: 'settings', element: <Settings /> },
   { path: 'achievements', element: <Achievements /> },
   { path: 'certificate', element: <Certificate /> },

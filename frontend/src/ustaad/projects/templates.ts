@@ -17,6 +17,15 @@ export interface ProjectTemplate {
 }
 
 export const PROJECT_TEMPLATES: readonly ProjectTemplate[] = [
+  { id: 'resistor-basics', lessonId: 'l25' },
+  { id: 'current-path', lessonId: 'l26' },
+  { id: 'push-button', lessonId: 'l11' },
+  { id: 'potentiometer', lessonId: 'l19' },
+  { id: 'pwm-dimmer', lessonId: 'l25' },
+  { id: 'rgb-mixing', lessonId: 'l28' },
+  { id: 'servo-sweep', lessonId: 'l29' },
+  { id: 'light-sensor', lessonId: 'l34' },
+  { id: 'night-light', lessonId: 'l35' },
   { id: 'blink', lessonId: 'l4' },
   { id: 'traffic-light', lessonId: 'l20' },
   { id: 'button-led', lessonId: 'l12' },

@@ -3,7 +3,7 @@
   "finishFirst": "Complete Topic {{num}} first.",
   "ledLab": {
     "supply": "Supply voltage",
-    "open": "Try the LED lab",
+    "open": "Adjust resistor and observe current",
     "title": "Find the right resistor",
     "goal": "Choose a resistor to get {{min}}–{{max}} mA through the red LED. Watch its brightness change.",
     "low": "Too little current. Try a smaller resistor.",
@@ -70,6 +70,7 @@
     "learningPath": "Learning Path",
     "projects": "My Projects",
     "playground": "Circuit Playground",
+    "conceptLab": "Concept Lab",
     "achievements": "Achievements",
     "settings": "Settings",
     "about": "About & Credits",
@@ -366,7 +367,7 @@
     "errorTitle": "Your projects could not load",
     "emptyBody": "Create a project to build your own circuit. Your work is saved on this device as you go.",
     "createFirst": "Create your first project",
-    "templatesTitle": "Or start from a template",
+    "templatesTitle": "Concept projects",
     "noMatchTitle": "No projects match",
     "noMatchBody": "Try a different name or board.",
     "clearFilters": "Clear filters",
@@ -1225,8 +1226,51 @@
     "emptyBody": "One board, a blank sketch and every part in the library. Opens in Advanced mode.",
     "start": "Start building",
     "myProjects": "Open My Projects",
-    "templatesBody": "Each template is a complete, working circuit from a topic you can change freely.",
+    "templatesBody": "Explore 15 ready-to-run circuits. Each one introduces a practical electronics idea, and you can change every part and line of code.",
     "projectName": "Playground"
+  },
+  "conceptLab": {
+    "title": "Concept Lab",
+    "cta": "Explore Concept Lab",
+    "eyebrow": "Learn the parts behind the circuit",
+    "lead": "Explore the components and ideas used across electronics. Read a clear explanation, then try simple interactive models.",
+    "featureLabel": "Hands-on learning",
+    "featureTitle": "Choose a concept to explore",
+    "featureBody": "Try a simple model for resistance, stored charge or electronic switching.",
+    "modelChoicesLabel": "Interactive concept models",
+    "modelChoice": { "resistor": "Change resistance and current", "capacitor": "Explore stored charge", "transistor": "Switch a circuit on and off" },
+    "libraryTitle": "Explore electronics concepts",
+    "libraryLead": "Select a component to learn what it does and where you will use it.",
+    "count": "{{count}} concepts",
+    "learnMore": "Explore concept",
+    "explanationLabel": "The idea",
+    "chargePercent": "{{percent}}% charged",
+    "capacitorModel": "Capacitor charge model",
+    "chargeLabel": "Stored charge",
+    "capacitorNote": "This simple model shows stored charge. Real charging speed depends on capacitance and the resistance in the circuit.",
+    "transistorModel": "Transistor switch model",
+    "transistorOn": "Switch on · output can flow",
+    "transistorOff": "Switch off · output is blocked",
+    "applyBaseSignal": "Apply a small control signal",
+    "removeBaseSignal": "Remove the control signal",
+    "transistorNote": "A small control signal at the transistor can switch a separate load current. This is a concept model, not a full transistor circuit.",
+    "items": {
+      "resistor": { "title": "Resistor", "summary": "Limits current and sets voltage drops so sensitive components can work safely.", "detail": "A resistor opposes current. In series with an LED, it helps set a safe current. Ohm’s law connects voltage, current and resistance: V = I × R. The resistor’s power rating also matters." },
+      "capacitor": { "title": "Capacitor", "summary": "Stores energy in an electric field and helps smooth quick voltage changes.", "detail": "A capacitor stores separated electric charge. It can smooth a supply, filter signals or create timing delays. Some capacitors are polarised, so their positive and negative leads must be connected correctly." },
+      "transistor": { "title": "Transistor", "summary": "Uses a small control signal to switch or amplify a larger current.", "detail": "A transistor can control a load that a microcontroller pin cannot drive directly. BJT and MOSFET transistors work differently, so the circuit needs the correct type, wiring and current limits." },
+      "diode": { "title": "Diode", "summary": "Lets current pass mainly in one direction and blocks it in the other.", "detail": "A diode has anode and cathode terminals. It conducts when forward biased and blocks most current when reverse biased. A real diode has a forward voltage drop and a maximum current rating." },
+      "led": { "title": "LED", "summary": "A light-emitting diode makes light when current flows in the forward direction.", "detail": "An LED has polarity: current flows from anode to cathode. A series resistor limits current. Different LED colours can have different forward voltage drops." },
+      "potentiometer": { "title": "Potentiometer", "summary": "A three-terminal variable resistor that can provide an adjustable voltage.", "detail": "The two outer terminals connect across a supply. The middle wiper gives a changing fraction of that voltage as you turn the knob, which an analog input can measure." },
+      "switch": { "title": "Switch and push button", "summary": "Opens or closes a path so current can stop or flow.", "detail": "A closed switch completes an electrical path; an open switch breaks it. Buttons may be momentary, while toggle switches stay in their selected position." },
+      "pwm": { "title": "PWM", "summary": "Fast on-and-off pulses control the average power delivered to a load.", "detail": "Pulse-width modulation changes the fraction of time a signal is on. A higher duty cycle can make an LED appear brighter or a motor run faster, but PWM is still a pulsed digital signal." },
+      "sensor": { "title": "Sensors", "summary": "Turn a real-world condition, such as light or temperature, into a readable signal.", "detail": "A sensor measures something in its environment. Its output may be analog or digital, and code turns that signal into a decision or response." },
+      "servo": { "title": "Servo motor", "summary": "Moves its output shaft to a commanded position, often within about 0° to 180°.", "detail": "A hobby servo contains a motor and position control. It receives a repeating control pulse and moves toward the requested angle. Supply it with suitable power." },
+      "buzzer": { "title": "Buzzer", "summary": "Produces a sound for a tone, alert or user feedback.", "detail": "A passive buzzer can play different pitches when driven with different frequencies. An active buzzer contains its own oscillator and is usually switched on and off." },
+      "voltage": { "title": "Voltage", "summary": "Electrical potential difference that provides the push for charge to move.", "detail": "Voltage is measured between two points, in volts. Components need a suitable voltage; exceeding their ratings can damage them." },
+      "ground": { "title": "Ground and return path", "summary": "A shared reference and return connection that completes many circuits.", "detail": "Ground is often the circuit’s zero-volt reference and return path. It does not automatically mean a connection to the building’s earth ground." },
+      "breadboard": { "title": "Breadboard", "summary": "A reusable board with connected holes for prototyping circuits without soldering.", "detail": "Inside a breadboard, groups of holes are joined by metal clips. The connected groups vary by board, so check the layout before wiring power or signals." },
+      "microcontroller": { "title": "Microcontroller", "summary": "A small programmable computer that reads inputs and controls outputs.", "detail": "An Arduino-class microcontroller runs your sketch. Its pins read switches and sensors or control outputs, within the board’s voltage and current limits." }
+    }
   },
   "templates": {
     "blink": {
@@ -1252,6 +1296,42 @@
     "buzzer-alarm": {
       "name": "Buzzer alarm",
       "description": "Press the button to sound the buzzer and light the LED."
+    },
+    "resistor-basics": {
+      "name": "What a resistor does",
+      "description": "See how a resistor limits current and protects an LED."
+    },
+    "current-path": {
+      "name": "Follow the current",
+      "description": "Trace a complete path from 5 V through a resistor and LED to ground."
+    },
+    "push-button": {
+      "name": "A button as a switch",
+      "description": "Explore how pressing a button opens and closes a circuit."
+    },
+    "potentiometer": {
+      "name": "Turn a potentiometer",
+      "description": "See how a knob changes resistance and the value Arduino reads."
+    },
+    "pwm-dimmer": {
+      "name": "PWM LED dimmer",
+      "description": "Change pulse width to control the LED's apparent brightness."
+    },
+    "rgb-mixing": {
+      "name": "Mix RGB colours",
+      "description": "Combine red, green and blue light to create new colours."
+    },
+    "servo-sweep": {
+      "name": "Servo position",
+      "description": "Watch a servo move to commanded angles from 0° to 180°."
+    },
+    "light-sensor": {
+      "name": "Light sensor",
+      "description": "Compare room brightness with the changing LDR sensor reading."
+    },
+    "night-light": {
+      "name": "Automatic night light",
+      "description": "Use a light threshold to switch an LED on in the dark."
     }
   },
   "settings": {

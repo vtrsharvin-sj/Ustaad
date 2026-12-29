@@ -7,7 +7,7 @@
  * change. `'/'` is the index route.
  */
 export const SHELL_PATHS: readonly string[] = [
-  '/', '/learn', '/projects', '/playground', '/achievements', '/settings', '/certificate', '/about',
+  '/', '/learn', '/projects', '/playground', '/concept-lab', '/achievements', '/settings', '/certificate', '/about',
 ];
 
 /** Normalise 'about' and '/about' to '/about'. */

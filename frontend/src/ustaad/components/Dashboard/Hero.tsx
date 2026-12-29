@@ -1,7 +1,6 @@
-import { LedLab } from '../LedLab';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Cpu, ListChecks, PartyPopper } from 'lucide-react';
+import { ArrowRight, Clock, Cpu, FlaskConical, ListChecks, PartyPopper } from 'lucide-react';
 import { BOARD_NAMES, preloadEditor } from './editorLinks';
 import type { LessonV2 } from '../../core/types';
 import { estimateMinutes } from '../../core/duration';
@@ -194,7 +193,9 @@ export function Hero({ greeting, level, lesson, step, resuming, isNew, doneLink,
             <span>{ctaLabel}</span>
             <span className="uc-btn__icon" aria-hidden="true"><ArrowRight size={18} /></span>
           </Link>
-          <LedLab />
+          <Link to="/concept-lab" className="led-open">
+            <FlaskConical size={17} aria-hidden="true" />{t('conceptLab.cta')}
+          </Link>
         </div>
       </div>
       <div className="u-hero__art">

@@ -17,6 +17,7 @@ export const ProjectWorkspace = lazy(() =>
   import('./ProjectWorkspace').then((m) => ({ default: m.ProjectWorkspace })),
 );
 export const Playground = lazy(() => import('./Playground').then((m) => ({ default: m.Playground })));
+export const ConceptLab = lazy(() => import('./ConceptLab').then((m) => ({ default: m.ConceptLab })));
 export const Settings = lazy(() => import('./Settings').then((m) => ({ default: m.Settings })));
 export const About = lazy(() => import('./About').then((m) => ({ default: m.About })));
 export const NotFound = lazy(() => import('./NotFound').then((m) => ({ default: m.NotFound })));
