@@ -146,7 +146,9 @@ export function offendersIn(file: string, src: string): string[] {
   if (SKIP_FILES.some(([re]) => re.test(file))) return [];
   if (ALLOW.some(([f, re]) => rel.endsWith(f) && re.test(''))) return [];
   return extractLiterals(src)
-    .filter((l) => BAD.test(l.text) && (l.jsx || isProse(l.text)))
+    // A sensor's light level is a physical quantity. Still scan the rest of the formula.
+    .filter((l) => BAD.test(rel.endsWith('ustaad/pages/ConceptExperiment.tsx')
+      ? l.text.replace(/\blight level\b/gi, '') : l.text) && (l.jsx || isProse(l.text)))
     .map((l) => `${rel}:${l.line}: ${l.text.slice(0, 100)}`);
 }
 

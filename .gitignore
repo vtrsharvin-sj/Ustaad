@@ -1,5 +1,10 @@
 node_modules/
 .env
+.env.local
+.env.*.local
+deploy/instabox/.secrets/
+deploy/instabox/data/
+frontend/.pages-data/
 *.log
 build/
 dist/

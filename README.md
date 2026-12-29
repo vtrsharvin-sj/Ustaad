@@ -1,139 +1,98 @@
-# उस्ताद Ustaad: learn electronics with a voice teacher
+[![Ustaad — Learn electronics by building. Five modules, 50 topics, three languages.](docs/ustaad/cover.svg)](https://sharvin.dev/)
 
-Ustaad teaches electronics and Arduino from zero in **English, हिन्दी and தமிழ்**. It runs inside the
-[Velxio](https://github.com/davidmonterocrespo24/velxio) circuit simulator, with an AI teacher built on
-Sarvam AI beside the canvas. Built for the Sarvam Year-End Hackathon 2026 (track: *Learn a New Skill*).
+<p align="center">
+  <strong><a href="https://sharvin.dev/">Open Ustaad</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://www.youtube.com/watch?v=BlTQeTb_OBc">Watch the demo (3 min 38 s)</a></strong> &nbsp; · &nbsp;
+  <a href="docs/ustaad-demo-guide.md">Take the tour</a> &nbsp; · &nbsp;
+  <a href="#run-it-locally">Run locally</a>
+</p>
 
-[Open Ustaad](https://sharvin.dev/) · [Explore all 50 topics](https://sharvin.dev/learn/) · [Try a circuit](https://sharvin.dev/playground/)
+# Ustaad
 
-## Two-minute walkthrough
+**Learn electronics and Arduino in English, हिन्दी or தமிழ்.** Start with a circuit in your browser, wire it yourself and ask a voice tutor about the part you’re stuck on. You can start as a guest without buying a board.
 
-1. Choose English, Hindi or Tamil and continue as a guest. Open Topic 1 and try the LED lab. Change the resistor from 680 to 330 ohms to see the LED brighten and reach 9.1 mA. Close the lab and answer the polarity question.
-2. Finish the topic and open Module 1 on the Learning Path. Try Quick review, then continue where you left off.
-3. In Topic 2, wire the LED and resistor. Try reversing the LED to see the circuit feedback, then correct it.
-4. Ask the tutor why the resistor matters. Switch languages to revisit the explanation.
-5. On the learning path, search for “make a light blink”. Open the matching lesson or use the Playground to save an experiment.
+Built by [Sharvin](https://github.com/vtrsharvin-sj) for the **Sarvam Year-End Hackathon 2026** · *Learn a New Skill*
 
-## What learners get
+[![Ustaad dashboard with the first ten topics, an Arduino circuit preview and the Start Topic 1 button](docs/ustaad/screens/home.png)](https://sharvin.dev/)
 
-- **A course of 5 modules and 50 topics.** Each topic has steps in order: Learn, Wire, Code, Run, Quiz.
-  Topic 1 starts at "What is an LED?". Every module ends with an assessment.
-- **Guided wiring.** The tutor highlights the next wire, checks the circuit, names the mistake (reversed LED,
-  missing resistor, wrong pin, short circuit) and gives three hints before it offers the solution.
-- **Voice and language.** The tutor reads steps aloud, takes spoken questions, and answers in the learner's
-  language. Step text, quizzes and wiring hints for every topic are bundled in Hindi and Tamil, so they work
-  even when the translation service is unreachable.
-- **Quizzes and progress.** Five question kinds, graded on the device where the answer is exact and by Sarvam
-  Prism for open answers. XP: 5 per step (2 with the solution), 10 per quiz, 20 per topic, each earned once.
-  Complete all nine topics in order and correct every assessment question to earn a module certificate and unlock the next module. Achievements, a weekly goal, a streak and a
-  printable certificate.
-- **My Projects and the Circuit Playground.** Build your own circuits with the full simulator. Projects have
-  thumbnails, autosave with crash recovery, import and export in Velxio's `.vlx` format, and six starter
-  templates (Blinking LED, Traffic light, Push-button LED, Temperature monitor, Ultrasonic distance, Buzzer
-  alarm).
-- **Settings.** Language, theme, text size, reduced motion, strong focus outline, narration, wiring help,
-  workspace modes, display name, weekly goal, data export and import, full backup and restore, and erase.
+## Try the first two topics
 
-| Module | Board | Topics |
-|---|---|---|
-| 1 | Arduino Uno | LED, resistor, setup/loop, blink, variables, loops, functions, PWM, Serial |
-| 2 | Arduino Uno | Push buttons, pull-ups, edge detection, state machines, millis(), potentiometer |
-| 3 | Arduino Uno | Buzzer, melodies, analogRead, PWM dimmer, RGB LED, servo |
-| 4 | Arduino Nano | Thermistor, temperature alarm, light sensor, ultrasonic distance, PIR, DHT22 |
-| 5 | Uno, Mega, ESP32 | Doorbell project, uploading to a real Arduino, Mega, ESP32, debugging, smart-home capstone |
+1. [Open Ustaad](https://sharvin.dev/), choose a language and select **Continue as guest**. Start **What is an LED?** in Module 1.
+2. Find the pins marked **A** and **C**. Ask the tutor *“What would happen if I flipped this part around?”* Answer the quiz to finish the topic.
+3. Open **Wire LED to 5V**. Try the wrong pin in the simulator. Follow the wiring feedback, fix the connection and check the circuit again.
 
-## Sarvam AI products used
+The interesting part is what happens when a wire is wrong. Ustaad checks which pins are electrically connected, even if you drew the wire in reverse. The tutor can explain the mistake in your language. The circuit checker decides when the connection is right.
 
-| Product | Model / API | Used for |
-|---|---|---|
-| Sarvam 105B | `sarvam-105b-conversations`, `/v2/chat/completions` | Tutor chat, step explanations, compile-error help |
-| Bulbul | `bulbul:v4-flash`, `/text-to-speech` | Reading steps and replies aloud |
-| Saaras | `saaras:v4`, `/speech-to-text` | Voice questions and spoken quiz answers |
-| Mayura | `mayura:v1`, `/translate` | Translating text that has no bundled Hindi or Tamil |
-| Token Factory | `embeddinggemma-2`, `/v2/embeddings` | Ranking topics by the meaning of a search query |
-| Sarvam Prism | `sarvam-prism`, `/v2/systemone` (Decisions API) | Grading open quiz answers |
+| हिन्दी · Topic 1 | தமிழ் · Topic 1 |
+| --- | --- |
+| [![Hindi instructions beside the Arduino Uno in light mode](docs/ustaad/screens/hindi.png)](docs/ustaad/screens/hindi.png) | [![Tamil instructions for the same topic in dark mode](docs/ustaad/screens/tamil.png)](docs/ustaad/screens/tamil.png) |
+| अगर मैं LED उलटी लगा दूँ तो क्या होगा? | LED-ஐத் திருப்பி இணைத்தால் என்ன ஆகும்? |
 
-The browser never sees the API key. Every call goes through the backend routes in
-`backend/app/api/routes/ustaad.py` (`/api/ustaad/chat`, `/tts`, `/stt`, `/translate`, `/score-quiz`, `/topic-search`, `/health`).
-Without a key the course still works in text: lessons, wiring checks, quizzes with exact answers, progress
-and projects need no AI.
+## From a first circuit to a smart home
+
+Each module has nine topics and one assessment. Finish the required steps in order and correct every assessment answer to earn a certificate and unlock the next module. Revisit finished topics inside their module without earning the same XP twice.
+
+| Module | Topics | What you build |
+| --- | --- | --- |
+| 01 · First Circuit | 01–10 | A blinking and fading light, using loops and pulse-width modulation |
+| 02 · Buttons & Input | 11–20 | A traffic light that changes state on a timer |
+| 03 · Sound, Light & Motion | 21–30 | A knob-controlled instrument and a servo you can steer |
+| 04 · Sensors | 31–40 | A night light, a parking sensor and a temperature alarm |
+| 05 · Boards & Projects | 41–50 | A doorbell and a smart-home capstone, with introductions to Mega and ESP32 |
+
+[Browse the learning path](https://sharvin.dev/learn/) · [See all 50 topics](docs/ustaad/course.md)
+
+### Try your own idea
+
+In [Concept Lab](https://sharvin.dev/concept-lab/), explore 15 interactive models. Move the time slider on a capacitor and watch its voltage rise. In [Circuit Playground](https://sharvin.dev/playground/), open one of 15 starter projects or begin with an empty Uno. Try changing the traffic light so yellow lasts twice as long.
+
+[![Traffic light project with Arduino code, three wired lights and the tutor beside the simulator](docs/ustaad/screens/traffic.png)](https://sharvin.dev/playground/)
+
+Guest work stays in this browser. Sign in from the sidebar or **Settings → Profile** to merge your progress, streak, workspaces and projects into your account. You can also export a project as `.vlx` or download a backup under **Settings → Your data**.
+
+## How the tutor works
+
+| When a learner… | Ustaad uses… |
+| --- | --- |
+| Asks about a circuit or a compiler error | **Sarvam 105B** for an explanation in context |
+| Speaks a question or listens to a step | **Saaras** for speech recognition and **Bulbul** for narration |
+| Needs text beyond the bundled translations | **Mayura** with code and pin names protected |
+| Searches for an idea in their own words | **Token Factory** embeddings to rank topics by meaning |
+| Gives an open-ended quiz answer | **Sarvam Prism** to evaluate the response |
+
+The browser handles wiring checks, exact-answer grading and progress. Hindi and Tamil topic text, quizzes and wiring hints ship with the course. Those features still work when the AI service is unavailable.
+
+[Architecture and data flow](docs/ustaad-architecture.md) · [Tutor routes](deploy/instabox/app/api/routes/ustaad.py) · [Course engine](frontend/src/ustaad/core)
 
 ## Run it locally
 
-Requirements: Python 3.11+, Node 20+ (24 recommended), and [arduino-cli](https://arduino.github.io/arduino-cli/)
-with the `arduino:avr` core (add `esp32:esp32` for the ESP32 topics).
+Use **Node.js 24** and npm. For a guest preview you only need the frontend.
 
 ```bash
-# backend (port 8001)
-cd backend
-python -m venv .venv
-.venv/Scripts/pip install -r requirements.txt      # Windows; use .venv/bin/pip on Linux/macOS
-cp .env.example .env                                # then set SARVAM_API_KEY in .env
-python run_velxio.py
-
-# frontend (second terminal, port 5173)
-cd frontend
-npm install
-npx vite                                            # http://localhost:5173
+git clone https://github.com/vtrsharvin-sj/Ustaad.git
+cd Ustaad/frontend
+npm ci
+npx vite
 ```
 
-On Windows, `start_backend.bat` and `start_frontend.bat` in this folder do the same. Open
-<http://localhost:5173> in the same browser profile each time, because progress lives in that profile.
+Open [localhost:5173](http://localhost:5173/). Live AI, account sync and compiling edited sketches need additional services. See the [setup guide](docs/ustaad/setup.md) for the backend, configuration and Pages build.
 
-### Environment variables
-
-| Variable | Where | Purpose |
-|---|---|---|
-| `SARVAM_API_KEY` | `backend/.env` | Enables the AI teacher, voice and translation. Optional. |
-| `FRONTEND_URL` | `backend/.env` | CORS origin when the frontend runs on its own dev server. |
-| `VELXIO_LICENSE_KEY` | Docker build only | Velxio's QEMU downloads. Not needed for Uno, Nano, Mega or ESP32 topics in the browser. |
-
-`.env` files are ignored by Git. Never commit a key, and never put one in frontend code or `VITE_*` variables:
-the browser bundle is public.
-
-## Where your data lives
-
-Guest work is stored in this browser. Use **Settings > Your data** to export a backup before clearing browser data.
-Signed-in learners can sync their work across devices. If browser storage is unavailable, changes held in memory may be lost on reload.
-
-Online tutor requests can include code, circuit details and lesson context. Speech and translation requests
-send the relevant audio or text through the backend to Sarvam. Cloud compilation sends sketch files to the
-compiler backend. Keep credentials out of sketches and chat messages.
-
-## Tests
+From `frontend/`, run the checks separately from the dev server.
 
 ```bash
-cd frontend
-npx tsc -b                      # type check
-npx eslint src/ustaad src/components/ustaad src/__tests__/ustaad
-npx vitest run                  # unit, property and component tests
-npx vite build && node scripts/check-ustaad-chunks.mjs
-node e2e-ustaad/run.mjs         # browser specs (dev server and backend running); one spec: node e2e-ustaad/run.mjs a11y
-node e2e-ustaad/topic-matrix.mjs   # all 50 topics in the browser
-cd ../backend && pytest
+npm run tsc
+npm run test:ustaad
+npx vite build
 ```
 
-The browser specs use the locally installed Chromium from Playwright's cache. Results of the last full run are
-in `docs/ustaad-final-report.md`, and the per-topic matrix is `docs/ustaad-topic-matrix.md`.
+## Contribute
 
-## Where the Ustaad code lives
+Found a confusing explanation, a translation that sounds unnatural or a circuit that behaves differently from the instructions? [Open an issue](https://github.com/vtrsharvin-sj/Ustaad/issues/new/choose) with the topic number and what you tried.
 
-| Path | Purpose |
-|---|---|
-| `frontend/src/ustaad/` | The learning platform: pages, components, `core/` (pure logic), `services/`, `lessons/`, `i18n/` |
-| `frontend/src/components/ustaad/UstaadPanel.tsx` | The docked tutor for the plain `/editor` page |
-| `frontend/e2e-ustaad/` | Browser specs, journeys and review screenshots |
-| `backend/app/api/routes/ustaad.py` | Sarvam proxy with validation and rate limiting |
-| `docs/ustaad-architecture.md` | Notes for contributors |
-| `.kiro/specs/ustaad-learning-platform/` (workspace root) | Requirements, design and task list |
+[Contributor guide](CONTRIBUTING.md) · [Documentation](docs/README.md) · [Changes](CHANGELOG.md) · [Security](SECURITY.md)
 
-## Credits and licences
+## Credits and licence
 
-- **Velxio** (AGPL-3.0, copyright its authors) is the simulator, editor and component library. Ustaad changes
-  Velxio only at a few small seams listed in `docs/ustaad-architecture.md`. See `LICENSE`,
-  `COMMERCIAL_LICENSE.md` and `README.velxio.md`. Source for this project is public in its repository, as the
-  AGPL requires for network use.
-- **wokwi-elements** and **avr8js** (MIT) draw the parts and run AVR code.
-- **Sarvam AI** provides the language, voice and translation models listed above.
-- The Inter font is used under the SIL Open Font License.
-- The About page in the app lists every credit and links to the licences.
+Ustaad adds the course, guided practice, multilingual tutor and progress system to [Velxio](README.velxio.md), the simulator and editor. Thanks to the Velxio contributors, [wokwi-elements](https://github.com/wokwi/wokwi-elements), [avr8js](https://github.com/wokwi/avr8js) and [Sarvam AI](https://www.sarvam.ai/).
+
+[GNU AGPL v3](LICENSE) · [Third-party notices](docs/THIRD_PARTY.md) · [About Ustaad](https://sharvin.dev/about/)

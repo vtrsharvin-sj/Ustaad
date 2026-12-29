@@ -1,0 +1,32 @@
+name: Improve a topic or translation
+description: Suggest clearer wording, a better hint or a correction to a circuit.
+title: "[Course] "
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Module, topic and step or screen
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      multiple: true
+      options:
+        - English
+        - हिन्दी
+        - தமிழ்
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What was confusing?
+      description: Quote the relevant instruction or describe the circuit. Omit personal information.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: How would you explain it to a beginner?

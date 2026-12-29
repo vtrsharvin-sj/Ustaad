@@ -62,12 +62,18 @@ afterEach(() => {
 });
 
 describe('My Projects page', () => {
-  it('empty: an honest empty state, the six templates, and Import', async () => {
+  it('shows the empty state, all 15 starter projects in display order, and Import', async () => {
     await render();
     expect(host.querySelector('h1')?.textContent).toBe('My Projects');
     expect(host.textContent).toContain('No projects yet');
     const tpl = [...host.querySelectorAll('.u-ptpl__name')].map((n) => n.textContent);
-    expect(tpl).toEqual(['Blinking LED', 'Traffic light', 'Push-button LED', 'Temperature monitor', 'Ultrasonic distance', 'Buzzer alarm']);
+    expect(tpl).toEqual([
+      'What a resistor does', 'Follow the current', 'A button as a switch',
+      'Turn a potentiometer', 'PWM LED dimmer', 'Mix RGB colours',
+      'Servo position', 'Light sensor', 'Automatic night light',
+      'Blinking LED', 'Traffic light', 'Push-button LED',
+      'Temperature monitor', 'Ultrasonic distance', 'Buzzer alarm',
+    ]);
     expect(buttons('Import project', host)).toHaveLength(1);
     // No raw translation keys anywhere.
     expect(host.textContent).not.toMatch(/projects\.[a-z]/);

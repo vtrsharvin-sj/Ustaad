@@ -1,0 +1,32 @@
+name: Report a bug
+description: Something in a topic, circuit, project or account did not work as expected.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: "For sensitive reports, use the [security policy](https://github.com/vtrsharvin-sj/Ustaad/blob/main/SECURITY.md). Never attach keys or learner backups."
+  - type: input
+    id: location
+    attributes:
+      label: Where did it happen?
+      placeholder: "Module 2, Topic 15, or a page such as My Projects"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include what you clicked, wired or changed, then what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, device, language and sign-in mode
+      placeholder: Chrome on Android, Tamil, guest

@@ -1,47 +1,33 @@
-# Ustaad demo guide
+# A tour of Ustaad
 
-A five-minute walk through the signature experience. Everything here was exercised by the automated journeys
-(`e2e-ustaad/journeys.spec.mjs`) except the parts that need the AI service, which are marked.
+[Open the app](https://sharvin.dev/) · [Watch Sharvin’s walkthrough](https://www.youtube.com/watch?v=BlTQeTb_OBc) · [Browse the course](ustaad/course.md)
 
-## Before you start
+## Start with a question
 
-1. Start the backend (`start_backend.bat`) and the frontend (`start_frontend.bat`). Open
-   <http://localhost:5173> in a browser profile you will reuse; progress is stored in that profile.
-2. For the AI parts, set `SARVAM_API_KEY` in `backend/.env`. Check `http://localhost:5173/api/ustaad/health`:
-   `"ai_available": true` means the tutor, voice and translation will answer. Without a key, or with an account
-   that is out of credits, the course still works and the tutor says the AI is unavailable. (When this guide was
-   verified the key's account reported its usage limit, so the AI-dependent steps below were not run live.)
-3. For a clean run, use a new browser profile or a private window.
+What changes if you turn an LED around? In **Module 1 → Topic 1**, look for the letters **A** and **C** on the component. Predict which leg belongs on the positive side before reading the explanation.
 
-## The walk
+Choose English, Hindi or Tamil during setup and select **Continue as guest**. If you have already started, use the language menu and open **First Circuit** from the Learning Path.
 
-1. **Choose Tamil.** On first run the onboarding asks language, experience and how you like to learn. Pick
-   தமிழ். The whole app switches at once, and every step of every topic is hand-written Tamil, so it works even
-   when the translation service is down.
-2. **Start Topic 2, "Wire LED to 5V".** The dashboard's Continue button opens the workspace: the Uno, a
-   resistor and an LED on the canvas, the explanation in the tutor panel, and a checklist.
-3. **Get visual wiring help.** In the wire step the tutor highlights the next pin to connect. Draw a wrong wire
-   (pin 13 to the resistor) and the callout says which pin it is on and which it should be on. Ask for a hint:
-   three hints, each in Tamil, then a confirmed "show solution".
-4. **Build the circuit** (5V, resistor, LED anode, LED cathode, GND). The checklist turns green and the
-   "Circuit complete" card explains why it works.
-5. **Run it.** Press Run: the sketch compiles through the real backend and the LED lights in the simulator.
-6. **Take the quiz.** A right answer shows +10 XP; the same quiz opened again never pays twice.
-7. **Earn First Circuit.** The achievement appears as a notification and on the Achievements page.
-8. **Reload.** The topic reopens at the same step with your wires in place. If the tab was killed mid-edit,
-   "Restore unsaved changes" appears.
-9. **My Projects and the Playground.** Open the Circuit Playground, start from the Traffic light template, press
-   Run, then see it in My Projects with its thumbnail. Export it as `.vlx` and import it again.
-10. **Settings.** Change text size and the theme, then download a full backup.
+![Topic 1 in English with the Arduino, resistor, LED and tutor in the same workspace](ustaad/screens/topic.png)
 
-*Needs the AI service:* ask the tutor a question (typed or by voice), press Listen to hear a step read aloud,
-and use "Explain simply" or "Explain error" on a compile error.
+Try asking the tutor the same question in your own words. Use the microphone or type. Listen to the explanation, then find the pins again. Live replies require a working AI service. The translated steps and diagrams are bundled with Ustaad.
 
-## If something looks wrong
+## Make a mistake you can see
 
-| You see | Likely cause |
-|---|---|
-| "The AI service has reached its usage limit" | The Sarvam account is out of credits. The course is unaffected. |
-| The mic button is disabled | The AI is unavailable. Its tooltip says so. |
-| Progress is gone | A different browser profile, or the browser data was cleared. Restore a backup in Settings. |
-| A compile fails on every topic | `arduino-cli` or the `arduino:avr` core is missing. See the README. |
+Finish Topic 1 to unlock **Wire LED to 5V**. In the simulated circuit, try connecting the resistor to the wrong pin. Look at the feedback before requesting a hint. Correct the connection and check the wiring again. An explanation can help you reason about the mistake, but only the circuit itself can pass the check.
+
+After the workspace says **Saved**, reload the page. Check that your wires are still there. Review a completed step to see that your XP stays the same.
+
+## Explore a different component
+
+Open [Concept Lab](https://sharvin.dev/concept-lab/) and choose **Capacitor**. Move the slider to one second, then two seconds. The model reads about 3.16 V and 4.32 V. Why did the second second add less voltage? As the capacitor charges, the voltage across the resistor falls and the charging current decreases.
+
+![Capacitor experiment showing the voltage curve and time slider at one second](ustaad/screens/lab.png)
+
+## Build something of your own
+
+In [Circuit Playground](https://sharvin.dev/playground/), choose **Traffic light**. Find the timing values in the sketch, predict which one controls yellow, then change it and run the project. Compilation of edited sketches needs the backend. Look for your copy in **My Projects** and export it as a `.vlx` file.
+
+When you’re ready to move devices, sign in from the sidebar or [Settings](https://sharvin.dev/settings/). For an independent copy, download a backup under **Your data**.
+
+[Back to the README](../README.md)

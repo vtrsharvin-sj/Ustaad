@@ -32,11 +32,23 @@ const OLD_TERMS: Array<[string, Record<string, unknown>, RegExp]> = [
   ['ta', ta, /நிலை|பாடம்|பாடங்கள்|சவால்/],
 ];
 
+// In these technical phrases நிலை means state, condition or position, not a course level.
+const physicalTerms: Record<string, RegExp> = {
+  'conceptLab.items.switch.detail': /தேர்ந்த நிலையை/,
+  'conceptLab.items.sensor.summary': /வெப்பநிலை|நிஜ உலக நிலையை/g,
+  'conceptLab.items.servo.summary': /கட்டளையிட்ட நிலைக்கு/,
+  'conceptLab.items.servo.detail': /நிலைக் கட்டுப்பாடும்/,
+  'templates.servo-sweep.name': /செர்வோ நிலை/,
+};
+
 describe.each(OLD_TERMS)('learner-facing terminology: %s', (_lang, res, re) => {
   it('uses Module / Topic / Module Assessment, not Level / Lesson / Challenge', () => {
     const offenders = Object.entries(flatten(res))
       .filter(([k]) => !ALLOWED_PREFIXES.some((p) => k.startsWith(p)))
-      .filter(([, v]) => re.test(v.replace(/\{\{[^}]*\}\}/g, '')))
+      .filter(([key, value]) => {
+        const text = value.replace(/\{\{[^}]*\}\}/g, '');
+        return re.test(_lang === 'ta' && physicalTerms[key] ? text.replace(physicalTerms[key], '') : text);
+      })
       .map(([k, v]) => `${k}: ${v}`);
     expect(offenders).toEqual([]);
   });

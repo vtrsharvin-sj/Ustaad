@@ -1,111 +1,66 @@
-# Ustaad architecture notes
+# How Ustaad works
 
-For contributors. The requirements, design and task list are in `.kiro/specs/ustaad-learning-platform/` at the
-workspace root. This page is the short version of how the code is organised and which rules keep it safe to change.
+[Run locally](ustaad/setup.md) · [Explore the course](ustaad/course.md) · [Contributor guide](../CONTRIBUTING.md)
 
-## Layers
+The browser owns the learning sequence. It can check a connection, award XP and reopen a saved circuit without waiting for a language model. Online services add explanations, voice, account sync and compilation.
 
+```mermaid
+flowchart TD
+  UI["Dashboard · Learning Path · Workspace"]
+  UI --> Engine["Topic steps and assessment rules"]
+  UI --> Sim["Velxio editor and simulator"]
+  Sim --> Nets["Electrical connections"]
+  Nets --> Engine
+  Engine --> DB[("IndexedDB on this device")]
+  UI --> API["FastAPI"]
+  API --> AI["Sarvam AI"]
+  API --> Compiler["AVR and ESP32 compilers"]
+  DB <-->|"Signed-in sync"| Account["Account API"]
+  Account --> Store[("SQLite")]
+  Clerk["Clerk"] -->|"Verified identity"| Account
 ```
-frontend/src/ustaad/
-  core/        pure logic: lesson state machine, circuit validator, progression, quiz grader, hints, layout
-  lessons/     the 50 topics (data), circuits, quizzes, bundled Hindi and Tamil text, module mapping
-  services/    anything with side effects: storage, autosave, sessions, narration, translation, API, notifications
-  hooks/       React bindings for services
-  components/  UI by feature (AppShell, Dashboard, Roadmap, Workspace, Tutor, WiringGuide, Quiz, Celebration, Projects)
-  pages/       one file per route (Settings is split into pages/settings/)
-  design/      tokens, base CSS, shared components (Button, Dialog, Card...), illustrations, brand
-  i18n/        en.json, hi.json, ta.json and the i18next instance
-```
 
-Rules: `core/` imports nothing from React, the DOM or storage. `lessons/` data is never edited by code; extra
-fields (circuits, quizzes, hints) live in separate files keyed by topic id. Components do not call `fetch`; they
-go through `services/`.
+## Follow a learner action
 
-## Preserved structure
+### 1. Open a topic
 
-Topic ids are `l1` to `l50`; module (level) numbers 1 to 5; step order and the saved-data keys are unchanged.
-`src/__tests__/ustaad/lessons-regression.test.ts` compares every topic with a snapshot of the original data, so a
-change to topic text, code, parts or wires fails the test. Learner-facing text says Module, Topic and Module
-Assessment; the internal names stay `level` and `lesson`. `terminology-source-scan.test.ts` and
-`i18n-terminology.test.ts` enforce this.
+[Routes](../frontend/src/App.tsx) put the dashboard and learning path inside the application shell. A topic opens its own workspace at `/learn/l1` through `/learn/l50`. The [catalogue](../frontend/src/ustaad/lessons/index.ts) combines five source files. [Module metadata](../frontend/src/ustaad/lessons/modules.ts) derives each topic list, duration and assessment. The stored names `level` and `lesson` correspond to the visible words **module** and **topic**.
 
-## Routes
+The [step machine](../frontend/src/ustaad/core/lessonMachine.ts) decides what action is still required. [Progression](../frontend/src/ustaad/core/progression.ts) checks the sequence of completed topics. Opening a route cannot award XP.
 
-`/` dashboard, `/onboarding`, `/learn`, `/learn/:topicId?step=n`, `/projects`, `/projects/:projectId`,
-`/playground`, `/achievements`, `/certificate`, `/settings`, `/about`, and Velxio's own `/editor`, `/examples`.
-Pages in `ustaad/routes.ts` (`SHELL_PATHS`) render inside `AppShell`; workspaces bring their own header. Heavy
-pages are lazy so `/` does not load Monaco, avr8js, rp2040js or ngspice (`scripts/check-ustaad-chunks.mjs`).
+### 2. Connect a wire
 
-## Storage (all on the device)
+[Topic specifications](../frontend/src/ustaad/lessons/circuits.ts) describe the expected connections. The [validator](../frontend/src/ustaad/core/circuitValidator.ts) compares electrical nets with these specifications. Drawing the same connection from the opposite end does not change the result. [Hints](../frontend/src/ustaad/core/hintMachine.ts) guide a learner through the next correction.
 
-- IndexedDB `ustaad`: `progress`, `lessonWorkspaces`, `projects`, `translations`, `backups`. Repositories in
-  `services/storage/`, with an in-memory fallback when IndexedDB is unavailable.
-- `localStorage`: `ustaad-prefs-v1` (preferences), `ustaad-recovery-v1:<kind>:<id>` (crash-safe copies).
-- Progress is an append-only event list. XP, unlocks, streak, achievements and mastery are pure functions of it
-  (`core/progression.ts`, `core/gamification.ts`), so recording an event twice changes nothing.
-- Migration from the old `ustaad-progress-v1` key backs the old data up first and never deletes it.
+### 3. Ask for help
 
-## Autosave and recovery
+The [tutor context](../frontend/src/ustaad/core/tutorContext.ts) supplies information about the current task. The [local proxy](../backend/app/api/routes/ustaad.py) and [deployment routes](../deploy/instabox/app/api/routes/ustaad.py) handle Sarvam requests. When changing an endpoint, check both entry points.
 
-`services/autosave.ts` is the one engine, used for topic workspaces (`topicWorkspace.ts`) and personal projects
-(`projectWorkspace.ts`). A save is debounced (1.5 s), serialised, verified by reading the revision back, and only
-then shown as Saved. Failures keep the work dirty and retry with backoff; a full disk gives one persistent
-notice with an Export action (`saveNotices.ts`). While there are unsaved changes a synchronous copy is kept in
-`localStorage` (`recovery.ts`); on the next open the learner is offered Restore or Discard, never silently
-overwritten. A project that is opened without being changed is not rewritten (`isUnchanged`).
+| Under `/api/ustaad` | Model configured by the deployment | Role |
+| --- | --- | --- |
+| `/chat` | `sarvam-105b-conversations` | Explanations and debugging |
+| `/stt` | `saaras:v4` | Speech to text |
+| `/tts` | `bulbul:v4-flash` | Spoken replies and narration |
+| `/translate` | `mayura:v1` | Translation fallback |
+| `/topic-search` | `embeddinggemma-2` | Topic ranking |
+| `/score-quiz` | `sarvam-prism` | Open-answer scoring |
 
-## Wiring validation
+The [language resources](../frontend/src/ustaad/i18n) cover the interface. [Topic translations](../frontend/src/ustaad/lessons/i18n) supply content in Hindi and Tamil. [Translation protection](../frontend/src/ustaad/core/translationProtect.ts) preserves technical tokens. The [quiz grader](../frontend/src/ustaad/core/quizGrader.ts) handles exact answers locally.
 
-`netAdapter.ts` turns wires into nets; `core/circuitValidator.ts` compares them with the step's `CircuitSpec`
-(from `lessons/circuits.ts`) and returns per-connection status and typed mistakes. It is order- and
-direction-independent (property tests). Hints and the solution for each wire step are generated from the same
-definition, in English by `circuits.ts` and in Hindi and Tamil by `lessons/circuitText.ts` from the bundles in
-`lessons/i18n/circuits.{hi,ta}.json`. A test proves the English builder reproduces `circuits.ts` exactly.
+### 4. Save and resume
 
-## Translation
+[Autosave](../frontend/src/ustaad/services/autosave.ts) queues writes for both topic workspaces and personal projects. The [storage layer](../frontend/src/ustaad/services/storage/db.ts) uses IndexedDB with stores for progress, lesson workspaces, projects, cached translations and backups. Preferences and recovery copies use browser storage. If IndexedDB fails, the in-memory fallback cannot guarantee persistence after reload.
 
-Bundled first, runtime second, English last: `lessons/bundledSteps.ts` (step text), `localizeQuiz.ts` (quizzes),
-`circuitText.ts` (wiring hints and explanations), then the Mayura service for anything else, with a visible
-fallback notice. Protected tokens (code, pins, units, ids) are kept literally; tests check them.
+[Progress events](../frontend/src/ustaad/services/progressStore.ts) identify work by kind and key. A step earns 5 XP, or 2 with a revealed solution. A correct quiz earns 10 and topic completion earns 20. Replaying the same event does not award it again. [Gamification](../frontend/src/ustaad/core/gamification.ts) derives streaks from actual study days.
 
-## Backend
+### 5. Sign in later
 
-`backend/app/api/routes/ustaad.py` proxies Sarvam: chat, tts, stt, translate, score-quiz, health. It validates
-size and type, rate-limits per client, never returns upstream details, and works without a key (health reports
-`ai_available: false`). Property tests (hypothesis) cover validation and the limiter.
+[AuthRoot](../frontend/src/ustaad/components/AuthRoot.tsx) flushes pending work before sign-in. Each account has its own local database. [Account sync](../frontend/src/ustaad/services/accountSync.ts) compares the local snapshot, the last synced copy and the server revision. A successful transfer records which guest items have already been imported. The original guest copy remains on the device.
 
-## Where Velxio was changed
+The [merge rules](../frontend/src/ustaad/services/accountMerge.ts) preserve separate edits and retain both study dates for matching steps. A revision conflict triggers a fresh read. The [deployment account service](../deploy/instabox/app/accounts.py) verifies the Clerk token and stores snapshots in SQLite.
 
-Everything else is Velxio as shipped. Compared with the first commit of this repository (`62e7f50`, which already
-contained Velxio), these are the only files outside `src/ustaad` that differ (`git diff --name-status 62e7f50 HEAD
--- frontend/src backend/app`, plus the uncommitted work):
+## Deployment boundary
 
-| File | Change |
-|---|---|
-| `src/App.tsx` | Ustaad routes under `AppShell`; the docked tutor is lazy |
-| `src/main.tsx` | Loads the Ustaad design CSS and i18n first |
-| `src/pages/EditorPage.tsx` | `workspaceMode` and `workspaceHeader` props (Beginner, Advanced, Velxio); names for the view-mode buttons |
-| `src/components/editor/EditorToolbar.tsx` | Two lines for the workspace mode |
-| `src/components/editor/NewProjectDialog.tsx` | The lesson picker replaces the starter dialog; exports `clearWorkspaceForStarter` |
-| `src/components/editor/CodeEditor.tsx` | Ustaad theme, mono font and key-line highlights in the Ustaad workspace |
-| `src/components/editor/CompilationConsole.tsx` | A one-line change |
-| `src/components/simulator/SimulatorCanvas.tsx` | A selected wire owns Delete; a name for the board selector |
-| `src/lib/canvasView.ts` | Reads and sets the canvas zoom and pan, so the workspace can frame the circuit |
-| `backend/run_dev.py`, `backend/run_velxio.py` | Startup scripts |
-## Adding things
+The [Pages builder](../frontend/scripts/build-pages.mjs) emits static route entry points, the custom domain and the bundled starter sketches. The [deployment service](../deploy/instabox) runs separately. It handles the account database, service budgets and compiler jobs. The browser handles the USB connection to the learner’s board.
 
-- **A topic's wiring text in a new language:** add `lessons/i18n/circuits.<lng>.json` with the same keys
-  (`circuitText.test.tsx` lists what is required) and register it in `circuitText.ts`.
-- **A UI string:** add it to `en.json`, `hi.json` and `ta.json`; `node scripts/check-ustaad-i18n-keys.mjs` lists
-  any key used in code that a language is missing.
-- **A starter template:** add an entry to `projects/templates.ts` from an existing topic, and a name and
-  description under `templates.<id>` in all three dictionaries.
-- **A setting:** put it in `Prefs` (`services/storage/prefs.ts`) with a sanitising default, add a control under
-  `pages/settings/` or `pages/Settings.tsx`, and a test in `settings.test.tsx`.
-
-## Accessibility and design rules
-
-Tokens only (`design/tokens.css`); no raw colours in components. Every control has a name that starts with its
-visible text; focus rings are visible in both themes (`:focus-visible`, and a keyboard-input marker for parts on
-the canvas); touch targets are at least 44 px; text and icons meet 4.5:1. `e2e-ustaad/a11y.spec.mjs` runs
-axe-core on every page in both themes and walks the main journeys by keyboard.
+See [deployment notes](../deploy/instabox/README.md) for operational limits, backup considerations and checks that require real hardware.

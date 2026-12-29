@@ -1,4 +1,18 @@
-# Changelog
+# Ustaad changelog
+
+## Current course
+
+- Five modules cover 50 topics from the first circuit to a smart home. Each module ends with an assessment and a certificate.
+- English, Hindi and Tamil include bundled course text and a voice tutor powered by Sarvam AI.
+- Concept Lab has 15 interactive models. Circuit Playground offers 15 editable starter projects.
+- Guest learners can sign in from the sidebar or Settings. Account transfer preserves study days and avoids duplicate XP.
+- The [course map](docs/ustaad/course.md), [demo](docs/ustaad-demo-guide.md) and [local setup](docs/ustaad/setup.md) describe the current app.
+
+[Browse the commit history](https://github.com/vtrsharvin-sj/Ustaad/commits/main/)
+
+---
+
+## Velxio upstream history
 
 All notable changes to Velxio will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).

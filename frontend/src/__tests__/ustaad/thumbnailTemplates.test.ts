@@ -65,8 +65,12 @@ describe('thumbnails', () => {
 });
 
 describe('starter templates', () => {
-  it('are the six planned templates, each from an existing topic', () => {
-    expect(PROJECT_TEMPLATES.map((t) => t.id)).toEqual(['blink', 'traffic-light', 'button-led', 'temperature', 'ultrasonic', 'buzzer-alarm']);
+  it('offers 15 starter projects, each from an existing topic', () => {
+    expect(PROJECT_TEMPLATES.map((t) => t.id)).toEqual([
+      'resistor-basics', 'current-path', 'push-button', 'potentiometer', 'pwm-dimmer',
+      'rgb-mixing', 'servo-sweep', 'light-sensor', 'night-light', 'blink',
+      'traffic-light', 'button-led', 'temperature', 'ultrasonic', 'buzzer-alarm',
+    ]);
     for (const t of PROJECT_TEMPLATES) expect(LESSONS.some((l) => l.id === t.lessonId)).toBe(true);
   });
 
