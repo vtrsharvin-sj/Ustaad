@@ -43,8 +43,8 @@ describe('nav config', () => {
   it('marks only registered routes available', () => {
     const avail = NAV_ITEMS.filter((i) => i.available).map((i) => i.path).sort();
     // Every planned destination has a page since Phase 7 (My Projects, Playground, Settings).
-    expect(avail).toEqual(['/', '/about', '/achievements', '/learn', '/playground', '/projects', '/settings']);
-    expect(visibleNav('primary').map((i) => i.id)).toEqual(['dashboard', 'learn', 'projects', 'playground', 'achievements', 'settings']);
+    expect(avail).toEqual(['/', '/about', '/achievements', '/concept-lab', '/learn', '/playground', '/projects', '/settings']);
+    expect(visibleNav('primary').map((i) => i.id)).toEqual(['dashboard', 'learn', 'projects', 'playground', 'concept-lab', 'achievements', 'settings']);
     expect(visibleNav('footer').map((i) => i.id)).toEqual(['about']);
   });
   it('leaves out items whose page is not registered', () => {

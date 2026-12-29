@@ -2,7 +2,8 @@
 // Kept here, not in core/types.ts, so the storage layer has no dependency on lesson modules.
 
 export type ProgressEvent =
-  | { k: 'step'; key: `${string}#${number}`; at: string; assisted: boolean }
+  // Matching steps from separate devices count once for XP but retain both study dates.
+  | { k: 'step'; key: `${string}#${number}`; at: string; assisted: boolean; otherStudyTimes?: string[] }
   | { k: 'quiz'; key: `${string}#${number}`; at: string }
   // `imported` marks events created by a migration (real completion date unknown).
   | { k: 'lesson'; key: string; at: string; imported?: true };

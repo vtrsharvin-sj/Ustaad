@@ -41,6 +41,8 @@
     "empty": "No matching topics found."
   },
   "accountSetup": {
+    "transferHint": "Your work stays on this device. Sign in to sync your XP, streak, module progress and projects across devices.",
+    "saveFailed": "We couldn't save your work on this device. Check your browser storage and try signing in again.",
     "title": "Choose how to learn",
     "description": "Sign in to sync your learning and projects across devices, or continue as a guest on this device.",
     "signIn": "Sign in",

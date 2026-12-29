@@ -42,9 +42,10 @@ function stepDays(doc: ProgressDoc): number[] {
   const days = new Set<number>();
   for (const e of doc.events) {
     if (e.k !== 'step') continue;
-    const d = new Date(e.at);
-    if (Number.isNaN(d.getTime())) continue;
-    days.add(dayIndex(d));
+    for (const stamp of [e.at, ...(Array.isArray(e.otherStudyTimes) ? e.otherStudyTimes : [])]) {
+      const d = new Date(stamp);
+      if (!Number.isNaN(d.getTime())) days.add(dayIndex(d));
+    }
   }
   return [...days].sort((a, b) => a - b);
 }

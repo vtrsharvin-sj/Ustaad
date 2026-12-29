@@ -3,6 +3,8 @@ import { mergeAccountChanges } from '../../ustaad/services/accountMerge';
 import type { LearningSnapshot } from '../../ustaad/services/accountSync';
 import { DEFAULT_PREFS } from '../../ustaad/services/storage/prefs';
 import { defaultProgressDoc } from '../../ustaad/services/storage/migrations';
+import { streak } from '../../ustaad/core/gamification';
+import { xp } from '../../ustaad/core/progression';
 
 function snapshot(): LearningSnapshot {
   return {
@@ -14,6 +16,16 @@ function snapshot(): LearningSnapshot {
 }
 
 describe('account sync merge', () => {
+  it('retains both study days without awarding XP twice for the same step', () => {
+    const base = snapshot(), local = structuredClone(base), remote = structuredClone(base);
+    local.progress.events.push({ k: 'step', key: 'l1#0', at: '2026-01-02T12:00:00', assisted: false });
+    remote.progress.events.push({ k: 'step', key: 'l1#0', at: '2026-01-01T12:00:00', assisted: false });
+    const merged = mergeAccountChanges(base, local, remote);
+    expect(streak(merged.progress, new Date(2026, 0, 2))).toBe(2);
+    expect(xp(merged.progress)).toBe(5);
+    expect(mergeAccountChanges(base, local, merged)).toEqual(merged);
+  });
+
   it('combines progress and settings edited on different devices', () => {
     const base = snapshot(), local = structuredClone(base), remote = structuredClone(base);
     local.progress.events.push({ k: 'lesson', key: 'l1', at: '2026-01-02' });

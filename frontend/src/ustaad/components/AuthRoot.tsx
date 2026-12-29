@@ -1,7 +1,9 @@
 import { ClerkProvider, useAuth, useClerk, useUser } from '@clerk/react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ProfileMenu } from './AppShell/ProfileMenu';
-import { selectStorageOwner } from '../services/storage/db';
+import { getStorageMode, selectStorageOwner } from '../services/storage/db';
+import { saveStatus } from '../services/saveStatus';
+import { useUstaadT } from '../i18n/useUstaadT';
 import { bootstrapAccount, syncAccount, type LearningSnapshot } from '../services/accountSync';
 import { progressStore } from '../services/progressStore';
 import { topicWorkspace } from '../services/topicWorkspace';
@@ -10,12 +12,17 @@ import { subscribePrefs } from '../services/storage/prefs';
 import { subscribeTheme } from '../../lib/theme';
 
 type SyncState = 'guest' | 'saved' | 'saving' | 'offline';
-const SyncContext = createContext<SyncState>('guest');
 const key = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+
+async function flushLearningData() {
+  await Promise.all([topicWorkspace.flush(), projectWorkspace.flush()]);
+  await progressStore.flush();
+}
 
 export interface AccountProfile {
   configured: boolean;
   signedIn: boolean;
+  sync?: Exclude<SyncState, 'guest'>;
   name?: string;
   email?: string;
   signIn?: () => void;
@@ -27,6 +34,7 @@ const AccountContext = createContext<AccountProfile>({ configured: false, signed
 export const useAccountProfile = () => useContext(AccountContext);
 
 function AccountGate({ children }: { children: ReactNode }) {
+  const { t } = useUstaadT();
   const { isLoaded, userId, getToken } = useAuth();
   const { signOut, openSignIn, openSignUp, openUserProfile } = useClerk();
   const { user } = useUser();
@@ -42,6 +50,23 @@ function AccountGate({ children }: { children: ReactNode }) {
   const pending = useRef<Promise<void> | null>(null);
   const syncNowRef = useRef<(() => Promise<void>) | null>(null);
 
+  // OAuth may navigate away before a session change reaches this tab.
+  const startAuth = async (mode: 'in' | 'up') => {
+    try {
+      await flushLearningData();
+      if (getStorageMode() === 'memory' || progressStore.getSnapshot().error || saveStatus.get() === 'error') {
+        window.alert(t('accountSetup.saveFailed'));
+        return;
+      }
+    } catch {
+      window.alert(t('accountSetup.saveFailed'));
+      return;
+    }
+    const fallbackRedirectUrl = window.location.href;
+    if (mode === 'in') openSignIn({ fallbackRedirectUrl, signUpFallbackRedirectUrl: fallbackRedirectUrl });
+    else openSignUp({ fallbackRedirectUrl, signInFallbackRedirectUrl: fallbackRedirectUrl });
+  };
+
   useEffect(() => {
     if (!ready || !userId || owner.current !== userId || !accountName) return;
     if (progressStore.getSnapshot().doc.profile.displayName !== accountName) {
@@ -52,7 +77,7 @@ function AccountGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isLoaded) return;
     if (owner.current !== undefined && owner.current !== (userId ?? null)) {
-      void progressStore.flush().finally(() => window.location.reload());
+      void flushLearningData().finally(() => window.location.reload());
       return;
     }
     if (owner.current === undefined) {
@@ -80,9 +105,7 @@ function AccountGate({ children }: { children: ReactNode }) {
       if (!base.current || owner.current !== userId) return Promise.resolve();
       const task = (async () => {
         try {
-          await topicWorkspace.flush();
-          await projectWorkspace.flush();
-          await progressStore.flush();
+          await flushLearningData();
           setSync('saving');
           base.current = await syncAccount(() => tokenRef.current(), base.current!);
           setSync('saved');
@@ -126,19 +149,18 @@ function AccountGate({ children }: { children: ReactNode }) {
       </> : <p role="status">Opening your learning workspace…</p>}
     </div>;
   }
-  return <SyncContext.Provider value={sync}>
-    <AccountContext.Provider value={{
+  return <AccountContext.Provider value={{
       configured: true, signedIn: !!userId, name: accountName,
+      sync: sync === 'guest' ? undefined : sync,
       email: user?.primaryEmailAddress?.emailAddress,
-      signIn: () => void openSignIn(), signUp: () => void openSignUp(),
+      signIn: () => void startAuth('in'), signUp: () => void startAuth('up'),
       editProfile: () => void openUserProfile(),
       signOut: () => { void (async () => {
         await syncNowRef.current?.();
         await syncNowRef.current?.();
         await signOut();
       })(); },
-    }}>{children}</AccountContext.Provider>
-  </SyncContext.Provider>;
+    }}>{children}</AccountContext.Provider>;
 }
 
 export function AuthRoot({ children }: { children: ReactNode }) {
@@ -146,23 +168,13 @@ export function AuthRoot({ children }: { children: ReactNode }) {
   return <ClerkProvider publishableKey={key}><AccountGate>{children}</AccountGate></ClerkProvider>;
 }
 
-function SignedInControl({ displayName }: { displayName?: string }) {
-  const { isSignedIn, isLoaded } = useAuth();
-  const { user } = useUser();
-  const { openSignIn } = useClerk();
-  const account = useAccountProfile();
-  const sync = useContext(SyncContext);
-  if (!isLoaded) return null;
-  const email = user?.primaryEmailAddress?.emailAddress;
-  return <ProfileMenu
-    displayName={isSignedIn ? user?.fullName || user?.firstName || user?.username || email || displayName : displayName}
-    accountEmail={isSignedIn ? email : undefined}
-    accountStatus={isSignedIn ? (sync === 'guest' ? undefined : sync) : undefined}
-    onSignIn={!isSignedIn ? () => void openSignIn() : undefined}
-    onSignOut={isSignedIn ? account.signOut : undefined}
-  />;
-}
-
 export function AccountControl({ displayName }: { displayName?: string }) {
-  return key ? <SignedInControl displayName={displayName} /> : <ProfileMenu displayName={displayName} />;
+  const account = useAccountProfile();
+  return <ProfileMenu
+    displayName={account.name || account.email || displayName}
+    accountEmail={account.email}
+    accountStatus={account.sync}
+    onSignIn={account.signedIn ? undefined : account.signIn}
+    onSignOut={account.signedIn ? account.signOut : undefined}
+  />;
 }

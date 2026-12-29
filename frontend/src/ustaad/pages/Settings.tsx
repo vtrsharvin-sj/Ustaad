@@ -91,10 +91,20 @@ function ProfileSection() {
 
   return (
     <Section id="profile" icon={<User size={18} />} title={t('settings.profile.title')}>
+      {!account.signedIn && account.configured && (
+        <div className="u-set__account">
+          <p>{t('accountSetup.transferHint')}</p>
+          <div className="u-set__actions">
+            <Button variant="primary" onClick={account.signIn}>{t('accountSetup.signIn')}</Button>
+            <Button onClick={account.signUp}>{t('accountSetup.signUp')}</Button>
+          </div>
+        </div>
+      )}
       {account.signedIn ? (
         <div className="u-set__account">
-          <p>{account.name || account.email}</p>
+          {account.name && <strong>{account.name}</strong>}
           {account.email && <p>{account.email}</p>}
+          <p role="status">{t(account.sync === 'offline' ? 'profile.syncOffline' : account.sync === 'saving' ? 'profile.syncSaving' : 'profile.syncSaved')}</p>
           <Button onClick={account.editProfile}>{t('accountSetup.editProfile')}</Button>
           <p>{t('accountSetup.profileHint')}</p>
         </div>

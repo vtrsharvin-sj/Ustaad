@@ -3,7 +3,7 @@ import { initStorage, kv } from './storage/db';
 import { defaultProgressDoc } from './storage/migrations';
 import { loadPrefs, savePrefs, sanitizePrefs, PREFS_KEY, type Prefs } from './storage/prefs';
 import type { LessonWorkspaceDoc, ProgressDoc, ProjectDoc } from './storage/types';
-import { mergeAccountChanges, sameData } from './accountMerge';
+import { combineEvent, mergeAccountChanges, sameData } from './accountMerge';
 import { progressStore } from './progressStore';
 import { projectsStore } from './projectsStore';
 import { getMode, setThemeMode, type ThemeMode } from '../../lib/theme';
@@ -37,7 +37,8 @@ function merge(a: LearningSnapshot, b: LearningSnapshot): LearningSnapshot {
   const events = new Map(a.progress.events.map(e => [`${e.k}:${e.key}`, e]));
   for (const e of b.progress.events) {
     const key = `${e.k}:${e.key}`;
-    if (!events.has(key)) events.set(key, e);
+    const original = events.get(key);
+    events.set(key, original ? combineEvent(original, e) : e);
   }
   const projects = new Map(a.projects.map(p => [p.id, p]));
   for (const p of b.projects) {
@@ -119,7 +120,7 @@ async function guestSnapshot(): Promise<LearningSnapshot | null> {
 }
 
 /** Called before the app mounts, so its stores see the merged account database. */
-export async function bootstrapAccount(token: Token): Promise<{ revision: number; snapshot: LearningSnapshot }> {
+export async function bootstrapAccount(token: Token, retries = 2): Promise<{ revision: number; snapshot: LearningSnapshot }> {
   const remote = await request(token, 'GET');
   const local = await localSnapshot();
   const baselines = kv<LearningSnapshot>('backups');
@@ -130,7 +131,13 @@ export async function bootstrapAccount(token: Token): Promise<{ revision: number
   // Remember which guest items were imported, so another account on this device
   // does not inherit the same work and new guest work can still be transferred.
   const marker = 'ustaad-guest-import-v2';
-  type Baseline = { events: string[]; projects: Record<string, string>; workspaces: Record<string, string> };
+  type Baseline = {
+    events: string[];
+    levels?: number[];
+    onboardedAt?: string;
+    projects: Record<string, string>;
+    workspaces: Record<string, string>;
+  };
   let baseline: Baseline = { events: [], projects: {}, workspaces: {} };
   try {
     const raw = JSON.parse(localStorage.getItem(marker) || 'null') as Baseline | null;
@@ -141,22 +148,48 @@ export async function bootstrapAccount(token: Token): Promise<{ revision: number
     const seen = new Set(baseline.events);
     const delta = {
       ...guest,
-      progress: { ...guest.progress, events: guest.progress.events.filter(e => !seen.has(`${e.k}:${e.key}`)) },
+      progress: {
+        ...guest.progress,
+        events: guest.progress.events.filter(e => !seen.has(`${e.k}:${e.key}`)),
+        unlockedLevels: guest.progress.unlockedLevels.filter(level =>
+          baseline.levels ? !baseline.levels.includes(level) : !seen.size),
+      },
       projects: guest.projects.filter(p => baseline.projects[p.id] !== p.updatedAt),
       workspaces: guest.workspaces.filter(w => baseline.workspaces[w.lessonId] !== w.savedAt),
     };
+    const fresh = !result.progress.onboardedAt && !result.progress.events.length &&
+      !result.projects.length && !result.workspaces.length && !seen.size &&
+      !Object.keys(baseline.projects).length && !Object.keys(baseline.workspaces).length &&
+      (!baseline.onboardedAt || baseline.onboardedAt !== guest.progress.onboardedAt);
     result = merge(result, delta);
-    if (!remote.snapshot && local.progress.events.length === 0 && baseline.events.length === 0) {
+    if (fresh) {
       result.prefs = guest.prefs;
       result.progress = { ...result.progress, profile: guest.progress.profile, weeklyGoal: guest.progress.weeklyGoal, onboardedAt: guest.progress.onboardedAt };
+    } else if (guest.progress.onboardedAt && delta.progress.events.length) {
+      result.progress.onboardedAt ??= guest.progress.onboardedAt;
+    }
+    // Resume the transferred workspace if it is the newest edit for that topic.
+    const last = guest.prefs.lastLesson;
+    const resumed = last && delta.workspaces.find(w => w.lessonId === last.id);
+    if (resumed && result.workspaces.includes(resumed)) {
+      result.prefs = { ...result.prefs, lastLesson: last };
     }
   }
-  const saved = sameData(result, remote.snapshot) ? remote :
-    await request(token, 'PUT', { revision: remote.revision, snapshot: result });
+  let saved = remote;
+  try {
+    if (!sameData(result, remote.snapshot)) {
+      saved = await request(token, 'PUT', { revision: remote.revision, snapshot: result });
+    }
+  } catch (error) {
+    if (error instanceof Error && error.message === 'conflict' && retries > 0) return bootstrapAccount(token, retries - 1);
+    throw error;
+  }
   await apply(result);
   if (guest) {
     localStorage.setItem(marker, JSON.stringify({
       events: guest.progress.events.map(e => `${e.k}:${e.key}`),
+      levels: guest.progress.unlockedLevels,
+      onboardedAt: guest.progress.onboardedAt,
       projects: Object.fromEntries(guest.projects.map(p => [p.id, p.updatedAt])),
       workspaces: Object.fromEntries(guest.workspaces.map(w => [w.lessonId, w.savedAt])),
     }));

@@ -1,4 +1,14 @@
 import type { LearningSnapshot } from './accountSync';
+import type { ProgressEvent } from './storage/types';
+
+/** Keep the original award while retaining actual study dates from both histories. */
+export function combineEvent(first: ProgressEvent, other: ProgressEvent): ProgressEvent {
+  if (first.k === 'lesson' && first.imported && other.k === 'lesson' && !other.imported) return other;
+  if (first.k !== 'step' || other.k !== 'step') return first;
+  const times = new Set([...(first.otherStudyTimes ?? []), other.at, ...(other.otherStudyTimes ?? [])]);
+  times.delete(first.at);
+  return times.size ? { ...first, otherStudyTimes: [...times].sort() } : first;
+}
 
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
@@ -44,7 +54,7 @@ export function mergeAccountChanges(base: LearningSnapshot, local: LearningSnaps
   const progress = fields(base.progress, local.progress, remote.progress);
   progress.profile = fields(base.progress.profile, local.progress.profile, remote.progress.profile);
   progress.events = records(base.progress.events, local.progress.events, remote.progress.events,
-    e => `${e.k}:${e.key}`, (a, b) => a.at < b.at ? a : b);
+    e => `${e.k}:${e.key}`, (a, b) => a.at < b.at ? combineEvent(a, b) : combineEvent(b, a));
   if (!sameData(local.progress.unlockedLevels, base.progress.unlockedLevels) &&
       !sameData(remote.progress.unlockedLevels, base.progress.unlockedLevels)) {
     progress.unlockedLevels = [...new Set([...local.progress.unlockedLevels, ...remote.progress.unlockedLevels])].sort((a, b) => a - b);

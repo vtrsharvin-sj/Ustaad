@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, LogIn } from 'lucide-react';
 import { Link, NavLink } from 'react-router-dom';
 import { Logo } from '../../design/brand/Logo';
 import { Tooltip } from '../../design/components/Tooltip';
@@ -7,6 +7,7 @@ import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { SIMULATOR_ITEM, visibleNav, type NavItem } from './navConfig';
 import { learningSimulatorPath } from '../../services/learningSimulator';
+import { useAccountProfile } from '../AuthRoot';
 
 /** Icon rail range: labels collapse into tooltips. */
 export const RAIL_QUERY = '(min-width: 768px) and (max-width: 1023px)';
@@ -32,6 +33,7 @@ function withTip(rail: boolean | undefined, label: string, node: ReactElement<Re
 /** Primary and footer navigation. Shared by the sidebar, the rail and the drawer. */
 export function NavLinks({ rail, onNavigate, items }: NavLinksProps) {
   const { t } = useUstaadT();
+  const account = useAccountProfile();
   const primary = visibleNav('primary', items);
   const footer = visibleNav('footer', items);
   const SimIcon = SIMULATOR_ITEM.icon;
@@ -64,7 +66,21 @@ export function NavLinks({ rail, onNavigate, items }: NavLinksProps) {
   return (
     <div className="u-nav">
       <nav aria-label={t('nav.primary')} className="u-nav__main">
-        <ul className="u-nav__list">{primary.map(renderItem)}</ul>
+        <ul className="u-nav__list">
+          {primary.map(renderItem)}
+          {!account.signedIn && account.signIn && primary.some(item => item.id === 'settings') && (
+            <li>
+              {withTip(rail, t('profile.signIn'), (
+                <button type="button" className="u-nav__item u-nav__item--signin"
+                  aria-label={rail ? t('profile.signIn') : undefined}
+                  onClick={() => { onNavigate?.(); account.signIn?.(); }}>
+                  <LogIn size={18} className="u-nav__icon" aria-hidden="true" />
+                  <span className="u-nav__label">{t('profile.signIn')}</span>
+                </button>
+              ))}
+            </li>
+          )}
+        </ul>
       </nav>
       <div className="u-nav__foot">
         <ul className="u-nav__list">
