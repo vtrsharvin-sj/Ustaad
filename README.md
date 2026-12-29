@@ -11,6 +11,14 @@
 
 Made by [Sharvin](https://github.com/vtrsharvin-sj) for the **Sarvam Year-End Hackathon 2026**, *Learn a New Skill*.
 
+<p align="center">
+<a href="#try-your-first-two-topics">Start learning</a> · <a href="#course-map">Explore the course</a> · <a href="#every-page-and-what-learners-can-do">See every feature</a> · <a href="#screenshots">View screenshots</a> · <a href="#run-it-locally">Run locally</a>
+</p>
+
+| Learn | Build | Get help | Keep going |
+| --- | --- | --- | --- |
+| **50 guided topics** across five modules, with step gating and assessments | **Arduino simulator**, wiring practice, 15 concept models and 15 starter projects | **Ustaad tutor**, speech, Hindi and Tamil support, circuit and code feedback | **Saved progress**, projects, XP, streaks, achievements and certificates |
+
 [![A first lesson, the Arduino Uno simulator, and the tutor in one workspace](docs/ustaad/screens/topic.png)](https://sharvin.dev/learn/l1/)
 
 ## Try your first two topics
@@ -22,7 +30,7 @@ Made by [Sharvin](https://github.com/vtrsharvin-sj) for the **Sarvam Year-End Ha
 
 The course runs in your browser without an electronics kit or paid AI key. [Watch the demo](https://www.youtube.com/watch?v=BlTQeTb_OBc) or [follow the guided tour](docs/ustaad-demo-guide.md).
 
-## Course · five modules, 50 topics
+## Course map
 
 Each module has nine regular topics and one assessment. Lessons guide the learner through ordered explanations, wiring, code, simulation and quiz steps. Students complete required steps and score perfectly on each five-question module assessment to unlock the next module. Completed topics can be reviewed and do not award XP twice.
 
@@ -63,7 +71,7 @@ The deterministic circuit checker compares actual connected electrical nets with
 
 Wiring checks do not depend on the AI tutor.
 
-![Wiring guidance with a live Arduino circuit and the next required connection](docs/ustaad/screens/finish.png)
+![Wiring guidance with a live Arduino circuit and the next required connection](docs/ustaad/screens/wiring.png)
 
 ### Quizzes and module assessments
 
@@ -201,7 +209,7 @@ Simulation and teaching models do not replace electrical safety guidance for phy
 
 | Resistor model | Wiring guide | Quick review |
 | --- | --- | --- |
-| ![Change an LED resistor and see the current update](docs/ustaad/screens/resistor.png) | ![Wire checklist and pin guidance](docs/ustaad/screens/finish.png) | ![Quiz pulled from the completed topics in a module](docs/ustaad/screens/review.png) |
+| ![Change an LED resistor and see the current update](docs/ustaad/screens/resistor.png) | ![Wire checklist and pin guidance](docs/ustaad/screens/wiring.png) | ![Quiz pulled from the completed topics in a module](docs/ustaad/screens/review.png) |
 
 ## Run it locally
 
