@@ -2,7 +2,6 @@ import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Check, Code2, Headphones, Sprout, Wrench, Zap } from 'lucide-react';
-import { Avatar } from '../design/Avatar';
 import { Logo } from '../design/brand/Logo';
 import { Button } from '../design/components';
 import { LedIllustration } from '../design/illustrations/Led';
@@ -251,7 +250,6 @@ function OnboardingFlow() {
       <header className="u-onb__top"><Logo size={30} /></header>
       <main className="u-onb__main" id="u-onb-main">
         <section className="u-onb__step u-rise-in" aria-labelledby={headingId}>
-          <div className="u-onb__welcome"><Avatar size={112} state="happy" /></div>
           <h1 id={headingId} ref={heading} tabIndex={-1} className="u-onb__title">{t('accountSetup.title')}</h1>
           <p className="u-onb__lead">{t('accountSetup.description')}</p>
           <div className="u-onb-account__actions">
@@ -288,7 +286,6 @@ function OnboardingFlow() {
         <section key={step} className="u-onb__step u-rise-in" aria-labelledby={headingId}>
           {step === 1 && (
             <div className="u-onb__welcome">
-              <Avatar size={112} state="happy" />
               <p className="u-onb__eyebrow">{t('onboarding.welcome')}</p>
             </div>
           )}

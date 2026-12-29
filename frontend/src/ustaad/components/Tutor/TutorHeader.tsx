@@ -1,4 +1,4 @@
-// Tutor header: avatar (its expression follows what is happening), the learning objective, XP and voice controls.
+// Tutor header: activity icon, the learning objective, XP and voice controls.
 // The docked panel on /editor has no workspace top bar, so there it also carries the language switch and a close button.
 import { LayoutList, Star, Volume2, VolumeX, X } from 'lucide-react';
 import { Avatar, type AvatarState } from '../../design/Avatar';
@@ -29,7 +29,7 @@ export function TutorHeader(p: TutorHeaderProps) {
   const voiceLabel = p.autoVoice ? t('narration.autoOn') : t('narration.autoOff');
   return (
     <header className="u-tutor__header">
-      <Avatar size={36} state={p.avatar} />
+      <Avatar size={22} state={p.avatar} />
       <div className="u-tutor__headtext">
         <div className="u-tutor__name">{t('tutor.region')}</div>
         {p.topic ? (
