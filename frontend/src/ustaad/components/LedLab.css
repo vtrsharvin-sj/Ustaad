@@ -3,7 +3,8 @@
   border-radius:12px; min-height:44px; cursor:pointer; line-height:1.45;
   font-family:inherit; font-size:14px; font-weight:600;
 }
-.led-open {display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px}
+.led-open {display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 14px; text-decoration:none}
+.led-open:hover, .led-open:focus-visible {text-decoration:none}
 .led-open svg {color:var(--u-accent); flex:none}
 .led-open:hover, .led-values button:hover {border-color:var(--u-accent)}
 .u-dash .u-hero__cta {display:flex; flex-wrap:wrap; gap:10px}
