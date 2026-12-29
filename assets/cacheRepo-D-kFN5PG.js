@@ -1,0 +1,1 @@
+import{hw as r}from"./index-CypW4_gr.js";import"./react-vendor-uTSBBf6L.js";import"./mcu-emulators-DHH2LOQl.js";function i(){const e=r("translations");return{get:t=>e.get(t),put:(t,o)=>e.set(t,{text:o,savedAt:new Date().toISOString()}),delete:t=>e.del(t)}}export{i as createIdbCacheRepo};
