@@ -1,4 +1,12 @@
 {
+  "quickReview": {
+    "title": "Quick review",
+    "hint": "Practise completed topics. Your XP stays the same.",
+    "start": "Start review",
+    "question": "Question {{n}} of {{total}}",
+    "done": "Review complete",
+    "score": "{{score}} of {{total}} correct on the first try"
+  },
   "webUpload": {
     "title": "Upload to board",
     "board": "Target board",
@@ -403,6 +411,7 @@
     "aiVoice": "Voice narration, so the tutor can read topics aloud.",
     "aiSpeech": "Speech input, so you can ask questions by talking.",
     "aiTranslate": "Hindi and Tamil translation of topic text.",
+    "aiSearch": "Find topics by describing what you want to build.",
     "aiGrading": "Checking written quiz answers through the Decisions API.",
     "simTitle": "Simulator",
     "velxioBy": "Velxio by David Montero Crespo",
@@ -1406,6 +1415,9 @@
     }
   },
   "projectAsk": {
+    "prompt_check": "Check my wiring for mistakes.",
+    "prompt_explain": "Explain how my code works.",
+    "prompt_test": "How can I test this circuit?",
     "title": "Ask Ustaad",
     "hint": "Ask about your circuit or code. Ustaad can see this project's board, parts, wires and sketch.",
     "label": "Your question",

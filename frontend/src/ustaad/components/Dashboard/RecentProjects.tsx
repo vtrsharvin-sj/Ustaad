@@ -1,3 +1,4 @@
+import { projectUrl } from '../../routes';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FolderOpen } from 'lucide-react';
 import { Card, EmptyState, ErrorCard, Skeleton } from '../../design/components';
@@ -60,7 +61,7 @@ function ProjectCard({ project }: { project: ProjectDoc }) {
     </>
   );
   return (
-    <Card as={Link} to={`/projects/${project.id}`} interactive padding="none" className="u-recent__card">
+    <Card as={Link} to={projectUrl(project.id)} interactive padding="none" className="u-recent__card">
       {body}
     </Card>
   );

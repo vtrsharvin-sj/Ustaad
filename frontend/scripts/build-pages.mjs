@@ -18,7 +18,7 @@ await copyFile('.pages-data/starters.json','dist/starters.json');
 await writeFile('dist/.nojekyll','');
 await writeFile('dist/CNAME','sharvin.dev\n');
 await copyFile('dist/index.html','dist/404.html');
-for (const path of ['onboarding','learn','projects','playground','achievements','settings','certificate','about','editor',
+for (const path of ['onboarding','learn','projects','projects/open','playground','achievements','settings','certificate','about','editor',
   ...Array.from({length:50},(_,i)=>'learn/l'+(i+1))]) {
   await mkdir('dist/'+path,{recursive:true});
   await copyFile('dist/index.html','dist/'+path+'/index.html');

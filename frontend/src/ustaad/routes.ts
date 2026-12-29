@@ -16,3 +16,9 @@ const norm = (p: string): string => (p.startsWith('/') ? p : `/${p}`);
 export function isShellPath(path: string): boolean {
   return SHELL_PATHS.includes(norm(path));
 }
+
+// GitHub Pages needs a static directory for browser reloads.
+export function projectUrl(id: string) {
+  const key = encodeURIComponent(id);
+  return import.meta.env.MODE === 'pages' ? '/projects/open/?id=' + key : '/projects/' + key;
+}

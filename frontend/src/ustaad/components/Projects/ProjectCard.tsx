@@ -1,3 +1,4 @@
+import { projectUrl } from '../../routes';
 import { useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
 import { Copy, Download, ExternalLink, MoreVertical, Pencil, Trash2 } from 'lucide-react';
@@ -35,7 +36,7 @@ export function ProjectCard({ project, onRename, onDuplicate, onDelete, onExport
   const edited = t('dashboard.recent.edited', { when: relativeTime(project.updatedAt, lng) });
 
   const items: MenuItem[] = [
-    { id: 'open', label: t('projects.menu.open'), icon: <ExternalLink size={16} />, onSelect: () => navigate(`/projects/${project.id}`) },
+    { id: 'open', label: t('projects.menu.open'), icon: <ExternalLink size={16} />, onSelect: () => navigate(projectUrl(project.id)) },
     { id: 'rename', label: t('projects.menu.rename'), icon: <Pencil size={16} />, onSelect: () => onRename(project) },
     { id: 'duplicate', label: t('projects.menu.duplicate'), icon: <Copy size={16} />, onSelect: () => onDuplicate(project) },
   ];
@@ -46,7 +47,7 @@ export function ProjectCard({ project, onRename, onDuplicate, onDelete, onExport
 
   return (
     <Card padding="none" className="u-pcard">
-      <Link to={`/projects/${project.id}`} className="u-pcard__link" tabIndex={-1} aria-hidden="true">
+      <Link to={projectUrl(project.id)} className="u-pcard__link" tabIndex={-1} aria-hidden="true">
         <div className="u-pcard__thumb">
           {project.thumbnail ? (
             <img src={project.thumbnail} alt="" loading="lazy" />
@@ -58,7 +59,7 @@ export function ProjectCard({ project, onRename, onDuplicate, onDelete, onExport
       <div className="u-pcard__info">
         <div className="u-pcard__text">
           <h3 className="u-pcard__name">
-            <Link to={`/projects/${project.id}`} className="u-pcard__open">{project.name}</Link>
+            <Link to={projectUrl(project.id)} className="u-pcard__open">{project.name}</Link>
           </h3>
           <p className="u-pcard__meta">
             <span>{boardLabel(project.board)}</span>

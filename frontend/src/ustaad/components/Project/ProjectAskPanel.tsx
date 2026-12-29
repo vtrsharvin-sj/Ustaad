@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, Send, Sparkles } from 'lucide-react';
 import { Button } from '../../design/components/Button';
 import { buildTutorContext } from '../../core/tutorContext';
@@ -27,6 +27,13 @@ export function ProjectAskPanel({ projectName }: { projectName: string }) {
   const abort = useRef<AbortController | null>(null);
   const counter = useRef(0);
 
+  const input = useRef<HTMLTextAreaElement>(null);
+  const thread = useRef<HTMLDivElement>(null);
+  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
+  }, [turns.length]);
+
   const ask = async (id: number, question: string) => {
     const lang = loadPrefs().lang;
     const snap = readCircuitSnapshot();
@@ -43,6 +50,7 @@ export function ProjectAskPanel({ projectName }: { projectName: string }) {
     const ctl = new AbortController();
     abort.current = ctl;
     setBusy(true);
+    setTurns((ts) => ts.map((turn) => turn.id === id && turn.error ? { ...turn, error: undefined } : turn));
     try {
       const reply = await chat({ message: question, lang, context }, { signal: ctl.signal });
       setTurns((ts) => ts.map((x) => (x.id === id ? { ...x, reply, error: undefined } : x)));
@@ -70,8 +78,17 @@ export function ProjectAskPanel({ projectName }: { projectName: string }) {
         <Sparkles size={16} aria-hidden="true" />
         <h2 className="u-ask__title">{t('projectAsk.title')}</h2>
       </header>
-      <div className="u-ask__thread" role="log" aria-live="polite">
+      <div ref={thread} className="u-ask__thread" role="log" aria-live="polite">
         {turns.length === 0 && <p className="u-ask__hint">{t('projectAsk.hint')}</p>}
+        {!turns.length && !text && ['check', 'explain', 'test'].map((key) => {
+          const prompt = t(`projectAsk.prompt_${key}`);
+          return (
+            <button key={key} type="button" className="u-ask__prompt"
+              onClick={() => { setText(prompt); input.current?.focus(); }}>
+              {prompt}
+            </button>
+          );
+        })}
         {turns.map((x) => (
           <div key={x.id} className="u-ask__turn">
             <p className="u-ask__q">{x.question}</p>
@@ -99,6 +116,7 @@ export function ProjectAskPanel({ projectName }: { projectName: string }) {
           {t('projectAsk.label')}
         </label>
         <textarea
+          ref={input}
           id="u-ask-input"
           className="u-ask__input"
           rows={2}
@@ -106,7 +124,7 @@ export function ProjectAskPanel({ projectName }: { projectName: string }) {
           maxLength={1500}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing && !e.shiftKey) {
               e.preventDefault();
               send();
             }

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { Scale, Bot, Mic, AudioLines, Languages, ClipboardCheck, Cpu, Library, Type, Code2, ExternalLink, ArrowRight } from 'lucide-react';
+import { Scale, Search, Bot, Mic, AudioLines, Languages, ClipboardCheck, Cpu, Library, Type, Code2, ExternalLink, ArrowRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Card, Badge } from '../design/components';
 import { useUstaadT } from '../i18n/useUstaadT';
@@ -22,6 +22,7 @@ const AI_PRODUCTS: { name: string; model: string; icon: ReactNode; descKey: stri
   { name: 'Bulbul', model: 'bulbul:v4-flash', icon: <AudioLines size={18} />, descKey: 'about.aiVoice' },
   { name: 'Saaras', model: 'saaras:v4', icon: <Mic size={18} />, descKey: 'about.aiSpeech' },
   { name: 'Mayura', model: 'mayura:v1', icon: <Languages size={18} />, descKey: 'about.aiTranslate' },
+  { name: 'Token Factory', model: 'embeddinggemma-2', icon: <Search size={18} />, descKey: 'about.aiSearch' },
   { name: 'Sarvam Prism', model: 'sarvam-prism', icon: <ClipboardCheck size={18} />, descKey: 'about.aiGrading' },
 ];
 

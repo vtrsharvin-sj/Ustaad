@@ -1,3 +1,4 @@
+import { QuickReview } from '../components/Dashboard/QuickReview';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -95,6 +96,7 @@ export function DashboardView({ progress }: { progress: ProgressView }) {
         doneLink={doneLink}
         onReviewFirst={() => navigate('/learn/l1')}
       />
+      <QuickReview progress={progress} />
       <CurrentModule progress={progress} module={currentModule} currentTopicId={lesson?.id ?? null} />
       <AvailableModules progress={progress} excludeModule={currentModule} showPathLink={isShellPath('/learn')} />
       <ProgressSummary stats={progress.stats} skillsTotal={SKILLS_TOTAL} />

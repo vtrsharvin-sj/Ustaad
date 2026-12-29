@@ -1,3 +1,4 @@
+import { projectUrl } from '../routes';
 import { useRef, useState, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FolderOpen, Plus, SearchX } from 'lucide-react';
@@ -52,7 +53,7 @@ export function Projects() {
           ? { name: template.name, board: template.board, payload: template.createPayload() }
           : {},
       );
-      navigate(`/projects/${doc.id}`);
+      navigate(projectUrl(doc.id));
     } catch (e) {
       notifications.notify({ key: 'project-create-failed', severity: 'error', title: t('projects.createFailed'), description: errText(e) });
       setCreating(false);

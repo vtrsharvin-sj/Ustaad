@@ -207,3 +207,8 @@ a.u-am__tile:hover { border-color: var(--u-accent); background: var(--u-surface-
 @media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .u-sticky-cta { transition: none; }
 }
+
+.u-review { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:16px 20px; background:var(--u-surface); border:1px solid var(--u-border); border-radius:16px }
+.u-review h2 { margin:0; font-size:18px; line-height:1.4 }
+.u-review p { margin:3px 0 0; font-size:14px; line-height:1.5; color:var(--u-text-muted) }
+.u-review-feedback { background:var(--u-surface-2); border-radius:12px; padding:14px; line-height:1.6; overflow-wrap:anywhere }

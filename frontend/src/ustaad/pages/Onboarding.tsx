@@ -27,12 +27,15 @@ import './Onboarding.css';
 const TOTAL = 4;
 const ACCOUNT_RETURN_KEY = 'ustaad-onboarding-account-return';
 
-function accountReturnPending(): boolean {
-  try { return sessionStorage.getItem(ACCOUNT_RETURN_KEY) === '1'; } catch { return false; }
-}
-function setAccountReturn(pending: boolean): void {
+function returningLanguage(): PrefLang | undefined {
   try {
-    if (pending) sessionStorage.setItem(ACCOUNT_RETURN_KEY, '1');
+    const saved = sessionStorage.getItem(ACCOUNT_RETURN_KEY);
+    return LANGUAGE_CARDS.find((card) => card.lang === saved)?.lang;
+  } catch { return undefined; }
+}
+function setAccountReturn(pending: PrefLang | false): void {
+  try {
+    if (pending) sessionStorage.setItem(ACCOUNT_RETURN_KEY, pending);
     else sessionStorage.removeItem(ACCOUNT_RETURN_KEY);
   } catch { /* Setup still works when session storage is unavailable. */ }
 }
@@ -169,8 +172,9 @@ function OnboardingFlow() {
   const { doc, loading } = useProgressSnapshot();
   const originalLang = useRef<PrefLang>(prefs.lang);
   const prefilled = useRef(false);
-  const [step, setStep] = useState(() => account.signedIn && accountReturnPending() ? 2 : 1);
-  const [lang, setLang] = useState<PrefLang>(prefs.lang);
+  const [returnedLang] = useState(() => account.signedIn ? returningLanguage() : undefined);
+  const [step, setStep] = useState(returnedLang ? 2 : 1);
+  const [lang, setLang] = useState<PrefLang>(returnedLang ?? prefs.lang);
   const [experience, setExperience] = useState<Experience>('beginner');
   const [preference, setPreference] = useState<Preference>('text');
   const [name, setName] = useState('');
@@ -182,7 +186,10 @@ function OnboardingFlow() {
   const nameId = `${uid}-name`;
   const nameHintId = `${uid}-name-hint`;
 
-  useEffect(() => { setAccountReturn(false); }, []);
+  useEffect(() => {
+    setAccountReturn(false);
+    if (returnedLang) void setUstaadLanguage(returnedLang);
+  }, [returnedLang]);
 
   // Replay: pre-fill the saved answers once progress has loaded.
   useEffect(() => {
@@ -253,8 +260,8 @@ function OnboardingFlow() {
           <h1 id={headingId} ref={heading} tabIndex={-1} className="u-onb__title">{t('accountSetup.title')}</h1>
           <p className="u-onb__lead">{t('accountSetup.description')}</p>
           <div className="u-onb-account__actions">
-            <Button variant="primary" size="lg" onClick={() => { setAccountReturn(true); account.signIn?.(); }}>{t('accountSetup.signIn')}</Button>
-            <Button size="lg" onClick={() => { setAccountReturn(true); account.signUp?.(); }}>{t('accountSetup.signUp')}</Button>
+            <Button variant="primary" size="lg" onClick={() => { setAccountReturn(lang); account.signIn?.(); }}>{t('accountSetup.signIn')}</Button>
+            <Button size="lg" onClick={() => { setAccountReturn(lang); account.signUp?.(); }}>{t('accountSetup.signUp')}</Button>
             <Button variant="ghost" size="lg" onClick={continueToExperience}>{t('accountSetup.guest')}</Button>
           </div>
         </section>

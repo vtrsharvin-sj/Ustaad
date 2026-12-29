@@ -1,3 +1,4 @@
+import { projectUrl } from '../routes';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CircuitBoard, FlaskConical } from 'lucide-react';
@@ -38,7 +39,7 @@ export function Playground() {
           ? { name: template.name, board: template.board, payload: template.createPayload() }
           : { name: t('playground.projectName') },
       );
-      navigate(`/projects/${doc.id}`);
+      navigate(projectUrl(doc.id));
     } catch (e) {
       setBusy(null);
       notifications.notify({

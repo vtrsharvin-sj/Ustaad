@@ -11,3 +11,7 @@
 .u-ask__label { font-size: 13px; line-height: 20px; color: var(--u-text-muted); }
 .u-ask__input { width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; max-height: 160px; padding: 8px 12px; border-radius: var(--u-radius, 12px); border: 1px solid var(--u-border); background: var(--u-bg); color: var(--u-text); font: inherit; }
 .u-ask__input:focus-visible, .u-ask__retry:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }
+
+.u-ask__prompt { flex: none; padding: 10px 12px; border: 1px solid var(--u-border); border-radius: 12px; background: var(--u-bg); color: var(--u-text); font: inherit; text-align: start; cursor: pointer; }
+.u-ask__prompt:hover { border-color: var(--u-accent); }
+.u-ask__prompt:focus-visible { outline: 2px solid var(--u-focus); outline-offset: 2px; }

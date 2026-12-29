@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { FolderOpen } from 'lucide-react';
 import type { WorkspaceMode as EditorWorkspaceMode } from '../../pages/EditorPage';
 import { AppShell } from '../components/AppShell/AppShell';
@@ -132,7 +132,9 @@ function Loading() {
 
 /** /projects/:projectId. An unknown or damaged project shows a friendly page with a link back to My Projects. */
 export function ProjectWorkspace() {
-  const { projectId = '' } = useParams();
+  const { projectId: pathId } = useParams();
+  const [params] = useSearchParams();
+  const projectId = pathId ?? params.get('id') ?? '';
   const session = useProjectSession();
 
   useEffect(() => {

@@ -91,6 +91,7 @@ const ROUTES: { path: string; element: ReactElement; index?: boolean }[] = [
   { path: 'onboarding', element: <Onboarding /> },
   { path: 'learn', element: <LearningPath /> },
   { path: 'projects', element: <Projects /> },
+  { path: 'projects/open', element: <ProjectWorkspace /> },
   { path: 'projects/:projectId', element: <ProjectWorkspace /> },
   { path: 'playground', element: <Playground /> },
   { path: 'settings', element: <Settings /> },

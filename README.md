@@ -4,6 +4,16 @@ Ustaad teaches electronics and Arduino from zero in **English, हिन्द�
 [Velxio](https://github.com/davidmonterocrespo24/velxio) circuit simulator, with an AI teacher built on
 Sarvam AI beside the canvas. Built for the Sarvam Year-End Hackathon 2026 (track: *Learn a New Skill*).
 
+[Open Ustaad](https://sharvin.dev/) · [Explore all 50 topics](https://sharvin.dev/learn/) · [Try a circuit](https://sharvin.dev/playground/)
+
+## Two-minute walkthrough
+
+1. Choose English, Hindi or Tamil and continue as a guest. Open Topic 1, inspect the LED and answer the polarity question.
+2. Finish the topic and open the dashboard. Try Quick review to practise without changing your score.
+3. In Topic 2, wire the LED and resistor. Try reversing the LED to see the circuit feedback, then correct it.
+4. Ask the tutor why the resistor matters. Switch languages to revisit the explanation.
+5. On the learning path, search for “make a light blink”. Open the matching lesson or use the Playground to save an experiment.
+
 ## What learners get
 
 - **A course of 5 modules and 50 topics.** Each topic has steps in order: Learn, Wire, Code, Run, Quiz.
@@ -40,10 +50,11 @@ Sarvam AI beside the canvas. Built for the Sarvam Year-End Hackathon 2026 (track
 | Bulbul | `bulbul:v4-flash`, `/text-to-speech` | Reading steps and replies aloud |
 | Saaras | `saaras:v4`, `/speech-to-text` | Voice questions and spoken quiz answers |
 | Mayura | `mayura:v1`, `/translate` | Translating text that has no bundled Hindi or Tamil |
+| Token Factory | `embeddinggemma-2`, `/v2/embeddings` | Ranking topics by the meaning of a search query |
 | Sarvam Prism | `sarvam-prism`, `/v2/systemone` (Decisions API) | Grading open quiz answers |
 
 The browser never sees the API key. Every call goes through the backend routes in
-`backend/app/api/routes/ustaad.py` (`/api/ustaad/chat`, `/tts`, `/stt`, `/translate`, `/score-quiz`, `/health`).
+`backend/app/api/routes/ustaad.py` (`/api/ustaad/chat`, `/tts`, `/stt`, `/translate`, `/score-quiz`, `/topic-search`, `/health`).
 Without a key the course still works in text: lessons, wiring checks, quizzes with exact answers, progress
 and projects need no AI.
 
@@ -82,17 +93,18 @@ the browser bundle is public.
 
 ## Where your data lives
 
-Progress, projects, topic workspaces and preferences are stored **only in this browser, on this device**
-(IndexedDB database `ustaad`, and `localStorage` for preferences). Nothing is sent to a server. Clearing the
-browser data removes it, so use **Settings > Your data** to download a progress file or a full backup. If
-IndexedDB is unavailable (some private modes) Ustaad keeps working in memory and says so. Teacher mode, which
-opens every module, exists only in development builds.
+Guest work is stored in this browser. Use **Settings > Your data** to export a backup before clearing browser data.
+Signed-in learners can sync their work across devices. If browser storage is unavailable, changes held in memory may be lost on reload.
+
+Online tutor requests can include code, circuit details and lesson context. Speech and translation requests
+send the relevant audio or text through the backend to Sarvam. Cloud compilation sends sketch files to the
+compiler backend. Keep credentials out of sketches and chat messages.
 
 ## Tests
 
 ```bash
 cd frontend
-npx tsc -b                      # type check (Velxio itself has pre-existing errors; none are in Ustaad files)
+npx tsc -b                      # type check
 npx eslint src/ustaad src/components/ustaad src/__tests__/ustaad
 npx vitest run                  # unit, property and component tests
 npx vite build && node scripts/check-ustaad-chunks.mjs
