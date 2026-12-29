@@ -65,14 +65,7 @@ export function HeroScene({ illustration }: { illustration: IllustrationId }) {
         <path d="M343 97V74a30 30 0 0 1 60 0v23Z" fill={lit ? '#ff633f' : '#c0bfe0'}/>
         <path d="M352 74q0-17 17-20" stroke="#fff6db" strokeWidth="7"/>
         <rect x="337" y="95" width="72" height="13" rx="5" fill={lit ? '#ff9662' : '#dde2f1'}/>
-        <g className="lab-bot">
-          <path d="M162 27V15"/><circle cx="162" cy="11" r="5" fill="#ff914d"/>
-          <rect x="126" y="36" width="72" height="17" rx="4" fill="#ff9c54"/>
-          <rect x="133" y="25" width="58" height="40" rx="10" fill="#fff9ed"/>
-          <rect x="141" y="33" width="42" height="24" rx="6" fill="#182143"/>
-          <path d="M153 42v6m18-6v6" stroke="#8afbd9" strokeWidth="5"/>
-          <path d="M149 65v4m26-4v4" strokeWidth="6"/>
-        </g>
+
       </svg>
       <span className="lab-toggle"><i aria-hidden="true"/>{t('bench.toggle')}</span>
     </button>

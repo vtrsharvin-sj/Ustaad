@@ -8,7 +8,7 @@ import { useRecentProjects } from '../../hooks/useRecentProjects';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { isShellPath } from '../../routes';
 import type { ProjectDoc } from '../../services/storage/types';
-import { BOARD_NAMES } from './Hero';
+import { BOARD_NAMES } from './editorLinks';
 import './RecentProjects.css';
 
 export const BOARD_ART: Record<string, IllustrationId> = {

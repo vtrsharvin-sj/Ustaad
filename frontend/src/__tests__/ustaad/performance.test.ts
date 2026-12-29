@@ -114,7 +114,11 @@ describe('structure that keeps the tutor cheap', () => {
   });
   it('the editor chunk is preloaded on pointer, focus and touch intent from the dashboard', () => {
     const hero = src('ustaad/components/Dashboard/Hero.tsx');
-    expect(hero).toMatch(/export function preloadEditor/);
+    const editorLinks = src('ustaad/components/Dashboard/editorLinks.ts');
+    expect(editorLinks).toMatch(/export function preloadEditor/);
+    expect(editorLinks).toContain("import('../../../pages/EditorPage')");
+    expect(hero).toContain("from './editorLinks'");
+    expect(hero).toContain('onFocus={preloadEditor}');
     expect(hero).toMatch(/onPointerEnter=\{preloadEditor\}/);
     expect(hero).toMatch(/onTouchStart=\{preloadEditor\}/);
   });

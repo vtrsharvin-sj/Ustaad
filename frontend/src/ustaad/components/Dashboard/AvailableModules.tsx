@@ -8,7 +8,7 @@ import { useUstaadT } from '../../i18n/useUstaadT';
 import { LESSONS } from '../../lessons';
 import { MODULES } from '../../lessons/modules';
 import { unlockText } from '../LessonCard/unlockText';
-import { preloadEditor } from './Hero';
+import { preloadEditor } from './editorLinks';
 
 export interface AvailableModulesProps {
   progress: ProgressView;

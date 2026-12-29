@@ -8,7 +8,7 @@ Sarvam AI beside the canvas. Built for the Sarvam Year-End Hackathon 2026 (track
 
 ## Two-minute walkthrough
 
-1. Choose English, Hindi or Tamil and continue as a guest. Open Topic 1, inspect the LED and answer the polarity question.
+1. Choose English, Hindi or Tamil and continue as a guest. Open Topic 1 and try the LED lab. Change the resistor from 680 to 330 ohms to see the LED brighten and reach 9.1 mA. Close the lab and answer the polarity question.
 2. Finish the topic and open the dashboard. Try Quick review to practise without changing your score.
 3. In Topic 2, wire the LED and resistor. Try reversing the LED to see the circuit feedback, then correct it.
 4. Ask the tutor why the resistor matters. Switch languages to revisit the explanation.

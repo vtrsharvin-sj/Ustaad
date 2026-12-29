@@ -1,3 +1,4 @@
+import { LedLab } from '../LedLab';
 /**
  * TutorPanel: the Ustaad teacher. It replaces the interim UstaadAIPanel.
  *
@@ -110,7 +111,8 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
   // ── Audio (the narration service owns playback, cancellation and the unavailable-voice breaker) ──
   const stopAudio = narration.stop;
   // Step, lesson and language changes stop the voice (the session calls this).
-  useEffect(() => session.onStopNarration(stopAudio), [session.onStopNarration, stopAudio]);
+  const { onStopNarration } = session;
+  useEffect(() => onStopNarration(stopAudio), [onStopNarration, stopAudio]);
   useEffect(() => stopAudio, [stopAudio]);
   // Automatic narration only: every caller has already checked that the learner acted explicitly.
   const playTts = useCallback((text: string, l: Lang, id?: string) => {
@@ -408,6 +410,7 @@ export function TutorPanel({ onClose, fill }: TutorPanelProps) {
           </div>
         )}
 
+        {hasCard && lesson?.id === 'l1' && step === 0 && <LedLab />}
         {hasCard && lesson && cur && (
           <StepCard
             lesson={lesson}

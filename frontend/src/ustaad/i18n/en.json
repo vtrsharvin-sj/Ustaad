@@ -1,4 +1,15 @@
 {
+  "ledLab": {
+    "supply": "Supply voltage",
+    "open": "Try the LED lab",
+    "title": "Find the right resistor",
+    "goal": "Choose a resistor to get {{min}}–{{max}} mA through the red LED. Watch its brightness change.",
+    "low": "Too little current. Try a smaller resistor.",
+    "high": "Too much for this target. Try a larger resistor.",
+    "hit": "Target reached! Your resistor limits the current while keeping the LED bright.",
+    "why": "How is current calculated?",
+    "model": "In this model the LED drops 2 V, leaving {{drop}} V across the resistor. Divide that voltage by the resistance to get current in amperes. Multiply by 1,000 for milliamperes."
+  },
   "quickReview": {
     "title": "Quick review",
     "hint": "Practise completed topics. Your XP stays the same.",

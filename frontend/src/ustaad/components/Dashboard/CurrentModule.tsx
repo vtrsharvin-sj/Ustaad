@@ -10,7 +10,7 @@ import { LESSONS } from '../../lessons';
 import { localizeLesson } from '../../lessons/localize';
 import { getModule } from '../../lessons/modules';
 import { EnglishMarker } from '../EnglishMarker';
-import { preloadEditor } from './Hero';
+import { preloadEditor } from './editorLinks';
 
 export interface CurrentModuleProps {
   progress: ProgressView;

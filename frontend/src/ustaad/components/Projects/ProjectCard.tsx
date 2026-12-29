@@ -12,7 +12,7 @@ import {
 } from '../../services/projectActions';
 import type { ProjectDoc } from '../../services/storage/types';
 import { BOARD_ART, relativeTime } from '../Dashboard/RecentProjects';
-import { BOARD_NAMES } from '../Dashboard/Hero';
+import { BOARD_NAMES } from '../Dashboard/editorLinks';
 import { PopoverMenu, type MenuItem } from '../AppShell/PopoverMenu';
 import { useNavigate } from 'react-router-dom';
 

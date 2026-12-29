@@ -1,32 +1,15 @@
-﻿import { useEffect, useRef, useState, type RefObject } from 'react';
+import { LedLab } from '../LedLab';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Cpu, ListChecks, PartyPopper } from 'lucide-react';
-import type { BoardKind, LessonV2 } from '../../core/types';
+import { BOARD_NAMES, preloadEditor } from './editorLinks';
+import type { LessonV2 } from '../../core/types';
 import { estimateMinutes } from '../../core/duration';
 import { Badge, Button } from '../../design/components';
 import { HeroScene } from './HeroScene';
 import { useUstaadT } from '../../i18n/useUstaadT';
 import { useLocalizedLesson } from '../../lessons/localize';
 import { EnglishMarker } from '../EnglishMarker';
-
-/** Board names are product names, so they are not translated. */
-export const BOARD_NAMES: Record<BoardKind, string> = {
-  'arduino-uno': 'Arduino Uno',
-  'arduino-nano': 'Arduino Nano',
-  'arduino-mega': 'Arduino Mega',
-  'raspberry-pi-pico': 'Raspberry Pi Pico',
-  esp32: 'ESP32',
-};
-
-/** Loads the editor chunk ahead of the click. Same module App.tsx lazy-loads, so the bundler shares it. */
-let editorPreloaded = false;
-export function preloadEditor(): void {
-  if (editorPreloaded) return;
-  editorPreloaded = true;
-  void import('../../../pages/EditorPage').catch(() => {
-    editorPreloaded = false;
-  });
-}
 
 export interface HeroProps {
   greeting: string;
@@ -211,6 +194,7 @@ export function Hero({ greeting, level, lesson, step, resuming, isNew, doneLink,
             <span>{ctaLabel}</span>
             <span className="uc-btn__icon" aria-hidden="true"><ArrowRight size={18} /></span>
           </Link>
+          <LedLab />
         </div>
       </div>
       <div className="u-hero__art">
