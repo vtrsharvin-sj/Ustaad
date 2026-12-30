@@ -67,7 +67,7 @@
          THEME & APP
     ═══════════════════════════════════════════════ -->
     <meta name="theme-color" content="#0B1020" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light dark" />
     <meta name="application-name" content="Ustaad" />
     <meta name="generator" content="Vite + React + FastAPI" />
 
@@ -92,7 +92,7 @@
     ═══════════════════════════════════════════════ -->
     <link rel="preload" as="font" type="font/woff2" href="/fonts/Inter.latin.var.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/JetBrainsMono.var.woff2" crossorigin />
-    <script type="module" crossorigin src="/assets/index-DM_lghMS.js"></script>
+    <script type="module" crossorigin src="/assets/index-Bya-VeA2.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-vendor-uTSBBf6L.js">
     <link rel="modulepreload" crossorigin href="/assets/mcu-emulators-DHH2LOQl.js">
     <link rel="stylesheet" crossorigin href="/assets/index-BqqyC8FV.css">
@@ -122,7 +122,7 @@
 
        Contract (shared with /blog/ and /docs/, same origin, same jar):
          localStorage['velxio-theme'] = 'dark' | 'light' | 'system'
-         unset  ->  dark, whatever the OS says. See src/lib/theme.ts. */
+         Without a saved choice, follow the device on every route. */
     (function () {
       try {
         var read = function (k) {
@@ -138,15 +138,15 @@
              theme on the docs portal or the blog. */
           var sl = read('starlight-theme');
           var blog = read('theme');
-          if (sl === 'auto') mode = 'system';
+          if (sl === 'auto' || sl === 'system') mode = 'system';
           else if (sl === 'dark' || sl === 'light') mode = sl;
           else if (blog === 'dark' || blog === 'light') mode = blog;
-          else mode = /^\/(?:$|(?:onboarding|learn|projects|playground|achievements|settings|certificate|about)(?:\/|$))/.test(location.pathname.slice('/'.length - 1)) ? 'light' : 'dark';
+          else mode = 'system';
         }
         var resolved = mode;
         if (mode === 'system') {
           resolved =
-            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+            !window.matchMedia || window.matchMedia('(prefers-color-scheme: dark)').matches
               ? 'dark'
               : 'light';
         }
