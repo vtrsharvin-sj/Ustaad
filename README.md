@@ -326,8 +326,8 @@ An exact match for a bundled Uno starter can use precompiled firmware without a 
 <details>
 <summary><strong>Two more tools</strong> · examples and image conversion</summary>
 
-- [Examples](https://sharvin.dev/examples/) lets you search existing builds, inspect their wiring and run supported examples in the simulator. Board capabilities vary across the larger Velxio catalogue.
-- [Image to code](https://sharvin.dev/tools/image-to-code/) turns PNG, JPG, GIF, BMP, WebP or SVG art into a C byte array for a 128×64 OLED. Scale, centre, set the background, adjust threshold and dithering, invert or flip. Preview the result and copy horizontal or vertical bytes as Arduino `PROGMEM` or raw data.
+- **Examples.** In the [full editor](https://sharvin.dev/editor/), choose **Help → Examples**. Search the [gallery](frontend/src/pages/ExamplesPage.tsx), inspect the wiring and open a supported build in the simulator. Board capabilities vary across the Velxio catalogue.
+- **Image to code.** [Run locally](#run-it-locally) and open `/tools/image-to-code` on the Vite server. Drop or paste PNG, JPG, GIF, BMP, WebP or SVG art into the [OLED tool](frontend/src/pages/ImageToCodePage.tsx). Scale, centre, set the background, adjust threshold and dithering, invert or flip. Preview the 128×64 display and copy the C array as horizontal or vertical bytes in Arduino `PROGMEM` or raw format.
 
 [Browser upload implementation](frontend/src/ustaad/components/Workspace/WebUpload.tsx) · [Simulator architecture](docs/ARCHITECTURE.md) · [Component guide](docs/components.md)
 
