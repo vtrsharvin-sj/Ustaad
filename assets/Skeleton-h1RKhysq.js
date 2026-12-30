@@ -1,0 +1,1 @@
+import{j as i,gp as l}from"./index-BSPZK3Zs.js";import"./react-vendor-uTSBBf6L.js";const m=({variant:e="rect",width:s,height:t,className:c,style:r})=>i.jsx("span",{"aria-hidden":"true",className:l("uc uc-skel u-shimmer",e==="text"&&"uc-skel--text",e==="circle"&&"uc-skel--circle",c),style:{width:s??(e==="text"?"100%":void 0),height:t,...r}});export{m as S};
