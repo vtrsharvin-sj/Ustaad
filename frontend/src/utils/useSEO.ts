@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LOCALES, LOCALE_META, DEFAULT_LOCALE } from '../i18n/config';
 import { getLocaleFromPath, stripLocaleFromPath, localizedPath } from '../i18n/path';
 import { seoTextFor, useSeoTextVersion, type SeoText } from '../lib/seoText';
+import { USTAAD_ORIGIN as DOMAIN } from '../ustaad/site';
 import { SEO_ROUTES } from '../seoRoutes';
 
 export interface SEOMeta {
@@ -28,7 +29,7 @@ function qs(selector: string): HTMLMetaElement | null {
  */
 function withTrailingSlash(u: string): string {
   try {
-    const parsed = new URL(u, 'https://velxio.dev');
+    const parsed = new URL(u, DOMAIN);
     if (!parsed.pathname.endsWith('/')) parsed.pathname += '/';
     return parsed.toString();
   } catch {
@@ -36,7 +37,7 @@ function withTrailingSlash(u: string): string {
   }
 }
 
-const DOMAIN = 'https://velxio.dev';
+
 const HREFLANG_ATTR = 'data-seo-hreflang';
 /** On the structured data of the page: this hook's, and the prerender's copy of it. */
 const PAGE_DATA_ATTR = 'data-seo-page';

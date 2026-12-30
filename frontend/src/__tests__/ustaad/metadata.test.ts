@@ -22,6 +22,18 @@ describe('index.html metadata', () => {
     expect(html).toMatch(/<meta name="theme-color" content="#0B1020"/);
   });
 
+  it('shares the Ustaad card and links the fallback to the course repository', () => {
+    const fallback = html.split('id="root-seo"')[1].split('</main>')[0];
+    expect(fallback).toContain('https://github.com/vtrsharvin-sj/Ustaad');
+    expect(fallback).not.toMatch(/velxio/i);
+    for (const tag of ['og:image', 'twitter:image']) {
+      expect(html).toContain(`"${tag}" content="https://sharvin.dev/og-image.png"`);
+    }
+    const card = readFileSync(path.join(root, 'public/og-image.svg'), 'utf8');
+    expect(card).toContain('Ustaad');
+    expect(card).not.toMatch(/velxio/i);
+  });
+
   it('links favicons that exist on disk', () => {
     expect(html).toMatch(/<link rel="icon" type="image\/svg\+xml" href="\/favicon\.svg"/);
     expect(html).toMatch(/rel="apple-touch-icon"[^>]*href="\/apple-touch-icon\.png"/);

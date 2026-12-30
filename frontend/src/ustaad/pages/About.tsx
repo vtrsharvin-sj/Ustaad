@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Card, Badge } from '../design/components';
 import { useUstaadT } from '../i18n/useUstaadT';
 import { learningSimulatorPath } from '../services/learningSimulator';
+import { USTAAD_REPO } from '../site';
 import './About.css';
 
 const URLS = {
@@ -13,7 +14,7 @@ const URLS = {
   wokwi: 'https://github.com/wokwi/wokwi-elements',
   avr8js: 'https://github.com/wokwi/avr8js',
   rp2040js: 'https://github.com/wokwi/rp2040js',
-  source: 'https://github.com/vtrsharvin-sj/Ustaad',
+  source: USTAAD_REPO,
   agpl: 'https://www.gnu.org/licenses/agpl-3.0.html',
 };
 

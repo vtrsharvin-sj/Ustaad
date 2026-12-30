@@ -133,8 +133,7 @@ export const esp32MqttExamples: ExampleProject[] = [
       'test of WiFi and MQTT with no external setup. Each run gets its own topic and ' +
       'client id (set MY_ID to choose them), so people running it at the same time ' +
       'do not knock each other off the broker. Open the Serial Monitor at 115200 to ' +
-      'watch it connect and exchange messages. The emulator advertises an open AP ' +
-      'named "Velxio-GUEST".',
+      'watch it connect and exchange messages. The sketch uses the simulator’s guest WiFi network.',
     category: 'communication',
     difficulty: 'intermediate',
     boardType: 'esp32',

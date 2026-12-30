@@ -755,9 +755,7 @@ export const retroIntelExamples: ExampleProject[] = [
     id: 'z80-larson-no-board',
     title: 'Z80 Larson Scanner (no board)',
     description:
-      'The programmable Z80 chip drives 8 LEDs with NO Arduino — powered by a ' +
-      'regulated bench supply. Velxio runs custom chips as a general-purpose ' +
-      'electronics simulator. Click Run: a single LED walks back and forth.',
+      'A programmable Z80 chip drives eight LEDs from a regulated bench supply. Press Run to watch the light travel back and forth.',
     category: 'circuits',
     difficulty: 'intermediate',
     boardFilter: 'digital',

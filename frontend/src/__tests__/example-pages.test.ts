@@ -90,7 +90,7 @@ describe('what an example is made of', () => {
 describe('titles and descriptions', () => {
   it('names the board when the title does not, and says it is a simulator', () => {
     expect(exampleName(sample)).toBe('Two lamps: one button on Arduino Uno');
-    expect(exampleSeoTitle(sample)).toBe('Two lamps: one button on Arduino Uno: simulator and code | Velxio');
+    expect(exampleSeoTitle(sample)).toBe('Two lamps: one button on Arduino Uno: simulator and code | Ustaad');
   });
 
   it('does not repeat a board the title names already', () => {
@@ -215,15 +215,15 @@ describe('the page', () => {
       '@type': 'LearningResource',
       name: 'Blink LED on Arduino Uno',
       description: 'What it does.',
-      url: 'https://velxio.dev/examples/blink-led/',
+      url: 'https://sharvin.dev/examples/blink-led/',
       about: { name: 'Arduino Uno' },
     });
-    expect(resource.image).toMatch(/^https:\/\/velxio\.dev\/examples-thumbs\/blink-led\.webp/);
+    expect(resource.image).toMatch(/^https:\/\/sharvin\.dev\/examples-thumbs\/blink-led\.webp/);
     expect(path['@type']).toBe('BreadcrumbList');
     expect(path.itemListElement.map((i: { item: string }) => i.item)).toEqual([
-      'https://velxio.dev/',
-      'https://velxio.dev/examples/',
-      'https://velxio.dev/examples/blink-led/',
+      'https://sharvin.dev/',
+      'https://sharvin.dev/examples/',
+      'https://sharvin.dev/examples/blink-led/',
     ]);
   });
 

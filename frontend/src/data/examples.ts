@@ -203,7 +203,7 @@ const legacyExamples: ExampleProject[] = [
     id: 'uno-oled-4pin-i2c',
     title: 'Arduino Uno: SSD1306 OLED (4-pin I2C)',
     description:
-      'Drive the cheap 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C from an Arduino Uno (SDA=A4, SCL=A5). Shows "Hello Velxio!" with a live counter.',
+      'Drive the 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C from an Arduino Uno (SDA=A4, SCL=A5). Shows "Hello Ustaad!" with a live counter.',
     libraries: ['Adafruit SSD1306', 'Adafruit GFX Library'],
     category: 'displays',
     difficulty: 'intermediate',
@@ -240,7 +240,7 @@ void loop() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.setTextSize(1);
   display.setCursor(0, 48);
   display.print("Count: ");
@@ -283,7 +283,7 @@ void loop() {
     id: 'esp32-oled-4pin-i2c',
     title: 'ESP32: SSD1306 OLED (4-pin I2C)',
     description:
-      'Drive the cheap 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C from an ESP32 (SDA=21, SCL=22).',
+      'Drive the 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C from an ESP32 (SDA=21, SCL=22).',
     libraries: ['Adafruit SSD1306', 'Adafruit GFX Library', 'Adafruit BusIO'],
     category: 'displays',
     difficulty: 'intermediate',
@@ -320,7 +320,7 @@ void loop() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.setTextSize(1);
   display.setCursor(0, 48);
   display.printf("Count: %d", n);
@@ -363,7 +363,7 @@ void loop() {
     id: 'esp32-micropython-external-library',
     title: 'ESP32 + MicroPython: use an external library',
     description:
-      "How a MicroPython project uses a library in Velxio: there is no requirements.txt and no package manager — the driver is a .py file in the workspace. Every file here is copied onto the board's filesystem before main.py runs, so `import ssd1306` picks up the ssd1306.py next to it and draws on the wired OLED. The toolbar's Library Manager installs ARDUINO libraries and has no effect in MicroPython mode.",
+      "Use a MicroPython library by adding its driver as a .py file in the workspace. Every file here is copied onto the board's filesystem before main.py runs, so `import ssd1306` picks up the ssd1306.py next to it and draws on the wired OLED. The toolbar's Library Manager installs ARDUINO libraries and has no effect in MicroPython mode.",
     category: 'displays',
     difficulty: 'beginner',
     boardType: 'esp32',
@@ -667,7 +667,7 @@ void app_main(void) {
     id: 'pico-oled-4pin-i2c',
     title: 'Raspberry Pi Pico: SSD1306 OLED (4-pin I2C)',
     description:
-      'Drive the cheap 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C from a Raspberry Pi Pico (SDA=GP4, SCL=GP5).',
+      'Drive the 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C from a Raspberry Pi Pico (SDA=GP4, SCL=GP5).',
     libraries: ['Adafruit SSD1306', 'Adafruit GFX Library'],
     category: 'displays',
     difficulty: 'intermediate',
@@ -706,7 +706,7 @@ void loop() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.setTextSize(1);
   display.setCursor(0, 48);
   display.print("Count: ");
@@ -749,7 +749,7 @@ void loop() {
     id: 'stm32-oled-4pin-i2c',
     title: 'STM32 Blue Pill: SSD1306 OLED (4-pin I2C)',
     description:
-      'Drive the cheap 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C1 from an STM32 Blue Pill (SDA=PB7, SCL=PB6).',
+      'Drive the 4-pin SSD1306 OLED module (GND/VCC/SCL/SDA) over I2C1 from an STM32 Blue Pill (SDA=PB7, SCL=PB6).',
     libraries: ['Adafruit SSD1306', 'Adafruit GFX Library'],
     category: 'displays',
     difficulty: 'intermediate',
@@ -786,7 +786,7 @@ void loop() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.setTextSize(1);
   display.setCursor(0, 48);
   display.print("Count: ");
@@ -926,7 +926,7 @@ void loop() {
 void setup() {
   pinMode(PC13, OUTPUT);
   Serial.begin(115200);
-  Serial.println("velxio stm32 blink");
+  Serial.println("ustaad stm32 blink");
 }
 
 void loop() {
@@ -999,7 +999,7 @@ void loop() {
 void setup() {
   pinMode(PD12, OUTPUT);
   Serial.begin(115200);
-  Serial.println("velxio stm32f4 discovery");
+  Serial.println("ustaad stm32f4 discovery");
 }
 
 void loop() {
@@ -1033,7 +1033,7 @@ void loop() {
 void setup() {
   pinMode(PC12, OUTPUT);
   Serial.begin(115200);
-  Serial.println("velxio olimex h405");
+  Serial.println("ustaad olimex h405");
 }
 
 void loop() {
@@ -1067,7 +1067,7 @@ void loop() {
 void setup() {
   pinMode(PA10, OUTPUT);
   Serial.begin(115200);
-  Serial.println("velxio netduino plus 2");
+  Serial.println("ustaad netduino plus 2");
 }
 
 void loop() {
@@ -1140,7 +1140,7 @@ void loop() {
 void setup() {
   pinMode(PC13, OUTPUT);
   Serial.begin(115200);
-  Serial.println("velxio stm32 f401 blackpill");
+  Serial.println("ustaad stm32 f401 blackpill");
 }
 
 void loop() {
@@ -1174,7 +1174,7 @@ void loop() {
 void setup() {
   pinMode(PC13, OUTPUT);
   Serial.begin(115200);
-  Serial.println("velxio stm32 f103cb blue pill");
+  Serial.println("ustaad stm32 f103cb blue pill");
 }
 
 void loop() {
@@ -1420,7 +1420,7 @@ void loop() {
 void setup() {
   pinMode(PC13, OUTPUT);
   Serial.begin(115200);
-  Serial.println("velxio black pill blink");
+  Serial.println("ustaad black pill blink");
 }
 
 void loop() {
@@ -1597,7 +1597,7 @@ void loop() {
     id: 'stm32-bluepill-oled',
     title: 'STM32: SSD1306 OLED Display (I2C)',
     description:
-      'Drive a 128x64 SSD1306 OLED over I2C1 from an STM32 Blue Pill (SCL=PB6, SDA=PB7). Shows "Hello Velxio!" with a live frame counter.',
+      'Drive a 128x64 SSD1306 OLED over I2C1 from an STM32 Blue Pill (SCL=PB6, SDA=PB7). Shows "Hello Ustaad!" with a live frame counter.',
     libraries: ['Adafruit SSD1306', 'Adafruit GFX Library'],
     category: 'displays',
     difficulty: 'intermediate',
@@ -1634,7 +1634,7 @@ void setup() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.display();
   Serial.println("OLED ready");
 }
@@ -1646,7 +1646,7 @@ void loop() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.setTextSize(1);
   display.setCursor(0, 48);
   display.print("Count: ");
@@ -1981,7 +1981,7 @@ void loop() {
   display.clearDisplay();
   display.setTextSize(1);
   display.setCursor(0, 0);
-  display.println("Velxio Weather");
+  display.println("Ustaad Weather");
   display.setTextSize(2);
   display.setCursor(0, 16);
   display.print(t, 1);
@@ -4001,7 +4001,7 @@ void drawStaticUI() {
   tft.setTextSize(3);
   tft.setTextColor(tft.color565(255, 220, 0));
   tft.setCursor(20, 10);
-  tft.print("VELXIO TFT");
+  tft.print("USTAAD TFT");
 
   // Subtitle
   tft.setTextSize(2);
@@ -4122,7 +4122,7 @@ void setup() {
   // Print a message to the LCD.
   lcd.print("Hello, Arduino!");
   lcd.setCursor(0, 1);
-  lcd.print("Velxio Emulator");
+  lcd.print("Ustaad");
   lcd.setCursor(0, 2);
   lcd.print("LCD 2004 Test");
 }
@@ -9659,7 +9659,7 @@ void loop() {
     id: 'esp32c3-wifi-scan',
     title: 'ESP32-C3 WiFi Scan',
     description:
-      'Scan for available WiFi networks on the ESP32-C3 (RISC-V). The emulated ESP32-C3 will find the "Velxio-GUEST" access point.',
+      'Scan for available WiFi networks on the ESP32-C3 (RISC-V). The emulated ESP32-C3 will find the simulator’s guest access point.',
     category: 'communication',
     difficulty: 'beginner',
     boardType: 'esp32-c3',
@@ -9706,7 +9706,7 @@ void loop() {
     id: 'esp32c3-wifi-connect',
     title: 'ESP32-C3 WiFi Connect',
     description:
-      'Connect the ESP32-C3 to the virtual "Velxio-GUEST" WiFi network and print the assigned IP address. Uses channel 6 for faster connection.',
+      'Connect the ESP32-C3 to the simulated guest WiFi network and print the assigned IP address. Uses channel 6 for faster connection.',
     category: 'communication',
     difficulty: 'beginner',
     boardType: 'esp32-c3',
@@ -9777,7 +9777,7 @@ void handleRoot() {
   html += ".card{background:#16213e;padding:20px;border-radius:10px;margin:10px 0}";
   html += ".stat{color:#00d4ff;font-size:1.2em}</style></head><body>";
   html += "<h1>Hello from ESP32-C3!</h1>";
-  html += "<div class='card'><p>This page is served by an ESP32-C3 (RISC-V) running in the Velxio simulator.</p>";
+  html += "<div class='card'><p>This page is served by an ESP32-C3 (RISC-V) running in the Ustaad simulator.</p>";
   html += "<p>Requests served: <span class='stat'>" + String(requestCount) + "</span></p>";
   html += "<p>Uptime: <span class='stat'>" + String(millis() / 1000) + "s</span></p>";
   html += "<p>Free heap: <span class='stat'>" + String(ESP.getFreeHeap()) + " bytes</span></p>";
@@ -9868,7 +9868,7 @@ void setup() {
     CHARACTERISTIC_UUID,
     BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_NOTIFY);
   pCharacteristic->addDescriptor(new BLE2902());
-  pCharacteristic->setValue("Hello from Velxio C3!");
+  pCharacteristic->setValue("Hello from Ustaad C3!");
 
   pService->start();
   BLEAdvertising* pAdvertising = BLEDevice::getAdvertising();
@@ -9902,7 +9902,7 @@ void loop() {
     id: 'esp32-wifi-scan',
     title: 'ESP32 WiFi Scan',
     description:
-      'Scan for available WiFi networks and display them in Serial Monitor. The emulated ESP32 will find the "Velxio-GUEST" access point.',
+      'Scan for available WiFi networks and display them in Serial Monitor. The emulated ESP32 will find the simulator’s guest access point.',
     category: 'communication',
     difficulty: 'beginner',
     boardType: 'esp32',
@@ -9949,7 +9949,7 @@ void loop() {
     id: 'esp32-wifi-connect',
     title: 'ESP32 WiFi Connect',
     description:
-      'Connect to the virtual "Velxio-GUEST" WiFi network and print the assigned IP address. Uses channel 6 for faster connection.',
+      'Connect to the simulated guest WiFi network and print the assigned IP address. Uses channel 6 for faster connection.',
     category: 'communication',
     difficulty: 'beginner',
     boardType: 'esp32',
@@ -10020,7 +10020,7 @@ void handleRoot() {
   html += ".card{background:#16213e;padding:20px;border-radius:10px;margin:10px 0}";
   html += ".stat{color:#00d4ff;font-size:1.2em}</style></head><body>";
   html += "<h1>Hello from ESP32!</h1>";
-  html += "<div class='card'><p>This page is served by an ESP32 running in the Velxio simulator.</p>";
+  html += "<div class='card'><p>This page is served by an ESP32 running in the Ustaad simulator.</p>";
   html += "<p>Requests served: <span class='stat'>" + String(requestCount) + "</span></p>";
   html += "<p>Uptime: <span class='stat'>" + String(millis() / 1000) + "s</span></p>";
   html += "<p>Free heap: <span class='stat'>" + String(ESP.getFreeHeap()) + " bytes</span></p>";
@@ -10112,7 +10112,7 @@ void setup() {
     CHARACTERISTIC_UUID,
     BLECharacteristic::PROPERTY_READ | BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_NOTIFY);
   pCharacteristic->addDescriptor(new BLE2902());
-  pCharacteristic->setValue("Hello from Velxio!");
+  pCharacteristic->setValue("Hello from Ustaad!");
 
   pService->start();
   BLEAdvertising* pAdvertising = BLEDevice::getAdvertising();
@@ -10258,7 +10258,7 @@ void setup() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.display();
   Serial.println("OLED ready!");
 }
@@ -10270,7 +10270,7 @@ void loop() {
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0);
   display.println("Hello");
-  display.println("Velxio!");
+  display.println("Ustaad!");
   display.setTextSize(1);
   display.setCursor(0, 48);
   display.printf("Count: %d", counter);
@@ -10636,7 +10636,7 @@ void loop() {
     difficulty: 'beginner',
     boardType: 'esp32-cam',
     boardFilter: 'esp32-cam',
-    code: `// Velxio ESP32-CAM webcam demo — minimal
+    code: `// Ustaad ESP32-CAM webcam demo — minimal
 // Click the "Camera" button in the canvas header to start streaming
 // your webcam frames into the emulated OV2640.
 
@@ -10663,7 +10663,7 @@ void loop() {
 void setup() {
   Serial.begin(115200);
   delay(1000);
-  Serial.println("=== Velxio ESP32-CAM webcam demo ===");
+  Serial.println("=== Ustaad ESP32-CAM webcam demo ===");
 
   camera_config_t cfg = {};
   cfg.ledc_channel = LEDC_CHANNEL_0;
@@ -10799,7 +10799,7 @@ void draw_status_bar(uint32_t bytes_in, bool decoded) {
   tft.setTextSize(1);
   tft.setTextColor(ILI9341_WHITE, ILI9341_BLACK);
   tft.setCursor(8, 6);
-  tft.print("VELXIO ESP32-CAM live preview");
+  tft.print("USTAAD ESP32-CAM live preview");
   tft.setCursor(8, 22);
   tft.printf("frame %4u   %4u B   %s",
              (unsigned)frame_count, (unsigned)bytes_in,
@@ -10825,7 +10825,7 @@ void setup() {
   tft.setTextSize(3);
   tft.setTextColor(ILI9341_WHITE);
   tft.setCursor(20, 10);
-  tft.print("VELXIO");
+  tft.print("USTAAD");
   tft.setTextSize(1);
   tft.setCursor(20, 38);
   tft.setTextColor(ILI9341_CYAN);

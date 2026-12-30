@@ -10,7 +10,7 @@ const RAW: LessonV1[] = [
  title:'Push Button Basics',tagline:'Connect a button and control an LED with hardware only.',
  steps:[
   {type:'explain',heading:'How a push button works',
-   content:'A push button connects two pins when pressed.\n• Pressed → pins connected → current flows\n• Released → pins disconnected → no current\n\nIn Velxio, the pushbutton has 4 pins.\nOpposite pairs (1&2, 3&4) are always connected.\nThe bridge between pairs opens/closes on press.'},
+   content:'A push button connects two pins when pressed.\n• Pressed → pins connected → current flows\n• Released → pins disconnected → no current\n\nThe push button in the simulator has four pins.\nOpposite pairs (1&2, 3&4) are always connected.\nThe bridge between pairs opens/closes on press.'},
   {type:'wire',heading:'Hardware-only circuit',
    content:'Wire a button directly to control the LED (no code):\n1. Arduino 5V → Button pin 1\n2. Button pin 2 → Resistor r1:1\n3. Resistor r1:2 → LED Anode (A)\n4. LED Cathode (C) → Arduino GND\n\nPress the button in the simulator. LED lights while held!'},
   {type:'run',heading:'Press the button',

@@ -163,7 +163,7 @@ const RAW: LessonV1[] = [
   {type:'wire',heading:'Trace the wires',
    content:'DHT22 VCC → 5V\nDHT22 GND → GND\nDHT22 SDA (data) → pin 7'},
   {type:'run',heading:'Check the weather',
-   content:'Press ▶ Run. Velxio installs the DHT library the first time, which can take a moment.\n\nClick the sensor and change its temperature and humidity. Readings appear every 2 seconds.\n\nLevel 4 complete!'},
+   content:'Press ▶ Run. The first run may take a moment while the DHT library installs.\n\nClick the sensor and change its temperature and humidity. Readings appear every 2 seconds.\n\nLevel 4 complete!'},
   {type:'quiz',heading:'Two readings',
    content:'Question: Which two things does the DHT22 measure?\n\nType your answer.',keywords:['temperature','humidity']},
  ],

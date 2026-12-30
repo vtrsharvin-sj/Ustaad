@@ -21,6 +21,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { USTAAD_REPO as GITHUB_URL } from '../../ustaad/site';
 import { useSimulatorStore } from '../../store/useSimulatorStore';
 import { useOscilloscopeStore } from '../../store/useOscilloscopeStore';
 import { useEditorStore, type EditorViewMode } from '../../store/useEditorStore';
@@ -59,17 +60,6 @@ type Item =
     }
   | { kind: 'link'; href: string; label: string }
   | { kind: 'separator' };
-
-// Same links the desktop app's Help menu opens (pro/desktop menu.rs) — the
-// web editor mirrors that structure so both feel like one product. They
-// replace the marketing nav this header no longer shows, opening in a new
-// tab so the editor (and any unsaved work) stays put.
-const GITHUB_URL = 'https://github.com/davidmonterocrespo24/velxio';
-const DISCORD_URL = 'https://discord.gg/3mARjJrh4E';
-// In the OSS build the marketing pages live on velxio.dev, not in this app
-// (the overlay registers them only in pro builds) — link absolute, exactly
-// like the desktop app's Help menu does.
-const SITE = import.meta.env.VITE_PRO_BUILD ? '' : 'https://velxio.dev';
 
 export const EditorMenuBar: React.FC = () => {
   const { t } = useTranslation();
@@ -206,15 +196,12 @@ export const EditorMenuBar: React.FC = () => {
       label: t('news.kicker', "What's new"),
       optional: true,
     },
-    { kind: 'link', href: `${SITE}/docs`, label: t('header.nav.documentation', 'Documentation') },
-    { kind: 'link', href: '/examples', label: t('header.nav.examples', 'Examples') },
-    { kind: 'link', href: `${SITE}/pricing`, label: t('header.nav.pricing', 'Pricing') },
+    { kind: 'link', href: `${GITHUB_URL}/tree/main/docs`, label: t('header.nav.documentation', 'Documentation') },
+    { kind: 'link', href: '/examples/', label: t('header.nav.examples', 'Examples') },
     { kind: 'separator' },
-    { kind: 'link', href: SITE || '/', label: t('editor.menu.home', 'Velxio Home') },
-    { kind: 'link', href: `${SITE}/blog/`, label: t('header.nav.blog', 'Blog') },
-    { kind: 'link', href: `${SITE}/about`, label: t('editor.menu.about', 'About Velxio') },
+    { kind: 'link', href: '/', label: t('editor.menu.home', 'Ustaad Home') },
+    { kind: 'link', href: '/about/', label: t('editor.menu.about', 'About Ustaad') },
     { kind: 'separator' },
-    { kind: 'link', href: DISCORD_URL, label: t('editor.menu.discord', 'Discord Community') },
     { kind: 'link', href: GITHUB_URL, label: t('editor.menu.github', 'GitHub Repository') },
   ];
 

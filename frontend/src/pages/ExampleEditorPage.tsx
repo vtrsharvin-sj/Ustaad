@@ -31,7 +31,7 @@ import { AppHeader } from '../components/layout/AppHeader';
 import { useSEO } from '../utils/useSEO';
 import { starterBoard, starterTitle, starterDescription } from '../data/starters';
 
-const DOMAIN = 'https://velxio.dev';
+import { USTAAD_ORIGIN as DOMAIN } from '../ustaad/site';
 
 export const ExampleEditorPage: React.FC = () => {
   // Re-render when the pro overlay registers late examples (dynamic import).
@@ -57,11 +57,11 @@ export const ExampleEditorPage: React.FC = () => {
     title: board
       ? starterTitle(board)
       : example
-        ? `${example.title} — Velxio Arduino Simulator`
-        : 'Example — Velxio',
+        ? `${example.title} — Ustaad Arduino Simulator`
+        : 'Example — Ustaad',
     description: board
       ? starterDescription(board)
-      : (example?.description ?? 'Arduino example running on Velxio.'),
+      : (example?.description ?? 'Arduino example running on Ustaad.'),
     // Two addresses open an example, its page (/examples/<id>) and this
     // editor. The page is the one to index: it has the parts, the wiring and
     // the code as text. A starter keeps its own, it answers another search

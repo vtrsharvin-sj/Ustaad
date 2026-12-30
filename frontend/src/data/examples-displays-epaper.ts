@@ -20,7 +20,7 @@ const helloUno154: ExampleProject = {
   id: 'epaper-1in54-uno-hello',
   title: 'ePaper 1.54" Hello — Arduino Uno',
   description:
-    'GxEPD2 paged-mode "Hello, Velxio" on a 200×200 SSD1681 e-Ink panel driven by an Arduino Uno. ' +
+    'GxEPD2 paged-mode "Hello, Ustaad" on a 200×200 SSD1681 e-Ink panel driven by an Arduino Uno. ' +
     'The smallest panel that fits in Uno\'s 32 KB flash + 2 KB SRAM at 16-row page height.',
   category: 'displays',
   difficulty: 'intermediate',
@@ -47,7 +47,7 @@ void setup() {
   do {
     display.fillScreen(GxEPD_WHITE);
     display.setCursor(20, 60);
-    display.print(F("Velxio"));
+    display.print(F("Ustaad"));
     display.setCursor(20, 100);
     display.print(F("ePaper"));
     display.setCursor(20, 140);
@@ -108,7 +108,7 @@ void drawClock() {
   display.setTextColor(GxEPD_BLACK);
   display.setFont(&FreeMonoBold12pt7b);
   display.setCursor(8, 28);
-  display.print("Velxio Clock");
+  display.print("Ustaad Clock");
   display.setCursor(8, 64);
   display.print("uptime: ");
   display.print(minutes);
@@ -187,7 +187,7 @@ void setup() {
     display.setTextColor(GxEPD_BLACK);
     display.setFont(&FreeMonoBold12pt7b);
     display.setCursor(8, 28);
-    display.print("Velxio Weather");
+    display.print("Ustaad Weather");
     display.setCursor(8, 64);
     display.print("Temp:  22.5 C");
     display.setCursor(8, 96);
@@ -249,7 +249,7 @@ void drawLayout() {
   display.setTextColor(GxEPD_BLACK);
   display.setFont(&FreeMonoBold18pt7b);
   display.setCursor(20, 60);
-  display.print("Velxio Logbook");
+  display.print("Ustaad Logbook");
   display.drawLine(20, 80, 380, 80, GxEPD_BLACK);
 
   display.setFont(&FreeMonoBold9pt7b);
@@ -329,7 +329,7 @@ void drawDashboard() {
   // Title
   display.setFont(&FreeMonoBold24pt7b);
   display.setCursor(40, 60);
-  display.print("Velxio Dashboard");
+  display.print("Ustaad Dashboard");
   display.drawLine(40, 80, 760, 80, GxEPD_BLACK);
 
   // Tiles
@@ -506,7 +506,7 @@ void drawRainbow() {
   display.setTextColor(GxEPD_BLACK);
   display.setFont(&FreeMonoBold18pt7b);
   display.setCursor(120, 240);
-  display.print("Velxio ACeP 7c");
+  display.print("Ustaad ACeP 7c");
 }
 
 void setup() {

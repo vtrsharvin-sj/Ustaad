@@ -30,13 +30,13 @@ import { exampleJsonLd, exampleSeoDescription, exampleSeoTitle } from '../utils/
 import { exampleView } from '../utils/exampleView';
 import { useSEO } from '../utils/useSEO';
 
-const DOMAIN = 'https://velxio.dev';
+import { USTAAD_ORIGIN as DOMAIN } from '../ustaad/site';
 
 const NotFound: React.FC<{ id: string }> = ({ id }) => {
   const { t } = useTranslation();
   const localize = useLocalizedHref();
   useSEO({
-    title: 'Example not found | Velxio',
+    title: 'Example not found | Ustaad',
     description: 'This example was not found.',
     url: `${DOMAIN}/examples/${id}`,
     noindex: true,
