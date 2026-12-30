@@ -7,8 +7,7 @@
  *
  *   key    'velxio-theme'
  *   value  'dark' | 'light' | 'system'      ← the PREFERENCE, not the result
- *   unset  means 'dark'                      ← velxio.dev is dark by default,
- *                                              regardless of what the OS says
+ *   unset  use a saved preference from the docs or blog, then 'system'
  *
  * Whoever changes the preference also writes the two keys the other two
  * sites' own toggles read, so their native switches stay in sync instead of
@@ -21,10 +20,7 @@
  * Reading works the same way in reverse: a reader who flips the docs to
  * light and then opens the simulator lands in light. See MIRRORS below.
  *
- * ── Why the OS preference is not the default ─────────────────────────────
- * A simulator is a dark-room tool and the product's identity is dark, so an
- * unset preference is dark even on a machine set to light. `system` is a
- * third, opt-in mode — never the fallback.
+ * Keep the first paint in index.html in sync with readStoredMode().
  */
 
 export type ThemeMode = 'dark' | 'light' | 'system';
@@ -62,8 +58,7 @@ function writeKey(key: string, value: string): void {
   }
 }
 
-/** The stored preference, falling back to the sibling sites' keys before
- *  giving up and calling it dark. */
+/** Respect saved choices and follow the device on a first visit. */
 export function readStoredMode(): ThemeMode {
   const own = readKey(THEME_STORAGE_KEY);
   if (isMode(own)) return own;
@@ -77,7 +72,7 @@ export function readStoredMode(): ThemeMode {
   const blog = readKey(MIRROR_BLOG);
   if (blog === 'dark' || blog === 'light') return blog;
 
-  return typeof location !== 'undefined' && /^\/(?:$|(?:onboarding|learn|projects|playground|achievements|settings|certificate|about)(?:\/|$))/.test(location.pathname.slice(import.meta.env.BASE_URL.length - 1)) ? 'light' : 'dark';
+  return 'system';
 }
 
 export function systemPrefers(): ResolvedTheme {
@@ -127,7 +122,7 @@ function paint(resolved: ResolvedTheme): void {
 // theme before React exists, so the source of truth is the DOM + storage, and
 // React only needs to be told when it changes (useSyncExternalStore).
 
-let currentMode: ThemeMode = 'dark';
+let currentMode: ThemeMode = 'system';
 let currentResolved: ResolvedTheme = 'dark';
 const listeners = new Set<() => void>();
 
@@ -182,12 +177,12 @@ export function initTheme(): void {
   adoptStored();
 
   // The OS flipping while the user is in `system` mode.
-  const mq = window.matchMedia(DARK_QUERY);
+  const mq = window.matchMedia?.(DARK_QUERY);
   const onSystemChange = () => {
     if (currentMode === 'system') adoptStored();
   };
-  if (mq.addEventListener) mq.addEventListener('change', onSystemChange);
-  else mq.addListener(onSystemChange);
+  if (mq?.addEventListener) mq.addEventListener('change', onSystemChange);
+  else mq?.addListener(onSystemChange);
 
   // Another tab on this origin changing the preference — including the docs
   // portal and the blog. A reader with the simulator and the docs open side
