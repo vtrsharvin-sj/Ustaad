@@ -2,9 +2,13 @@
 
 [Open the app](https://sharvin.dev/) · [Watch the demo](https://www.youtube.com/watch?v=BlTQeTb_OBc) · [Repository home](../README.md)
 
+[हिन्दी में शुरू करें](ustaad/hi.md) · [தமிழில் தொடங்குங்கள்](ustaad/ta.md)
+
 | I want to… | Start here |
 | --- | --- |
 | Try a topic and see how wiring feedback works | [Guided tour](ustaad-demo-guide.md) |
+| Ask a question or listen to a step | [Sarvam AI](../README.md#why-sarvam-ai-is-at-the-heart-of-ustaad) · [Voice and languages](../README.md#listen-in-your-language) |
+| Move guest work to an account | [Clerk and sync](../README.md#guest-mode-and-clerk-accounts) |
 | Find a topic or assessment | [Course map](ustaad/course.md) |
 | Run a local guest session or connect a backend | [Setup](ustaad/setup.md) |
 | Understand how a step becomes saved progress | [Architecture](ustaad-architecture.md) |

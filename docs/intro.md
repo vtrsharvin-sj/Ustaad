@@ -34,7 +34,7 @@ Write Arduino C++ or MicroPython, compile it with a real `arduino-cli` / ESP-IDF
 
 Languages supported: **Arduino C++** on every board, **MicroPython** on Pico / Pico W / all ESP32 / ESP32-S3 / ESP32-C3 variants, **Python 3** on every Raspberry Pi.
 
-See [Supported Boards](../README.md#supported-boards) for the full table with CPU clock speeds and FQBNs.
+See [Supported Boards](../README.velxio.md#supported-boards) for the full table with CPU clock speeds and FQBNs.
 
 ---
 
